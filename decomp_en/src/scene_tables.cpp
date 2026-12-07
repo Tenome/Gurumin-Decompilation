@@ -1,8 +1,8 @@
 // Reset of the scene tables (EN build, EN-only: no JP twin found).
 #include "scene_tables.h"
 
-// SceneTables_Reset: clears every group of g_sceneTable9185d0 (entry 9 becomes SCENE_TABLE_NONE), the first value of
-// each row of g_sceneTable9182e4 and the two per-character-group tables. Returns 0. Called by the scene update.
+// SceneTables_Reset: clears every group of g_sceneTable9185d0 (entry 9 becomes SCENE_TABLE_NONE), the second value of
+// each of the first rows of g_pictureRecords and the two per-character-group tables. Returns 0. Called by the scene update.
 extern "C" int SceneTables_Reset(void)
 {
     for (int group = 0; group < SCENE_TABLE_GROUPS; group++)
@@ -15,7 +15,7 @@ extern "C" int SceneTables_Reset(void)
         }
     }
     for (int row = 0; row < SCENE_ROW_COUNT; row++)
-        g_sceneTable9182e4[row][0] = 0;
+        g_pictureRecords[row].m_0004 = 0;
     for (int group = 0; group < CHAR_GROUP_COUNT; group++)
         g_charGroupTimer[group] = 0;
     for (int group = 0; group < CHAR_GROUP_COUNT; group++)

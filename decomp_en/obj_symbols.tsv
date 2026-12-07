@@ -1624,3 +1624,10 @@ _DataFolder_SetFolderName	007a4b60
 ?QueryDeltaStartAndCursor@ImeContext@@QAEXXZ	007aac90
 _Event_PlayCueSound	00647a40
 ?Launcher_LoadConfig@@YAXH@Z	006e81d0
+?ResetSetButtons@CPadDlg@@QAEXXZ	006effd0
+?OnInitDialog@CPadDlg@@MAEHXZ	006ef7b0
+_Map_Unload	006cbad0
+?OnInitDialog@CCongigDlg@@UAEHXZ	006e9410
+?InitInstance@CLauncherApp@@UAEHXZ	006e7470
+_StatusPanel_UpdateText	005aec10
+?DrawTinted@TextureObject@@QAEHHHHHMMMMMMMMH@Z	0078ae20

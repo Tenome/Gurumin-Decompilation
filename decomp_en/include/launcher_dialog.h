@@ -443,7 +443,7 @@ protected:
 class CLauncherApp : public CWinApp {
 public:
     CLauncherApp();                      // EN 0x006e6460
-    virtual BOOL InitInstance();         // EN 0x006e7470 (not yet reconstructed)
+    virtual BOOL InitInstance();         // EN 0x006e7470
                                          // (implicit destructor EN 0x006e6480, scalar deleting form 0x006e6490)
     DECLARE_MESSAGE_MAP()                // GetMessageMap EN 0x006e64f0
 };
@@ -502,6 +502,7 @@ public:
     int m_0108;         // 0x108 not touched by the functions reconstructed so far
     HICON m_hIcon;      // 0x10c dialog icon (resource 128)
 
+    virtual BOOL OnInitDialog();                                  // EN 0x006e9410
 protected:
     afx_msg HBRUSH OnCtlColor(CDC *pDC, CWnd *pWnd, UINT nCtlColor);   // EN 0x006e9260
     afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);                  // EN 0x006e9230
@@ -695,11 +696,12 @@ public:
     // Shows the stored button assignments in the fifteen lists (converting each stored button number to its list
     // row), then runs UpdateData(saveAndValidate). EN 0x006f0230.
     void ShowAssignments(BOOL saveAndValidate);
-    // Resets the state of the "Set" buttons after a button was captured (not yet reconstructed). EN 0x006effd0.
+    // Resets the state of the "Set" buttons after a button was captured and shows the assignments. EN 0x006effd0.
     void ResetSetButtons();
 
 protected:
     afx_msg void OnTimer(UINT_PTR nIDEvent);   // EN 0x006efb10 (50 ms pad polling timer: captures the pressed button)
+    virtual BOOL OnInitDialog();                       // EN 0x006ef7b0
     virtual void DoDataExchange(CDataExchange *pDX);   // EN 0x006eda40
     afx_msg HBRUSH OnCtlColor(CDC *pDC, CWnd *pWnd, UINT nCtlColor);   // EN 0x006e92c0
     afx_msg void OnPaint();                                               // EN 0x006efae0 (paints nothing)
@@ -715,6 +717,8 @@ protected:
 void Launcher_LoadConfig(int part);
 
 // Pad button capture state of the gamepad page (the 50 ms timer in CPadDlg::OnTimer reads it).
+extern CDC g_padMemDC;         // memory DC the page creates in OnInitDialog (EN 0x016152bc)
+extern CBitmap g_padBitmap;     // 400 x 300 bitmap selected into g_padMemDC (EN 0x009089d4)
 extern int g_padWaitingAction;      // 1-based action slot waiting for a button press, 0 = none (EN 0x016152a0)
 extern HWND g_padOwnerWindow;       // top-level window handed to the pad scan (EN 0x016152a4)
 extern int g_padCaptureStep;        // countdown that steps by 2 on every timer tick, restarts at 16 (EN 0x016152b4)
@@ -729,6 +733,20 @@ extern CPadDlg g_padPage;       // gamepad page, tab 2 (EN 0x016127f0)
 extern CKbDlg g_kbPage;         // keyboard page, tab 3 (EN 0x016133e8)
 extern CVideoDlg g_videoPage;   // graphics page, tab 1 (EN 0x016134c8)
 extern CTitDlg g_titlePage;     // title page, tab 0 (EN 0x01614770)
+extern COseDlg g_osePage;       // hidden Othello page, created with the others (EN 0x016146d0)
+extern char g_launcherSettingsPath[256];   // settings file the main dialog reads at start-up: a copy of g_launcherConfigPath, then the save folder's config.ini (EN 0x01614960)
+extern CCongigDlg *g_launcherDialog;   // the main dialog, set by CCongigDlg::OnInitDialog (EN 0x016126a0)
+extern char g_launcherShowDialog;          // 0 when the launcher dialog is skipped (/SKIP or Steam client window found), else non-zero (EN 0x0090895c)
+extern CCongigDlg *g_launcherActiveDialog;   // the main dialog while InitInstance runs it (EN 0x016126a4)
+// MFC library helper InitInstance calls first (EN 0x004172c1: stores the given state object, or a default one when NULL, in the module state).
+void AfxInternal_004172c1(void *state);
+// Hands over to the game (EN 0x005ee890, not yet reconstructed): the Steam start-up wrapper called with the module handle and the command line.
+extern "C" int Game_Run(HINSTANCE instance, const char *commandLine);
+extern CDC g_launcherMemDC;            // memory DC of the main dialog (EN 0x016134b8)
+extern CBitmap g_launcherBackdrop;     // dialog bitmap 138, selected into g_launcherMemDC (EN 0x00908960)
+extern CBitmap g_launcherPattern;      // dialog bitmap 140 (EN 0x00908970)
+extern CBrush g_launcherBackdropBrush; // pattern brush made from g_launcherBackdrop (EN 0x00908980)
+extern CBrush g_launcherPatternBrush;  // pattern brush made from g_launcherPattern (EN 0x00908988)
 
 // Launcher exit state shared by the main dialog's button handlers.
 extern bool g_launcherStartGame;    // true when the launcher closes to start the game (EN 0x016126b0)

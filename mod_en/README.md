@@ -5,7 +5,7 @@ A rendering, camera and VR mod for the English Steam release of **Gurumin: A Mon
 `game.exe`, plus a small x64 OpenXR host (`GuruminVR\gurumin_vr_host.exe`) for VR mode. It changes nothing in the
 game's data files.
 
-This folder is the mod's source as of version 1.3.0, by ObeseCatLord under the MIT license (`LICENSE`; third-party
+This folder is the mod's source as of version 1.4.0 (VR first person by Pk-c, merged upstream as PR 4), by ObeseCatLord under the MIT license (`LICENSE`; third-party
 code in `THIRD_PARTY_NOTICES.md`). The original project, its releases and release notes are at
 <https://github.com/ObeseCatLord/gurumin-enhanced-rendering>; its
 [README](https://github.com/ObeseCatLord/gurumin-enhanced-rendering#readme) lists every setting. For the Japanese
@@ -19,6 +19,9 @@ PC release, see `../mod/` instead.
 - Optional right-stick free or orbit camera with zoom (stick, keys or mouse wheel).
 - Higher-resolution shadows.
 - 6DoF VR on PC VR through OpenXR (SteamVR, Monado, WiVRn), life size or diorama scale, single-pass stereo.
+- VR first person (1.4.0): the headset is Parin's head, look-to-walk with strafing and dodge, snap or smooth turning,
+  the map and money on the left palm, LB as a second attack button, enemy markers and speech popups drawn at the
+  character in each eye, per-eye water reflections and scenery culling fixed for the wide VR view. See `CHANGELOG.md`.
 - Linux / Proton and Steam Deck (`WINEDLLOVERRIDES="d3d9=n,b" %command%`).
 - Steam Frame: runs standalone on the headset, in VR by default, with native Frame controller bindings.
 
@@ -70,3 +73,21 @@ The mod addresses the game by RVA from `game.exe`'s base; the EN virtual address
 | 0x325f40 | 0x725f40 | `particleDrawHook` | `EffectManager::Draw` |
 | 0x1defb0 | 0x5defb0 | `fadeHook` | `Fade_Draw` |
 | 0x37a4a0 | 0x77a4a0 | `vectorHook` | `Project` |
+| 0x33fbd0 | 0x73fbd0 | `vrActorUpdateHook` (1.4.0: first-person facing and strafing) | `AnimModel::UpdateFrame` (JP twin, high) |
+| 0x399880 | 0x799880 | `vrChunkDrawHook` (1.4.0: grass and chunked map meshes per eye) | `MeshData::Draw` (JP twin, medium) |
+| 0x246a90 | 0x646a90 | `vrTextInputHook` (1.4.0: name entry and password under Proton) | `Steam_ShowTextInput` |
+| 0x1dcea0 | 0x5dcea0 | `vrReflectionHook` (1.4.0: water reflection per eye) | `Map_DrawTopView` |
+
+Read or patched by 1.4.0 without a detour (call-site return addresses checked in `vectorHook` / the sprite draw, or
+patched bytes):
+
+| RVA | EN VA | Use | decomp_en function |
+|---|---|---|---|
+| 0x1cdcd0 | 0x5cdcd0 | enemy icon bubbles (projection returns to 0x5cddb6, sprite to 0x5cdf43) | `KeyPrompt_DrawAll` |
+| 0x1cd4f0 | 0x5cd4f0 | speech popups over characters (projection returns to 0x5cd5b4) | unnamed (JP twin at 0x1000cfa1) |
+| 0x1cf280 | 0x5cf280 | target HUD: icon ring 0x5d0682, single bubble 0x5d0be8 | `Hud_DrawFrame` (JP twin) |
+| 0x38ae20 | 0x78ae20 | sprite draw behind the markers | `TextureObject::DrawTinted` (EN rewrite) |
+| 0x380150 | 0x780150 | shaded mesh draw; its cone test constant loads at 0x789508, 0x7895f7, 0x7896e2 | `MeshData::DrawLit` (JP twin) |
+| 0x350a50, 0x351530, 0x3528b0 | 0x750a50, 0x751530, 0x7528b0 | model draws whose node cull hides Parin in first person | `Node::QueueDraw`, unnamed, `Node::QueueDrawFading` |
+| 0x339110, 0x3391a0 | 0x739110, 0x7391a0 | "face a point" helpers that set the target yaw | `AnimModel::FaceAway`, `AnimModel::FaceAwayFrom` |
+| 0x22e480, 0x1eafa0 | 0x62e480, 0x5eafa0 | "Confirm Name" (wait loop patched at 0x62e5be) and the password prompt (0x5eafd8) | `Menu_Main` (JP twin), inside `Script_GameBuiltin` (JP twin) |

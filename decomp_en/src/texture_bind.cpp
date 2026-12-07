@@ -192,6 +192,9 @@ const int COLOUR_CHANNEL_MAX = 255;
 const unsigned int COLOUR_WHITE_RGB = 0xffffff;
 // Specular colour the 2D vertices carry: opaque black.
 const unsigned int SPECULAR_OPAQUE_BLACK = 0xff000000;
+// Seed of an opaque grey specular colour: the first grey level is or-ed into it, which leaves the alpha byte (and the
+// unused upper bits) set once the packing has shifted the level into place.
+const unsigned int SPECULAR_GREY_SEED = 0xffffff00;
 // Shift of the alpha byte in a vertex colour.
 const int COLOUR_ALPHA_SHIFT = 24;
 // Half, for centring a rectangle.
@@ -345,6 +348,175 @@ int TextureObject::DrawScreenCopy(int left, int top, int right, int bottom, floa
     StageState_Set(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
     StageState_Set(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
     StageState_Set(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+    g_drawCallCount++;
+    g_d3dDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, SCREEN_VERTEX_STRIDE);
+    return 1;
+}
+
+// Like DrawCell, but the rectangle is given in 640x480 screen coordinates (scaled to the back buffer; on a screen wider
+// than 4:3 `aspect`, an ASPECT_* value, says how it is placed horizontally) and the specular colour is an opaque grey of
+// level `grey` (0..1); stages 1 to 3 off. Returns 1. Called by the menu, HUD and item drawing (the Gurumin Enhanced
+// Rendering mod intercepts it to anchor sprites in VR).
+int TextureObject::DrawTinted(int left, int top, int right, int bottom, float u0, float v0, float u1, float v1, float z,
+                              float alpha, float angle, float grey, int aspect)
+{
+    ScreenVertex vertices[4];
+    BindStage0();
+    float scaleX = (float)g_backBufferWidth / SCREEN_SPACE_WIDTH;
+    float scaleY = (float)g_backBufferHeight / SCREEN_SPACE_HEIGHT;
+    if (angle != 0.0f)
+    {
+        Vec4 topLeft;
+        Vec4 bottomRight;
+        Vec4 topRight;
+        Vec4 bottomLeft;
+        Vec4 centre;
+        centre.x = (float)(left + right) * RECT_HALF;
+        centre.y = (float)(top + bottom) * RECT_HALF;
+        topLeft.x = (float)left - centre.x;
+        topLeft.y = (float)top - centre.y;
+        bottomRight.x = (float)right - centre.x;
+        bottomRight.y = (float)bottom - centre.y;
+        topRight.x = (float)right - centre.x;
+        topRight.y = (float)top - centre.y;
+        bottomLeft.x = (float)left - centre.x;
+        bottomLeft.y = (float)bottom - centre.y;
+        topLeft.RotateZ(angle);
+        bottomRight.RotateZ(angle);
+        topRight.RotateZ(angle);
+        bottomLeft.RotateZ(angle);
+        topLeft.x += centre.x;
+        topLeft.y += centre.y;
+        bottomRight.x += centre.x;
+        bottomRight.y += centre.y;
+        topRight.x += centre.x;
+        topRight.y += centre.y;
+        bottomLeft.x += centre.x;
+        bottomLeft.y += centre.y;
+        if (aspect == ASPECT_STRETCH)
+        {
+            vertices[0].y = topLeft.y * scaleY;
+            vertices[1].y = topRight.y * scaleY;
+            vertices[2].y = bottomLeft.y * scaleY;
+            vertices[3].y = bottomRight.y * scaleY;
+            vertices[2].x = bottomLeft.x * scaleX;
+            vertices[0].x = topLeft.x * scaleX;
+            vertices[3].x = bottomRight.x * scaleX;
+            vertices[1].x = topRight.x * scaleX;
+        }
+        else if (aspect == ASPECT_CENTRE)
+        {
+            float edge = topLeft.x * scaleX;
+            float width = topRight.x * scaleX - edge;
+            float middle = width * RECT_HALF + edge;
+            float half = width / g_screenWidthDivisor * RECT_HALF;
+            float x0 = middle - half;
+            float x1 = half + middle;
+            vertices[0].y = topLeft.y * scaleY;
+            vertices[1].y = topRight.y * scaleY;
+            vertices[2].y = bottomLeft.y * scaleY;
+            vertices[3].y = bottomRight.y * scaleY;
+            vertices[0].x = vertices[2].x = x0;
+            vertices[1].x = vertices[3].x = x1;
+        }
+        else if (aspect == ASPECT_LEFT)
+        {
+            float edge = topLeft.x * scaleX;
+            float width = topRight.x * scaleX - edge;
+            float anchor = (float)(int)edge;
+            float x1 = width / g_screenWidthDivisor + anchor;
+            vertices[0].y = topLeft.y * scaleY;
+            vertices[1].y = topRight.y * scaleY;
+            vertices[2].y = bottomLeft.y * scaleY;
+            vertices[3].y = bottomRight.y * scaleY;
+            vertices[0].x = vertices[2].x = anchor;
+            vertices[1].x = vertices[3].x = x1;
+        }
+    }
+    else
+    {
+        if (aspect == ASPECT_STRETCH)
+        {
+            vertices[0].x = (float)left * scaleX;
+            vertices[0].y = (float)top * scaleY;
+            vertices[1].x = (float)right * scaleX;
+            vertices[1].y = (float)top * scaleY;
+            vertices[2].x = (float)left * scaleX;
+            vertices[2].y = (float)bottom * scaleY;
+            vertices[3].x = (float)right * scaleX;
+            vertices[3].y = (float)bottom * scaleY;
+        }
+        else if (aspect == ASPECT_CENTRE)
+        {
+            float edge = (float)left * scaleX;
+            float width = (float)right * scaleX - edge;
+            float middle = width * RECT_HALF + edge;
+            float half = width / g_screenWidthDivisor * RECT_HALF;
+            float x0 = middle - half;
+            float x1 = half + middle;
+            vertices[0].x = x0;
+            vertices[0].y = (float)top * scaleY;
+            vertices[1].x = x1;
+            vertices[1].y = (float)top * scaleY;
+            vertices[2].x = x0;
+            vertices[2].y = (float)bottom * scaleY;
+            vertices[3].x = x1;
+            vertices[3].y = (float)bottom * scaleY;
+        }
+        else if (aspect == ASPECT_LEFT)
+        {
+            float edge = (float)left * scaleX;
+            float width = (float)right * scaleX - edge;
+            float anchor = (float)(int)edge;
+            float x1 = width / g_screenWidthDivisor + anchor;
+            vertices[0].y = (float)top * scaleY;
+            vertices[1].y = (float)top * scaleY;
+            vertices[2].y = (float)bottom * scaleY;
+            vertices[3].y = (float)bottom * scaleY;
+            vertices[0].x = vertices[2].x = anchor;
+            vertices[1].x = vertices[3].x = x1;
+        }
+    }
+    vertices[0].u = u0;
+    vertices[0].v = v0;
+    vertices[1].u = u1;
+    vertices[1].v = v0;
+    vertices[2].u = u0;
+    vertices[2].v = v1;
+    vertices[3].u = u1;
+    vertices[3].v = v1;
+    int a = (int)(alpha * (float)COLOUR_CHANNEL_MAX);
+    if (a > COLOUR_CHANNEL_MAX)
+        a = COLOUR_CHANNEL_MAX;
+    else if (a < 0)
+        a = 0;
+    vertices[0].diffuse = vertices[1].diffuse = vertices[2].diffuse = vertices[3].diffuse =
+        a << COLOUR_ALPHA_SHIFT | COLOUR_WHITE_RGB;
+    int level = (int)(grey * (float)COLOUR_CHANNEL_MAX);
+    if (level > COLOUR_CHANNEL_MAX)
+        level = COLOUR_CHANNEL_MAX;
+    else if (level < 0)
+        level = 0;
+    // opaque grey: alpha 0xff, then the level in red, green and blue
+    unsigned int specular = ((SPECULAR_GREY_SEED | level) << 8 | level) << 8 | level;
+    vertices[0].specular = vertices[1].specular = vertices[2].specular = vertices[3].specular = specular;
+    vertices[0].z = vertices[1].z = vertices[2].z = vertices[3].z = z;
+    vertices[0].rhw = vertices[1].rhw = vertices[2].rhw = vertices[3].rhw = 1.0f;
+    RenderState_Set(D3DRS_COLORVERTEX, 1);
+    g_d3dDevice->SetFVF(SCREEN_VERTEX_FORMAT);
+    g_d3dDevice->SetVertexShader(0);
+    RenderState_Set(D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_COLOR1);
+    StageState_Set(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+    StageState_Set(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+    StageState_Set(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+    StageState_Set(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+    StageState_Set(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    StageState_Set(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+    StageState_Set(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    StageState_Set(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+    Stage1_Unbind();
+    g_d3dDevice->SetTexture(2, 0);
+    g_d3dDevice->SetTexture(3, 0);
     g_drawCallCount++;
     g_d3dDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, SCREEN_VERTEX_STRIDE);
     return 1;

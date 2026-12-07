@@ -50,6 +50,17 @@ typedef int32_t INT;
 typedef float FLOAT;
 typedef char CHAR;
 typedef void *HANDLE;
+// Opaque handles, distinct types as with Win32's STRICT, and the two plain geometry structs. Shared decomp headers
+// (game_main.h, tracker.h, ...) declare globals and prototypes with them; a file that calls the Win32 APIs that use
+// them still stays out of gurumin_core.
+typedef struct HWND__ *HWND;
+typedef struct HINSTANCE__ *HINSTANCE;
+typedef HINSTANCE HMODULE;
+typedef struct HICON__ *HICON;
+typedef struct HDC__ *HDC;
+typedef struct HFONT__ *HFONT;
+typedef struct tagPOINT { LONG x; LONG y; } POINT;
+typedef struct tagRECT { LONG left; LONG top; LONG right; LONG bottom; } RECT;
 #ifndef TRUE
 #define TRUE 1
 #endif
@@ -65,6 +76,17 @@ static inline long long _ftol(double value)
 {
     return (long long)value;
 }
+#endif
+
+// __max / __min: macros from MSVC's <stdlib.h> that the decomp uses (containers.cpp, bgm_play.cpp, ...). Same
+// definitions: each argument may be evaluated twice, as with the originals.
+#if !defined(_MSC_VER)
+#ifndef __max
+#define __max(a, b) (((a) > (b)) ? (a) : (b))
+#endif
+#ifndef __min
+#define __min(a, b) (((a) < (b)) ? (a) : (b))
+#endif
 #endif
 
 // The decomp assumes these sizes (MSVC on x86). Pointer size is NOT asserted: the port is 64-bit, and files that

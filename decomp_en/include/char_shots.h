@@ -40,6 +40,9 @@ struct ShotSlot
     Vec4 step;                // 0x10: per-frame step of the shot (cleared with the position when the character resets)
     Vec4 history2;            // 0x20: the hopping enemy (kind 0x50) keeps the second-last standing position here, then the hop step
     Vec4 history3;            // 0x30: ... and the oldest standing position, the one it hops back to
+
+    // The four vectors of the slot as one run (0 = position, 1 = step, 2 = history2, 3 = history3), for clear loops.
+    Vec4 &VectorAt(int index) { return (&position)[index]; }
 };
 
 extern "C" ShotSlot g_shotSlots[CHAR_SLOT_COUNT];                 // EN 0x00da7b00 (JP DAT_10802bf8): record of each shot slot

@@ -130,12 +130,17 @@ offsets); record such headers here. None so far: `Node` is declared again in EN 
     (`CRect`/`RECT` initialisers vectorise where they stand). (8) `CREATESTRUCT::lpszClass` (not `lpszName`) is what
     `CCongigDlg::OnCreate` sets to "Falcom".
   - **MFC/ATL header instantiations:** the object files carry the CString/ATL/CWnd inline instantiations that cl
-    emits from the headers; 28 of them are byte-identical to launcher-range functions (rows in `obj_symbols.tsv`
-    under "MFC/ATL header instantiations"). They are library code, not Falcom source.
-  - Not reconstructed yet: the launcher entry point 0x6e7470 and the ini loader 0x6e81d0 (large, global-heavy),
-    `CCongigDlg::OnInitDialog` 0x6e9410, the Othello game logic (0x6ec360, 0x6ecb50, 0x6ecf40 and the mouse/paint
-    handlers; the board pack loops need a hand-unrolled spelling, open.tsv), `CVideoDlg`'s preset handler 0x6f1340, the
-    pad page's ~40 "Set" button handlers (0x6edf80-0x6ef760, missing from classify.tsv).
+    emits from the headers; 40 of them are byte-identical to launcher-range functions (rows in `obj_symbols.tsv`
+    under "MFC/ATL header instantiations", and 12 more that the page globals of CCongigDlg/CPadDlg pull in: CBitmap,
+    CBrush and CGdiObject destructors, CString formatting, CMenu/CWnd helpers). They are library code, not Falcom
+    source; classify.tsv marks them `library mfc`.
+  - Matched later: the ini loader 0x6e81d0 (`Launcher_LoadConfig`), `CTitDlg::OnInitDialog` 0x6ea250,
+    `CCongigDlg::OnInitDialog` 0x6e9410 (replays the ini load into the pages), `CPadDlg::OnInitDialog` 0x6ef7b0 and
+    `CPadDlg::ResetSetButtons` 0x6effd0, `COseDlg::OnLButtonDown` 0x6ec5d0.
+  - Not reconstructed yet: `CLauncherApp::InitInstance` 0x6e7470 (draft in launcher_config.cpp, where the CCongigDlg
+    ctor/dtor inline into it as in the EN bytes; open.tsv), the Othello logic and paint handler (drafts, open.tsv),
+    `CVideoDlg`'s preset handler 0x6f1340, the pad page's ~40 "Set" button handlers (0x6edf80-0x6ef760, missing from
+    the Ghidra export and classify.tsv, so they are not counted yet).
 - Steam: no Steamworks SDK headers; `include/steam.h` declares only the interface slots used. Some slot calls compile
   as `call [edx+N]` where the original has `mov eax,[edx+N]; call eax` (open.tsv).
 - Sound engine (JP sound3d unmatched) ported from Ghidra + EN bytes; MmioFile methods are header inlines whose

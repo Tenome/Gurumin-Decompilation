@@ -1,13 +1,14 @@
 // Port stand-ins: hand-written native versions of functions that the compiled decomp files call but that the JP
 // decompilation does not define yet. They are NOT decompiled code and are not checked against APP.dll; each one is
-// written from the declaration's comment in decomp/include/ (and, for the matrix product, from the EN build's
-// reconstruction in decomp_en/src/vec4.cpp). Delete a stand-in as soon as the decomp defines the function.
+// written from the declaration's comment in decomp/include/. Delete a stand-in as soon as the decomp defines the
+// function.
 //
 // They are weak symbols on gcc/clang, so the day a decomp file that defines one joins gurumin_core, the decomp's
 // definition wins instead of the link failing with a duplicate.
 #include "vec4.h"
 #include "matrix4.h"
 #include "key_track.h"
+#include "frame_vars.h"
 
 #if defined(__GNUC__) || defined(__clang__)
 #define PORT_STANDIN __attribute__((weak))
@@ -20,23 +21,12 @@ PORT_STANDIN Matrix4::~Matrix4()
 {
 }
 
-// 0x101b0670: matrix product this * other for row vectors (element (row, column) is row `row` of this dotted with
-// column `column` of other). The EN build's matched reconstruction computes the same sums.
-PORT_STANDIN Matrix4 Matrix4::operator*(const Matrix4 &other)
-{
-    Matrix4 result;
-    for (int row = 0; row < 4; row++)
-    {
-        for (int column = 0; column < 4; column++)
-        {
-            result.m[row * 4 + column] = m[row * 4 + 0] * other.m[0 * 4 + column] +
-                                         m[row * 4 + 1] * other.m[1 * 4 + column] +
-                                         m[row * 4 + 2] * other.m[2 * 4 + column] +
-                                         m[row * 4 + 3] * other.m[3 * 4 + column];
-        }
-    }
-    return result;
-}
+// Matrix4::operator* (0x101b0670) is defined by decomp/src/vec4.cpp now; its stand-in is gone. The decomp version
+// counts each product in the per-frame counter below.
+
+// DAT_11b07528 (decomp/include/frame_vars.h): products counted this frame, cleared by the frame step. The decomp
+// declares it but no compiled file defines it yet, so the port provides the storage.
+int DAT_11b07528 = 0;
 
 // "Multiplies by `matrix` in place" (vec4.h). Provisional: the vector is treated as the row vector (x, y, z, w)
 // times the 4x4 matrix. Whether the original keeps w or forces it to 1 is not yet known.

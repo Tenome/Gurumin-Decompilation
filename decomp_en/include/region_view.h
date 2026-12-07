@@ -55,6 +55,8 @@ struct MapRegion
 
 // The current map's regions, allocated by the map loader; 0 when no map is loaded. EN 0x0092004c (JP DAT_104c03c0).
 extern "C" MapRegion *g_mapRegions;
+// Number of entries of g_mapRegions. EN 0x00920054 (JP DAT_102564a0).
+extern "C" int g_mapRegionCount;
 
 // 1 when one of the four corners of region `index` (at half its height) lies in the view volume widened by 50,
 // else 0 (also for hidden regions). EN 0x5f4f60 (JP Region_IsVisible).

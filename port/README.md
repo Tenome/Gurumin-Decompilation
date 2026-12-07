@@ -14,10 +14,10 @@ CPUs, so the port can grow one file at a time.
 | Path | Contents |
 |---|---|
 | `CMakeLists.txt` | `gurumin_core` (decomp files), `gurumin_formats` (port's own readers), tests, `gurumin_port` shell |
-| `compat/gurumin_compat.h` | force-included before every decomp file: calling-convention keywords (empty on x86_64/aarch64), Win32 types with Win32 sizes (`DWORD`/`LONG` are 32-bit), `_ftol`, size checks |
+| `compat/gurumin_compat.h` | force-included before every decomp file: calling-convention keywords (empty on x86_64/aarch64), Win32 types with Win32 sizes (`DWORD`/`LONG` are 32-bit), opaque handles (`HWND`, `HINSTANCE`, ...), `POINT`/`RECT`, `_ftol`, `__max`/`__min`, size checks |
 | `compat/windows.h` | stand-in `<windows.h>` with only those types |
 | `compat/engine_memory.cpp` | storage for the engine's allocator pointers (`engine_memory.h`), pointed at malloc/free/memcpy |
-| `compat/standins.cpp` | **port stand-ins**: native versions of four functions the compiled files call but the JP decomp does not define yet (see below) |
+| `compat/standins.cpp` | **port stand-ins**: native versions of three functions the compiled files call but the JP decomp does not define yet, and storage for one global (see below) |
 | `formats/` | port code (not decomp code): `.itm` trailer reader from `docs/ITM_FORMAT.md`, case-insensitive game-folder paths |
 | `tests/core_tests.cpp` | 160 checks of decomp functions against hand-computed values |
 | `tests/formats_tests.cpp` | checks of the port's readers on synthetic files |
@@ -82,16 +82,17 @@ but not asserted.
 
 ### Port stand-ins
 
-`compat/standins.cpp` defines four functions that matched code calls but that the JP decomp has not reconstructed
+`compat/standins.cpp` defines three functions that matched code calls but that the JP decomp has not reconstructed
 yet. They are hand-written, **not decompiled and not checked against APP.dll**, and tests that go through them are
 in a separate "stand-in dependent" section:
 
 - `Matrix4::~Matrix4` (empty; 0x1013eda0)
-- `Matrix4::operator*` (row-vector matrix product; 0x101b0670, written after the EN build's reconstruction)
 - `Vec4::Transform` (provisional: (x, y, z, w) times the matrix)
 - `KeyTrack::AddKey` (append a key)
 
-They are weak symbols on gcc/clang. Delete each one when the decomp defines it.
+They are weak symbols on gcc/clang. Delete each one when the decomp defines it (`Matrix4::operator*` was one; the
+decomp's `vec4.cpp` defines it now). The file also holds the storage for `DAT_11b07528`, the per-frame matrix
+product counter that `operator*` increments, which no compiled decomp file defines yet.
 
 ### Compiler settings that matter
 

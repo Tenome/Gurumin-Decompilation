@@ -85,10 +85,11 @@ dynamic shadows, ported from Gurumin Enhanced Rendering, are also in it, off by 
 ([`docs/CAMERA_SHADOWS_JP.md`](docs/CAMERA_SHADOWS_JP.md)).
 
 ### English Steam release: Enhanced Rendering mod (`mod_en/`)
-The MIT-licensed **Gurumin Enhanced Rendering** mod by ObeseCatLord (v1.3.0) for the English Steam `game.exe`
+The MIT-licensed **Gurumin Enhanced Rendering** mod by ObeseCatLord (v1.4.0) for the English Steam `game.exe`
 (`game_en_steam.exe` here): a `d3d9.dll` proxy plus an x64 OpenXR host. Any resolution including ultrawide,
 proportional HUD, render interpolation above the game's 30 Hz, FXAA, high-resolution shadows, a free/orbit camera
-with zoom, 6DoF VR on PC VR, Linux/Proton and Steam Deck, and standalone VR on the Steam Frame. Build with
+with zoom, 6DoF VR on PC VR (life size, diorama or first person as Parin), Linux/Proton and Steam Deck, and
+standalone VR on the Steam Frame. Build with
 `mod_en/build.sh` (MinGW-w64); install and the address table (mod hooks ↔ `decomp_en` names) are in
 [`mod_en/README.md`](mod_en/README.md). Releases and full settings:
 [gurumin-enhanced-rendering](https://github.com/ObeseCatLord/gurumin-enhanced-rendering).

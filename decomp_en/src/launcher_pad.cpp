@@ -195,6 +195,61 @@ const int PAD_CAPTURE_STEP_START = 16;   // value the capture countdown restarts
 const int PAD_CAPTURE_STEP = 2;          // amount the capture countdown drops per timer tick
 const unsigned char PAD_FLASH_TICKS = 2; // repaint ticks owed after a capture
 
+CDC g_padMemDC;              // memory DC the page creates in OnInitDialog (EN 0x016152bc)
+CBitmap g_padBitmap;         // 400 x 300 bitmap selected into g_padMemDC (EN 0x009089d4)
+
+const int PAD_BITMAP_WIDTH = 400;        // size of the off-screen bitmap
+const int PAD_BITMAP_HEIGHT = 300;
+const UINT_PTR PAD_TIMER_ID = 0x32;      // id of the pad polling timer
+const UINT PAD_TIMER_MS = 50;            // polling period in milliseconds
+const int PAD_HIDDEN_ROW_HIGH = 8;       // rows of the shared button list the launcher does not offer
+const int PAD_HIDDEN_ROW_LOW = 7;
+
+// Sets up the page: remembers the top-level window for the pad scan, creates the off-screen DC and bitmap, removes
+// the last two rows (8 and 7) from every button list and starts the 50 ms polling timer. Called by MFC when the
+// page is created.
+BOOL CPadDlg::OnInitDialog()
+{
+    CDialog::OnInitDialog();
+    CWnd *tabControl = CWnd::FromHandle(::GetParent(m_hWnd));
+    g_padOwnerWindow = CWnd::FromHandle(::GetParent(tabControl->m_hWnd))->m_hWnd;
+
+    CDC *screen = CDC::FromHandle(::GetDC(m_hWnd));
+    g_padMemDC.Attach(::CreateCompatibleDC(screen->GetSafeHdc()));
+    g_padBitmap.Attach(::CreateCompatibleBitmap(screen->m_hDC, PAD_BITMAP_WIDTH, PAD_BITMAP_HEIGHT));
+    if (g_padBitmap.m_hObject) {
+        ::SelectObject(g_padMemDC.m_hDC, g_padBitmap.m_hObject);
+    }
+    ::ReleaseDC(m_hWnd, screen->m_hDC);
+
+    ((CComboBox *)GetDlgItem(IDC_PAD_400))->DeleteString(PAD_HIDDEN_ROW_HIGH);
+    ((CComboBox *)GetDlgItem(IDC_PAD_3FF))->DeleteString(PAD_HIDDEN_ROW_HIGH);
+    ((CComboBox *)GetDlgItem(IDC_PAD_404))->DeleteString(PAD_HIDDEN_ROW_HIGH);
+    ((CComboBox *)GetDlgItem(IDC_PAD_405))->DeleteString(PAD_HIDDEN_ROW_HIGH);
+    ((CComboBox *)GetDlgItem(IDC_PAD_415))->DeleteString(PAD_HIDDEN_ROW_HIGH);
+    ((CComboBox *)GetDlgItem(IDC_PAD_3FE))->DeleteString(PAD_HIDDEN_ROW_HIGH);
+    ((CComboBox *)GetDlgItem(IDC_PAD_406))->DeleteString(PAD_HIDDEN_ROW_HIGH);
+    ((CComboBox *)GetDlgItem(IDC_PAD_401))->DeleteString(PAD_HIDDEN_ROW_HIGH);
+    ((CComboBox *)GetDlgItem(IDC_PAD_402))->DeleteString(PAD_HIDDEN_ROW_HIGH);
+    ((CComboBox *)GetDlgItem(IDC_PAD_40F))->DeleteString(PAD_HIDDEN_ROW_HIGH);
+    ((CComboBox *)GetDlgItem(IDC_PAD_418))->DeleteString(PAD_HIDDEN_ROW_HIGH);
+    ((CComboBox *)GetDlgItem(IDC_PAD_407))->DeleteString(PAD_HIDDEN_ROW_HIGH);
+    ((CComboBox *)GetDlgItem(IDC_PAD_400))->DeleteString(PAD_HIDDEN_ROW_LOW);
+    ((CComboBox *)GetDlgItem(IDC_PAD_3FF))->DeleteString(PAD_HIDDEN_ROW_LOW);
+    ((CComboBox *)GetDlgItem(IDC_PAD_404))->DeleteString(PAD_HIDDEN_ROW_LOW);
+    ((CComboBox *)GetDlgItem(IDC_PAD_405))->DeleteString(PAD_HIDDEN_ROW_LOW);
+    ((CComboBox *)GetDlgItem(IDC_PAD_415))->DeleteString(PAD_HIDDEN_ROW_LOW);
+    ((CComboBox *)GetDlgItem(IDC_PAD_3FE))->DeleteString(PAD_HIDDEN_ROW_LOW);
+    ((CComboBox *)GetDlgItem(IDC_PAD_406))->DeleteString(PAD_HIDDEN_ROW_LOW);
+    ((CComboBox *)GetDlgItem(IDC_PAD_401))->DeleteString(PAD_HIDDEN_ROW_LOW);
+    ((CComboBox *)GetDlgItem(IDC_PAD_402))->DeleteString(PAD_HIDDEN_ROW_LOW);
+    ((CComboBox *)GetDlgItem(IDC_PAD_40F))->DeleteString(PAD_HIDDEN_ROW_LOW);
+    ((CComboBox *)GetDlgItem(IDC_PAD_418))->DeleteString(PAD_HIDDEN_ROW_LOW);
+    ((CComboBox *)GetDlgItem(IDC_PAD_407))->DeleteString(PAD_HIDDEN_ROW_LOW);
+    SetTimer(PAD_TIMER_ID, PAD_TIMER_MS, NULL);
+    return TRUE;
+}
+
 // Selects, in each of the fifteen lists, the row that shows the stored button number, then runs UpdateData.
 // Stored numbers 1-2 sit two rows lower, 3-4 two rows higher, 5-8 sixteen rows lower and 21-24 sixteen rows higher
 // (the list orders the stick directions differently from the scan codes).
@@ -249,6 +304,43 @@ void CPadDlg::AssignPadButton(int action, int button, bool refresh)
     if (refresh) {
         ShowAssignments(TRUE);
     }
+}
+
+// Re-enables the fifteen "Set" buttons and clears their check states once a pad button was captured, then shows the
+// new assignments in the lists. Called by OnTimer after AssignPadButton.
+void CPadDlg::ResetSetButtons()
+{
+    m_btn40d.EnableWindow(TRUE);
+    m_check40d = 0;
+    m_btn40a.EnableWindow(TRUE);
+    m_check40a = 0;
+    m_btn408.EnableWindow(TRUE);
+    m_check408 = 0;
+    m_btn409.EnableWindow(TRUE);
+    m_check409 = 0;
+    m_btn3ec.EnableWindow(TRUE);
+    m_check3ec = 0;
+    m_btn40c.EnableWindow(TRUE);
+    m_check40c = 0;
+    m_btn40b.EnableWindow(TRUE);
+    m_check40b = 0;
+    m_btn3fd.EnableWindow(TRUE);
+    m_check3fd = 0;
+    m_btn3ed.EnableWindow(TRUE);
+    m_check3ed = 0;
+    m_btn3f9.EnableWindow(TRUE);
+    m_check3f9 = 0;
+    m_btn3fb.EnableWindow(TRUE);
+    m_check3fb = 0;
+    m_btn411.EnableWindow(TRUE);
+    m_check411 = 0;
+    m_btn414.EnableWindow(TRUE);
+    m_check414 = 0;
+    m_btn417.EnableWindow(TRUE);
+    m_check417 = 0;
+    m_btn41a.EnableWindow(TRUE);
+    m_check41a = 0;
+    ShowAssignments(FALSE);
 }
 
 // 50 ms timer: while an action waits for a button, scans the pad and assigns the pressed button; keeps the page

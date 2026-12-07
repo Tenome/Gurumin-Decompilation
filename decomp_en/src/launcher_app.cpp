@@ -1,5 +1,6 @@
 // EN-only launcher: the application object (CLauncherApp) and the launcher's message pump. Falcom code on top of static
-// MFC; see NOTES.md "Launcher (MFC)". InitInstance (EN 0x006e7470) is not reconstructed yet.
+// MFC; see NOTES.md "Launcher (MFC)". InitInstance (EN 0x006e7470) lives in launcher_config.cpp, where the main dialog's
+// constructor and destructor can be inlined into it.
 #include "launcher_dialog.h"
 #include <stdio.h>
 

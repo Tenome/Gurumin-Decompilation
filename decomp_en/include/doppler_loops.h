@@ -8,7 +8,9 @@
 
 // Positions of the player of the last three frames (newest first); x at or below DOPPLER_UNSET_POSITION = not set yet.
 const int DOPPLER_TRAIL_LENGTH = 3;
-extern "C" Vec4 g_playerTrail[DOPPLER_TRAIL_LENGTH];   // EN 0x01338538 (JP DAT_10edbd58)
+// Vectors the table holds (a map unload clears all of them; the loops use the first DOPPLER_TRAIL_LENGTH).
+const int DOPPLER_TRAIL_STORAGE = 8;
+extern "C" Vec4 g_playerTrail[DOPPLER_TRAIL_STORAGE];   // EN 0x01338538 (JP DAT_10edbd58)
 extern "C" int g_dopplerLoopFirst;     // EN 0x0133337c (JP DAT_10c635d4): handle of the first loop (effect 0x23c); -1 once the loops are stopped
 extern "C" int g_dopplerLoopSecond;    // EN 0x01333380 (JP DAT_10c635d8): handle of the second loop (effect 0x23b)
 extern "C" int g_dopplerLoopsRunning;  // EN 0x01333384 (JP DAT_10c635dc): 1 while the loops run

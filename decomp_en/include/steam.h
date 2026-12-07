@@ -54,7 +54,8 @@ public:
     virtual void Slot03() = 0;
     virtual void Slot04() = 0;
     virtual void Slot05() = 0;
-    virtual void Slot06() = 0;
+    // Slot 6: reads whether the named achievement is unlocked into *achieved.
+    virtual bool GetAchievement(const char *name, bool *achieved) = 0;
     // Slot 7: unlocks the named achievement.
     virtual bool SetAchievement(const char *name) = 0;
     virtual void Slot08() = 0;
@@ -117,6 +118,7 @@ extern "C" __declspec(dllimport) ISteamUser *__cdecl SteamUser();
 extern "C" __declspec(dllimport) ISteamClient *__cdecl SteamClient();
 extern "C" __declspec(dllimport) HSteamPipe __cdecl GetHSteamPipe();
 extern "C" __declspec(dllimport) void __cdecl SteamAPI_RunCallbacks();   // dispatches the pending Steam callbacks
+extern "C" __declspec(dllimport) bool __cdecl SteamAPI_Init();   // connects to the running Steam client
 
 // Wrappers the game calls (EN-only, no JP twin).
 // Cloud file size and existence queries; the game ignores the results. EN 0x005ec220 and 0x005e7b30.

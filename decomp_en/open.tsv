@@ -3,7 +3,7 @@ address	status	reason
 007ad3b0	open	ImeCandidates_WidestWidth: 54 bytes off; VS2013 rotates the loop (test before the loop) in every spelling, the original tests at the top; five spellings tried (for, while, for(;;)+break, min four ways)
 00779300	open	Vec4::RotateY: 9 bytes off, xmm2/xmm3 numbering only (RotateX matches with the same form)
 00775320	open	View_ContainsPoint: 6 bytes off, one subss placement in the behind-camera branch
-0078ae20	open	EN rewrite of JP DrawTinted (extra mode argument, widescreen globals); port from the EN bytes, not JP
+0078ae20	open	DrawTinted written in texture_bind.cpp (aspect argument: ASPECT_STRETCH/CENTRE/LEFT, g_screenWidthDivisor), 2249 vs 2296 bytes, DIFF is scheduling only: prologue, unrotated modes 0 and 1, and the whole render-state/SetTexture/DrawPrimitiveUP tail match; in the rotated branch EN computes centre/half, then the four y*scaleY products, then x0/x1 and shares the x store tail across modes (ours does all x first, or y first and then the register block after RotateZ stops matching); unrotated mode 2 stores y2/y3 before the x pair; about 17 spellings tried (y before/after x, per-vertex order, chained x stores, x0/x1 locals vs inline, [2][0][3][1] store order)
 0078bc00	open	EN rewrite of JP SwapTarget_DrawPreview (back-buffer RECT, device vtable +0x88); port from the EN bytes
 007955c0	open	DrawFrame: EN differs from JP (stage alpha before colour, second pass, stage-1 tail); JP draft 2550 vs 2138 bytes
 00639500	open	ListBank::SkipStatement: register allocation (original keeps text in ebx, parens in memory); declaration orders tried; 541 diffs
@@ -433,8 +433,6 @@ address	status	reason
 007c03a0	blocked	SoundSource::OpenKeyed: reads the 4-byte key magic into the parameter's own stack slot ([ebp+8]) after the path was copied into ebx; same slot-reuse problem as 0x7c0660, not written (callees 0x7bfd30 SoundFile_KeyMatches and SoundFile_BaseName exist)
 007ae0a0	open	Joystick_EnumObjectCallback: not attempted: compares the object GUID with six axis GUIDs at 0x8c268c.. (four inlined dword loops, two calls to the IsEqualGUID helper 0x7aeee0) and then sets the axis range; needs the GUID table and helper declared first
 007aeb00	open	Joystick_IsXInputDevice: not attempted: WMI query (Win32_PNPEntity, VID_/PID_ matching) with COM calls, 794 bytes, large
-006ef7b0	open	launcher pad page handler (SendMessageA, key assignment): not attempted
-006effd0	open	launcher pad page handler: not attempted (JP map Packs.dll 10028559 is a wrong low-confidence guess)
 0079fe00	open	joystick axis to direction value (modes 1-8 and 0x15-0x18 over the DIJOYSTATE axes, dead zone 0x3a): not attempted
 007a3260	open	not attempted (589 bytes, many callers; JP map sound3d.dll 1004dbb1 low confidence)
 007a3720	open	not attempted (591 bytes, Shift-JIS character code tests, caller 0x7a2790)
@@ -455,3 +453,5 @@ address	status	reason
 007a8350	open	not attempted in batch 23 (budget)
 0077a650	open	not attempted in batch 23 (budget)
 00746c60	open	not attempted in batch 23 (budget)
+006e7470	open	CLauncherApp::InitInstance (written in launcher_config.cpp so CCongigDlg ctor/dtor inline into it, as in the EN bytes; 2917 vs 3262 bytes): the three dead command-line copies into the 256-byte scratch buffer collapse to two (DSE; EN keeps three, probably separate inlined scopes); the 96-flag item-history pack loop is emitted rolled and not inlined while EN has it unrolled x6 and inlined twice (same wall as the Othello pack loops; rolled/inner-loop/6-per-round spellings tried); descramble loop differs in register choice and the 12-byte history zeroing sits 4 bytes off (stack layout); not matched
+005aec10	open	StatusPanel_UpdateText (src/status_panel_text.cpp): draft, 1892 vs 1767 bytes, most of the body still differs. StatusPanel_UpdateText (src/status_panel_text.cpp): everything but the digit splitting matches in structure (strings, sprintf order, TextWidth calls, grade switch, line copies). EN splits the record flags with one idiv by 1000 (quotient reused for the next idiv by 100: chests = x % 1000, vases = x / 1000 % 100) and one idiv by 100 whose quotient feeds the next idiv by 100 (grade = x % 100, game overs = x / 100 % 100), while enemies, minutes and seconds use magic multiplies; ours turns every /1000, /100 into a magic multiply with imul/sub for the remainder. Tried: JP order (3 flag calls folded to 2), chests before vases, grade before game overs, successive x %= / x /= peeling, (x - r) / 1000, and /Os (which makes every divide an idiv, so not the answer). 2 calls to TestScriptFlag (out-of-line) are right.

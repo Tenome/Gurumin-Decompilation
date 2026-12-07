@@ -5,6 +5,9 @@
 
 #include "config_ini.h"
 #include "launcher_dialog.h"
+#include "launcher_rebuild.h"
+#include "steam.h"
+#include "system_sav.h"
 
 // About box constructor (inlined into CCongigDlg::OnSysCommand): loads dialog template 100.
 CAboutDlg::CAboutDlg()
@@ -66,6 +69,249 @@ BOOL CCongigDlg::PreTranslateMessage(MSG *pMsg)
     return CDialog::PreTranslateMessage(pMsg);
 }
 
+// The loader keeps the two gamma settings as slider positions: stored value / LAUNCHER_GAMMA_DIVISOR +
+// LAUNCHER_GAMMA_BASE.
+const int LAUNCHER_GAMMA_DIVISOR = 2;
+const int LAUNCHER_GAMMA_BASE = 50;
+// Values of Launcher_LoadConfig's `part` argument.
+const int LAUNCHER_LOAD_ALL = 0;      // every setting
+const int LAUNCHER_LOAD_PAD = 1;      // only the pad assignments
+const int LAUNCHER_LOAD_KEYBOARD = 2; // only the keyboard assignments
+const int LAUNCHER_MAX_RESOLUTION = 5; // highest resolution index the page offers
+const int LAUNCHER_TEXT_BYTES = 256;  // bytes of the path and lobby address locals
+
+char g_launcherSettingsPath[256];   // settings file the main dialog reads at start-up (EN 0x01614960)
+CCongigDlg *g_launcherDialog;       // the main dialog, set by OnInitDialog (EN 0x016126a0)
+CDC g_launcherMemDC;                // memory DC of the main dialog (EN 0x016134b8)
+CBitmap g_launcherBackdrop;         // dialog bitmap 138, selected into g_launcherMemDC (EN 0x00908960)
+CBitmap g_launcherPattern;          // dialog bitmap 140 (EN 0x00908970)
+CBrush g_launcherBackdropBrush;     // pattern brush made from g_launcherBackdrop (EN 0x00908980)
+CBrush g_launcherPatternBrush;      // pattern brush made from g_launcherPattern (EN 0x00908988)
+
+const int IDS_LAUNCHER_ABOUTBOX = 0x65;       // string resource of the "About" system-menu entry
+const int IDB_LAUNCHER_BACKDROP = 0x8a;       // bitmap resource painted behind the dialog
+const int IDB_LAUNCHER_PATTERN = 0x8c;        // bitmap resource used as a brush pattern
+const int LAUNCHER_PROBE_UNITS = 100;   // dialog units converted to pixels to get the scale
+const float LAUNCHER_DESIGN_WIDTH = 175.0f;   // dialog units of the design width
+const float LAUNCHER_DESIGN_HEIGHT = 150.0f;  // dialog units of the design height
+
+// Converts a stored key setting into the row of the keyboard page's list (settings from 7 on sit two rows lower, as
+// in Launcher_SettingToListRow).
+static int ListRowOfKey(int setting)
+{
+    if (setting >= LAUNCHER_SKIPPED_LIST_FIRST) {
+        setting -= LAUNCHER_SKIPPED_LIST_COUNT;
+    }
+    return setting;
+}
+
+// Builds the main dialog's contents: adds the About entry to the system menu and sets the icon, creates the six
+// pages inside the tab control, shows the title page, loads every setting from the settings file into the pages,
+// creates the off-screen DC and brushes from the dialog bitmaps and enables or disables the dependent controls.
+// Called by MFC when the main dialog is created.
+BOOL CCongigDlg::OnInitDialog()
+{
+    CDialog::OnInitDialog();
+    g_launcherDialog = this;
+    SetWindowText("Gurumin Ver.1.4 (STEAM)");
+    Launcher_PrepareSaveFolders();
+    int copied = 0;
+    char ch;
+    do {
+        ch = g_launcherConfigPath[copied];
+        g_launcherSettingsPath[copied++] = ch;
+    } while (ch != 0);
+
+    CMenu *systemMenu = GetSystemMenu(FALSE);
+    if (systemMenu != NULL) {
+        CString aboutText;
+        aboutText.LoadString(IDS_LAUNCHER_ABOUTBOX);
+        if (!aboutText.IsEmpty()) {
+            systemMenu->AppendMenu(MF_SEPARATOR);
+            systemMenu->AppendMenu(MF_STRING, IDM_ABOUTBOX, aboutText);
+        }
+    }
+    SetIcon(m_hIcon, TRUE);
+    SetIcon(m_hIcon, FALSE);
+
+    m_tab.InsertItem(TCIF_TEXT, 0, "Title", 0, 0);
+    m_tab.InsertItem(TCIF_TEXT, 1, "Graphics  /  Audio", 0, 0);
+    m_tab.InsertItem(TCIF_TEXT, 2, "Gamepad", 0, 0);
+    m_tab.InsertItem(TCIF_TEXT, 3, "Keyboard && Mouse", 0, 0);
+    g_videoPage.Create(IDD_VIDEO_DIALOG, &m_tab);
+    g_netPage.Create(IDD_NET_DIALOG, &m_tab);
+    g_padPage.Create(IDD_PAD_DIALOG, &m_tab);
+    g_kbPage.Create(IDD_KEYBOARD_DIALOG, &m_tab);
+    g_osePage.Create(IDD_OSE_DIALOG, &m_tab);
+    g_titlePage.Create(IDD_TITLE_DIALOG, &m_tab);
+
+    // Fit the title page into the tab control's display area (same scaling as ShowPage).
+    CRect unit(LAUNCHER_PROBE_UNITS, LAUNCHER_PROBE_UNITS, LAUNCHER_PROBE_UNITS,
+               LAUNCHER_PROBE_UNITS);
+    MapDialogRect(&unit);
+    float scaleX = (float)unit.left / LAUNCHER_DESIGN_WIDTH;
+    float scaleY = (float)unit.top / LAUNCHER_DESIGN_HEIGHT;
+    RECT area = { -3, 0, 872, 419 };
+    m_tab.SendMessage(TCM_ADJUSTRECT, FALSE, (LPARAM)&area);
+    area.right = (int)((float)area.right * scaleX);
+    area.bottom = (int)((float)area.bottom * scaleY);
+    g_titlePage.ShowWindow(SW_SHOW);
+    g_titlePage.MoveWindow(area.left, area.top, area.right - area.left, area.bottom - area.top, TRUE);
+
+    // Load the settings of every page.
+    char lobbyAddress[LAUNCHER_TEXT_BYTES];
+    lobbyAddress[0] = 0;
+    Config_GetString(g_launcherSettingsPath, "CONFIG", "LOBBYADD1", lobbyAddress);
+    if (lobbyAddress[0] == 0) {
+        strcpy(lobbyAddress, "192.168.1.3");   // default lobby server address
+    }
+    g_netPage.m_lobbyAddress.SetString(lobbyAddress, (int)strlen(lobbyAddress));
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "RESOLUTION", &g_videoPage.m_resolution);
+    if (g_videoPage.m_resolution > LAUNCHER_MAX_RESOLUTION) {
+        g_videoPage.m_resolution = 0;   // unknown resolution index: back to the first
+    }
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "FULLSCREEN", &g_videoPage.m_windowed);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "HDVS", &g_videoPage.m_hwVertexShader);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "TEX4", &g_videoPage.m_highQualityTexture);
+        g_videoPage.m_highQualityTexture = g_videoPage.m_highQualityTexture == 0;
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "TEXD", &g_videoPage.m_uncompressedTextures);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "ANTI", &g_videoPage.m_antiAlias);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "ANTISUB", &g_videoPage.m_textureFiltering);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "FILTER", &g_videoPage.m_multiSampling);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "FADE", &g_videoPage.m_crossFade);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "MIRR", &g_videoPage.m_reflections);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "SOUND", &g_videoPage.m_audioEnable);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "DOF", &g_videoPage.m_depthOfField);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "VRAM", &g_videoPage.m_combo403);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "VRAM2", &g_videoPage.m_combo407);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "EFFECT", &g_videoPage.m_shadowComplexity);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "SHADOW", &g_videoPage.m_shadowQuality);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "BLUR", &g_videoPage.m_blurEffect);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "FOG", &g_videoPage.m_fogEffect);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "NOAVI", &g_videoPage.m_skipVideo);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "VPRE", &g_videoPage.m_preset);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "CMAKE", &g_videoPage.m_cacheAtStartup);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "NOAUTOUP", &g_netPage.m_noPatch);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "TIEN", &g_videoPage.m_delayMs);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "AUTOJUMP", &g_kbPage.m_swapAttackMove);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "WROT", &g_kbPage.m_wheelCamera);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "WJUMP2", &g_kbPage.m_dashDoubleClick);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "WJUMP3", &g_padPage.m_check41e);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "KANDO", &g_padPage.m_pos423);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "KANDO2", &g_padPage.m_pos429);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "USEVOICE", &g_videoPage.m_playVoices);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "USEGAMMA", &g_videoPage.m_gammaSettings);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "BGMDOUKI", &g_videoPage.m_sync);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "VSK", &g_videoPage.m_complexityShader);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "VSYNC", &g_videoPage.m_vsyncOff);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "USEBKB", &g_videoPage.m_useBackBuffer);
+        if (Config_HasInt(g_launcherSettingsPath, "CONFIG", "USEBKB") == 0) {
+            g_videoPage.m_useBackBuffer = 1;
+        }
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "USE32", &g_videoPage.m_color32bit);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "USEDX8", &g_videoPage.m_directX81);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "USEDX9", &g_videoPage.m_directX9);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "USETKUSE", &g_videoPage.m_reflectionEffect);
+        if (Config_HasInt(g_launcherSettingsPath, "CONFIG", "USETKUSE") == 0) {
+            g_videoPage.m_reflectionEffect = 1;
+        }
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "BGMVOL", &g_videoPage.m_bgmVolume);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "SEVOL", &g_videoPage.m_seVolume);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "SOUND3D", &g_videoPage.m_combo415);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "SOUND3D2", &g_videoPage.m_combo414);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "SOUNDTP", &g_videoPage.m_combo40e);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "SOUNDTP2", &g_videoPage.m_combo40f);
+        int gamma;
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "GAMMA", &gamma);
+        g_videoPage.m_contrast = gamma / LAUNCHER_GAMMA_DIVISOR + LAUNCHER_GAMMA_BASE;
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "GAMMA2", &gamma);
+        g_videoPage.m_brightness = gamma / LAUNCHER_GAMMA_DIVISOR + LAUNCHER_GAMMA_BASE;
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "USEJP", &g_padPage.m_check3eb);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "USEVB", &g_padPage.m_check425);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "EKEY1", &g_padPage.m_check424);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "EKEY2", &g_padPage.m_check426);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "EKEY3", &g_padPage.m_check427);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "EKEY4", &g_padPage.m_check428);
+        Config_GetInt(g_launcherSettingsPath, "CONFIG", "NOUDXI", &g_padPage.m_check42a);
+    int key;
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "KEY01", &key);
+        g_kbPage.m_dash = ListRowOfKey(key);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "KEY02", &key);
+        g_kbPage.m_moveLeft = ListRowOfKey(key);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "KEY03", &key);
+        g_kbPage.m_moveForward = ListRowOfKey(key);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "KEY04", &key);
+        g_kbPage.m_attack = ListRowOfKey(key);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "KEY05", &key);
+        g_kbPage.m_cameraForward = ListRowOfKey(key);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "KEY07", &key);
+        g_kbPage.m_moveRight = ListRowOfKey(key);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "KEY08", &key);
+        g_kbPage.m_moveBackward = ListRowOfKey(key);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "KEY09", &key);
+        g_kbPage.m_jump = ListRowOfKey(key);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "KEY10", &key);
+        g_kbPage.m_cameraEnemy = ListRowOfKey(key);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "KEY11", &key);
+        g_kbPage.m_cameraLeft = ListRowOfKey(key);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "KEY14", &key);
+        g_kbPage.m_menu = ListRowOfKey(key);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "KEY15", &key);
+        g_kbPage.m_cameraRight = ListRowOfKey(key);
+
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD01", &g_padPage.m_00d0);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD02", &g_padPage.m_00ec);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD03", &g_padPage.m_00f0);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD04", &g_padPage.m_00f4);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD05", &g_padPage.m_00f8);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD06", &g_padPage.m_00fc);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD07", &g_padPage.m_0100);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD08", &g_padPage.m_0104);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD09", &g_padPage.m_0108);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD10", &g_padPage.m_00e8);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD11", &g_padPage.m_00e4);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD12", &g_padPage.m_00e0);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD13", &g_padPage.m_00dc);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD14", &g_padPage.m_00d8);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PAD15", &g_padPage.m_00d4);
+        Config_GetInt(g_launcherSettingsPath, "KEYCONFIG", "PADID", &g_padPage.m_0110);
+
+    sprintf(g_launcherSettingsPath, "%s\\config.ini", g_launcherSaveDir);
+    g_padPage.ShowAssignments(FALSE);
+    g_kbPage.UpdateData(FALSE);
+    g_videoPage.UpdateData(FALSE);
+    g_netPage.UpdateData(FALSE);
+
+    CDC *screen = CDC::FromHandle(::GetDC(m_hWnd));
+    g_launcherMemDC.Attach(::CreateCompatibleDC(screen->GetSafeHdc()));
+    HINSTANCE resources = AfxGetModuleState()->m_hCurrentResourceHandle;
+    g_launcherBackdrop.Attach(::LoadBitmap(resources, MAKEINTRESOURCE(IDB_LAUNCHER_BACKDROP)));
+    if (g_launcherBackdrop.m_hObject) {
+        ::SelectObject(g_launcherMemDC.m_hDC, g_launcherBackdrop.m_hObject);
+    }
+    resources = AfxGetModuleState()->m_hCurrentResourceHandle;
+    g_launcherPattern.Attach(::LoadBitmap(resources, MAKEINTRESOURCE(IDB_LAUNCHER_PATTERN)));
+    g_launcherBackdropBrush.Attach(::CreatePatternBrush((HBITMAP)g_launcherBackdrop.m_hObject));
+    g_launcherPatternBrush.Attach(::CreatePatternBrush((HBITMAP)g_launcherPattern.m_hObject));
+    ::ReleaseDC(m_hWnd, screen->m_hDC);
+
+    if (::SendMessageA(g_videoPage.m_combo415Ctrl.m_hWnd, CB_GETCURSEL, 0, 0) == 1) {
+        g_videoPage.m_combo414Ctrl.EnableWindow(TRUE);
+    } else {
+        g_videoPage.m_combo414Ctrl.EnableWindow(FALSE);
+    }
+    if (g_videoPage.m_useBackBuffer == 0) {
+        g_videoPage.m_crossFadeCtrl.EnableWindow(FALSE);
+        g_videoPage.m_blurEffectCtrl.EnableWindow(FALSE);
+        ::SendMessageA(g_videoPage.m_crossFadeCtrl.m_hWnd, BM_SETCHECK, 0, 0);
+        ::SendMessageA(g_videoPage.m_blurEffectCtrl.m_hWnd, BM_SETCHECK, 0, 0);
+    } else {
+        g_videoPage.m_crossFadeCtrl.EnableWindow(TRUE);
+        g_videoPage.m_blurEffectCtrl.EnableWindow(TRUE);
+    }
+    return TRUE;
+}
+
 // Tab changed: shows the page of the newly selected tab.
 void CCongigDlg::OnTcnSelchange(NMHDR *pNMHDR, LRESULT *pResult)
 {
@@ -111,16 +357,6 @@ void CCongigDlg::ShowPage(int page)
     }
     shown->MoveWindow(area.left, area.top, area.right - area.left, area.bottom - area.top, TRUE);
 }
-
-// The loader keeps the two gamma settings as slider positions: stored value / LAUNCHER_GAMMA_DIVISOR +
-// LAUNCHER_GAMMA_BASE.
-const int LAUNCHER_GAMMA_DIVISOR = 2;
-const int LAUNCHER_GAMMA_BASE = 50;
-// Values of Launcher_LoadConfig's `part` argument.
-const int LAUNCHER_LOAD_ALL = 0;      // every setting
-const int LAUNCHER_LOAD_PAD = 1;      // only the pad assignments
-const int LAUNCHER_LOAD_KEYBOARD = 2; // only the keyboard assignments
-const int LAUNCHER_TEXT_BYTES = 256;  // bytes of the path and lobby address locals
 
 // Loads the launcher settings from bin\gurumin.def of the install folder into the members of the page objects, then
 // refreshes the pages. `part` is LAUNCHER_LOAD_ALL (lobby address, graphics, audio, keyboard and pad settings),
@@ -385,4 +621,160 @@ HBRUSH CCongigDlg::OnCtlColor(CDC *pDC, CWnd *pWnd, UINT nCtlColor)
     HBRUSH hbr = CDialog::OnCtlColor(pDC, pWnd, nCtlColor);
     pDC->SetBkMode(TRANSPARENT);
     return hbr;
+}
+
+char g_launcherShowDialog = 1;              // cleared by /SKIP or when the Steam client window exists (EN 0x0090895c)
+CCongigDlg *g_launcherActiveDialog;         // the main dialog while InitInstance runs it (EN 0x016126a4)
+
+// Copies the text of `source`, terminator included.
+static void CopyText(char *dest, const char *source)
+{
+    while ((*dest++ = *source++) != 0) {
+    }
+}
+
+// Packs one flag byte per item id into a bit set (bit k = flag k).
+static void PackItemHistory(const unsigned char *flags, unsigned char *bits)
+{
+    unsigned char mask = 1;
+    for (int i = 0; i < ITEM_HISTORY_BITS; i++) {
+        if (flags[i]) {
+            bits[i >> 3] |= mask;
+        }
+        mask = (unsigned char)((mask << 1) | (mask >> 7));
+    }
+}
+
+// Launcher entry point (EN 0x006e7470; defined in this file because the original inlines the main dialog's
+// constructor and destructor into it, which only happens inside one translation unit). Needs the Steam client; builds the main dialog on the stack, reads the command line (/SKIP
+// bypasses the dialog, /REBUILD rebuilds the global item history in system.sav from the gdataNN.sav cloud saves and
+// the Steam achievements), finds the install folder, runs the dialog and, when the player chose to start, hands over to
+// the game. Always returns FALSE so MFC exits after this call. Called by MFC at start-up.
+BOOL CLauncherApp::InitInstance()
+{
+    if (!SteamAPI_Init()) {
+        ::MessageBoxA(NULL, "Steam must be running to play this game.", NULL, MB_ICONERROR | MB_SYSTEMMODAL);
+        return FALSE;
+    }
+    CCongigDlg dlg;
+    g_launcherActiveDialog = &dlg;
+
+    char commandLine[256];
+    char scratch[256];
+    CopyText(commandLine, ::GetCommandLineA());
+    CopyText(scratch, ::GetCommandLineA());
+    CopyText(scratch, ::GetCommandLineA());
+    if (strstr(commandLine, "/SKIP") || strstr(commandLine, "/skip") || ::FindWindowA("CUIEngineWin32", "Steam")) {
+        g_launcherShowDialog = 0;
+        g_launcherStartGame = true;
+    }
+
+    if (!strstr(commandLine, "/REBUILD") && !strstr(commandLine, "/rebuild")) {
+        AfxInternal_004172c1(NULL);
+        if (g_launcherShowDialog) {
+            ::GetModuleFileNameA(NULL, g_launcherInstallDir, sizeof(g_launcherInstallDir));
+            // Cut the module path back to its folder (keep the last backslash).
+            char *last = g_launcherInstallDir + strlen(g_launcherInstallDir) - 1;
+            while (*last != '\\') {
+                *last-- = 0;
+            }
+            m_pMainWnd = &dlg;
+            dlg.DoModal();
+            if (!g_launcherStartGame) {
+                return FALSE;
+            }
+            MSG msg;
+            while (::PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
+            }
+        }
+        if (g_launcherStartGame) {
+            Game_Run(::GetModuleHandleA(NULL), ::GetCommandLineA());
+        }
+        return FALSE;
+    }
+
+    // /REBUILD: collect the unlocked items of every global save and of the achievements into the item history.
+    unsigned int historyWords[ITEM_HISTORY_BYTES / 4] = { 0 };
+    unsigned char *history = (unsigned char *)historyWords;   // the bit set as bytes
+    const char *message;
+    if (!SteamAPI_Init()) {
+        message = "Global item history has not been found (system.sav)";
+    } else {
+        GdataFile file;
+        char fileName[128];
+        for (int slot = 0; slot < GDATA_SLOT_COUNT; slot++) {
+            sprintf(fileName, "gdata%02d.sav", slot);
+            if (!SteamRemoteStorage()->FileExists(fileName)) {
+                continue;
+            }
+            SteamRemoteStorage()->FileRead(fileName, &file, GDATA_FILE_BYTES);
+            int seed = file.seed;
+            sprintf(scratch, "gdata%02d", slot);
+            scratch[0] += (char)seed;
+            scratch[2] += (char)seed;
+            scratch[4] += (char)seed;
+            scratch[6] += (char)seed;
+            char table[70] = "!~_Q#xDRgd-d&yfg&'(8)(5(594er2f4asf5f6e5f4s5fvwyjk%fgqTUCFD4568r";
+            char key[16] = "GURUguruMinmIN_";
+            _strupr(scratch);
+            strncpy(table + GDATA_NAME_OFFSET, scratch, GDATA_NAME_LENGTH);
+            for (int i = 0; i < GDATA_SCRAMBLED_BYTES; i++) {
+                file.data[i] = (key[i % GDATA_KEY_PERIOD] + (i & 7)) * table[i & GDATA_TABLE_MASK] ^ ~file.data[i];
+            }
+            PackItemHistory(&file.data[GDATA_ITEM_FLAGS_OFFSET], history);
+        }
+
+        AchievementItem items[ACHIEVEMENT_COUNT] = {
+    { 0x3b, "bookshelf" },
+    { 0x44, "shoebox" },
+    { 0x4a, "boombox" },
+    { 0x49, "phonograph" },
+    { 0x4b, "stereo" },
+    { 0x3f, "couch" },
+    { 0x3c, "table" },
+    { 0x42, "fancy_shelf" },
+    { 0x45, "hat_rack" },
+    { 0x31, "potted_plant" },
+    { 0x43, "umbrella_box" },
+    { 0x41, "dresser" },
+    { 0x46, "ducky" },
+    { 0x47, "toy_car" },
+    { 0x48, "teddy_bear" },
+    { 0x3a, "low_table" },
+    { 0x40, "cedar_chest" },
+    { 0x32, "statue" },
+    { 0x33, "old_scroll" },
+    { 0x4e, "goldfish" },
+    { 0x02, "wp_lots_of_roofs" },
+    { 0x02, "wp_evening_stroll" },
+    { 0x02, "wp_gas_mask_manga" },
+    { 0x02, "wp_everyones_story" },
+    { 0x02, "wp_nap_time" },
+    { 0x02, "wp_device_and_gear" },
+    { 0x02, "wp_a_young_hero" },
+    { 0x02, "wp_a_boring_class" },
+    { 0x02, "wp_yearning_for_home" },
+        };
+        memset(&file, 0, GDATA_FILE_BYTES);
+        for (int i = 0; i < ACHIEVEMENT_COUNT; i++) {
+            bool unlocked = false;
+            SteamUserStats()->GetAchievement(items[i].name, &unlocked);
+            if (unlocked) {
+                file.data[GDATA_ITEM_FLAGS_OFFSET + items[i].itemId] = 1;
+            }
+        }
+        PackItemHistory(&file.data[GDATA_ITEM_FLAGS_OFFSET], history);
+
+        if (!SteamRemoteStorage()->FileExists("system.sav")) {
+            message = "Global item history has not been found (system.sav)";
+        } else {
+            SystemSavImage system;
+            SteamRemoteStorage()->FileRead("system.sav", &system, SYSTEM_SAV_SIZE);
+            memcpy(system.itemHistory, history, ITEM_HISTORY_BYTES);
+            SteamRemoteStorage()->FileWrite("system.sav", &system, SYSTEM_SAV_SIZE);
+            message = "Global item history has been rebuilt from save data";
+        }
+    }
+    ::MessageBoxA(NULL, message, "Gurumin", MB_OK);
+    return FALSE;
 }
