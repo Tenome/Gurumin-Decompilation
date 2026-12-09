@@ -16,7 +16,7 @@
 #include "game_vars.h"
 #include "item_dictionary.h"
 #include "item_info.h"
-#include "script_flag.h"
+#include "game_script_flag.h"
 #include "shop_menu.h"
 #include "ui_vars.h"
 #include "app_calls_1003.h"
@@ -154,7 +154,7 @@ void ShopMenu_Draw(void)
             int entry = FirstEntry() + i;
             int item = DAT_1042e2a8[entry];
             strcpy(name, DAT_1088e650[item].caption);
-            int level = ScriptFlag(DAT_1088e6b0[item].levelFlag + UPGRADE_FLAG_OFFSET);
+            int level = DAT_10874848.TestScriptFlag(DAT_1088e6b0[item].levelFlag + UPGRADE_FLAG_OFFSET);
             int price = UPGRADE_PRICE_NONE;
             if (level < 1)
                 price = UPGRADE_PRICE_FIRST;

@@ -26,23 +26,6 @@
 
 Matrix4 TranslationMatrix(float x, float y, float z);   // 0x101b1360
 
-// Script flag `index` (as Game::TestScriptFlag does it): a negative index tests that the flag is clear, flag 0 is
-// always set and indexes past 3999 read as clear (or as set for the negated test).
-inline int ScriptFlag(int index)
-{
-    if (index < 0)
-    {
-        index = -index;
-        if (index > 3999)
-            return 1;
-        return DAT_10c62edc[index] == 0;
-    }
-    if (index > 3999)
-        return 0;
-    if (index == 0)
-        return 1;
-    return DAT_10c62edc[index];
-}
 
 #define MAP_ENTRY_ICON_FLAG 0x453   // script flag: base of the two flags that say how far the map is cleared
 #define LAST_FADING_NODE 0x5f      // index of the last of the 0x60 fading node slots
@@ -70,8 +53,8 @@ int ClearMarkers_Create()
             if (FUN_10021380(DAT_10210fc0[index].entry.id) == 0)
                 continue;
             char *ground = DAT_104c0394;
-            int cleared = ScriptFlag(DAT_10c62edc[MAP_ENTRY_ICON_FLAG]);
-            int second = ScriptFlag(DAT_10c62edc[MAP_ENTRY_ICON_FLAG] + 500);
+            int cleared = DAT_10874848.TestScriptFlag(DAT_10c62edc[MAP_ENTRY_ICON_FLAG]);
+            int second = DAT_10874848.TestScriptFlag(DAT_10c62edc[MAP_ENTRY_ICON_FLAG] + 500);
             for (int key = 0; key < DAT_104c03ac->extra->tracks[NODE_TRACK_TRANSLATION].count - 1; key++)
             {
                 if (ground == 0)

@@ -393,7 +393,7 @@ int FUN_100fda40(int map)
         DAT_10f65848[i].z = 0;
         DAT_10f65848[i].w = 0;
     }
-    DAT_10c62ed0 = DAT_10874848.m_95e14[map].map;
+    DAT_10874848.currentMap = DAT_10874848.m_95e14[map].map;
     startValue = DAT_10874848.m_95e14[map].value;
     CopyString(names[0], DAT_10874848.m_95e14[map].name);
     CopyString(names[1], DAT_10874848.m_95e14[map].file);
@@ -649,9 +649,9 @@ int FUN_100fda40(int map)
     DAT_1101d8a8 = 0;
     DAT_108029b8.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
     DAT_108029b8.w = DAT_10db6ee8[0].heading;
-    DAT_1030b660 = DAT_10c62ed0;
+    DAT_1030b660 = DAT_10874848.currentMap;
     DAT_10203450 = START_DISTANCE;
-    if (DAT_10c62ed0 == MAP_SHORT_START)
+    if (DAT_10874848.currentMap == MAP_SHORT_START)
         DAT_10203450 = START_DISTANCE_SHORT;
     FUN_100fb7b0();
     DAT_10255f08->ReleaseUniqueMeshData();

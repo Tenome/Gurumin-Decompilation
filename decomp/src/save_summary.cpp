@@ -11,7 +11,7 @@
 #include "hud_digits.h"
 #include "render_state.h"
 #include "save_summary.h"
-#include "script_flag.h"
+#include "game_script_flag.h"
 #include "texture_object.h"
 #include "ui_vars.h"
 
@@ -141,7 +141,7 @@ extern "C" int FUN_10021e70(void)
     clearPoints = 0;
     for (flagIndex = 0; flagIndex < MAP_ICON_FLAG_COUNT; flagIndex++)
     {
-        level = ScriptFlag(DAT_101d6578[flagIndex]);
+        level = DAT_10874848.TestScriptFlag(DAT_101d6578[flagIndex]);
         if (level != 0)
         {
             clearPoints++;
@@ -155,7 +155,7 @@ extern "C" int FUN_10021e70(void)
     iconCount = 0;
     for (flagIndex = 0; flagIndex < MAP_ICON_FLAG_COUNT; flagIndex++)
     {
-        level = ScriptFlag(DAT_101d6578[flagIndex]);
+        level = DAT_10874848.TestScriptFlag(DAT_101d6578[flagIndex]);
         if (level != 0)
         {
             icon = FUN_1001e1a0(DAT_101d65b0[flagIndex], MAP_ICON_FALLBACK);

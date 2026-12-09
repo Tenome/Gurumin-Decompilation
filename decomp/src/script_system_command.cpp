@@ -17,7 +17,6 @@
 #include "game.h"
 #include "game_vars.h"
 #include "game_load_data.h"
-#include "script_flag.h"
 #include "map_vars.h"
 #include "map_records.h"
 #include "map_setup.h"
@@ -91,7 +90,7 @@ int ClearMarkers_Create();
 #define COUNT_FLAG_BITS_LOOP(firstFlag, flagCount) \
     for (int index = (firstFlag); index < (firstFlag) + (flagCount); index++) \
     { \
-        int value = ScriptFlag(index); \
+        int value = DAT_10874848.TestScriptFlag(index); \
         for (int bit = 0; bit < FLAG_BITS_PER_WORD; bit++) \
             if (value & (1 << bit)) \
                 bits++; \
@@ -186,8 +185,8 @@ int Script_SystemCommand(int command, int argument)
             }
         }
         STORE_FLAG(DAT_10c63ffc + ROOM_BITS_FLAG_BASE, stateBits);
-        int lowWord = ScriptFlag(DAT_10c63ffc * 2 + ROOM_BITS_PAIR_FLAG_BASE);
-        int highWord = ScriptFlag(DAT_10c63ffc * 2 + ROOM_BITS_PAIR_FLAG_BASE + 1);
+        int lowWord = DAT_10874848.TestScriptFlag(DAT_10c63ffc * 2 + ROOM_BITS_PAIR_FLAG_BASE);
+        int highWord = DAT_10874848.TestScriptFlag(DAT_10c63ffc * 2 + ROOM_BITS_PAIR_FLAG_BASE + 1);
         for (int slot = ROOM_BITS_FIRST_SLOT; slot < ROOM_BITS_FIRST_SLOT + ROOM_BITS_SLOT_COUNT; slot++)
         {
             if (DAT_1021f3c0[slot] == (char)0xb0 && (DAT_10db6ee8[slot].m_0280 == 0 || DAT_10db6ee8[slot].m_0280 == 1))

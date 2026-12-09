@@ -1506,7 +1506,7 @@ from the compiler. Seven scratch matches applied:
   Enemy_PlayVoice, ClearMarkers_Create, Map_SetupFromEntry, FieldHud_Draw. Worse: map_enter_reset (timer flags
   0x446-0x44c), attack_start (`TestScriptFlag(n) + 1` is mov/inc/mov where the original increments memory).
   field_item_menu compiles with auto_inline off, so TestScriptFlag would be a call there.
-- helmet_face.cpp and include/script_flag.h hold their own copies of the flag test (duplicates of Game::TestScriptFlag).
+- helmet_face.cpp and include/script_flag.h held their own copies of the flag test; removed in round AW.
 
 ## Round AV: script-flag read sweep, larger units (batch 485)
 - 31 units of 5-56 KB; no match. Kept: Enemy_PounceAndBreathe 348 -> 325 aligned diff lines (flag 3597), Scene_Frame
@@ -1520,3 +1520,22 @@ from the compiler. Seven scratch matches applied:
 - Neutral: enemy_spit_charge, enemy_pod_lobber, soccer_ai, enemy_hop_spit, hikari_warp, char_update, menu_main,
   enemy_leap_climb, partner_follow, drill_claws, field_item_menu_draw, bs003, bs006. Worse: script_game_builtin (2497),
   football_game, value_command (every flag), hud_frame, effect_hit_hook (the 10c655e0 tint reads).
+
+## Round AW: closest functions, flag-test copies, Game members (batch 486)
+- MapMinigame_DrawHudMinuteTimer 0x100311b0 matches. whatslot MOVE showed the original's stack list: the score block
+  reuses the banner's scratch values, the fade float as the pop's rise and the glow half-height int as the score text
+  width (named `phase` and `extent`); both reuses are needed (the rise alone leaves 2 bytes).
+- FieldHud_Draw 0x100bb5e0 matched in scratch: the x87 operand order of `scale * height` follows the symbols' first
+  reference (named-symbol hash = id * 32, ids in order of first reference), not the declaration order. A shared
+  `float height = 0.0f;` before `float scale = 1.0f;` gives it, but the initializer is dead; a bare `float height;`
+  changes nothing. Held back pending a ruling (patch in the session scratchpad, field_hud_W1.patch).
+- TestDat_Load 0x1000beb0 already matched; its stale open row is removed. Flames_Update: whatkey still needs the
+  offset temporary ranked below the timer pointer; reusing `variant` or hoisting the AnimModel reference is worse.
+- The private flag-test copies (include/script_flag.h, clear_markers.cpp, helmet_face.cpp) are gone; seven units call
+  Game::TestScriptFlag, byte-identical.
+- Game members: DAT_10c62ed0 is Game::currentMap; naming the member closes 3 lines in FUN_100fda40 and 10 in
+  FieldItemMenu_Draw. killed, runningEvents and scripts are neutral. Blockers for the rest: globals in Game's pad
+  regions (DAT_1088e650/6b0 item caption and icon tables, DAT_1087664c, DAT_10894698, DAT_108a6a58, DAT_108bb4b8,
+  DAT_10b314c0); duplicate types overlaying Game members (MapPlacement/MapCharPos, BgmTrack/MapBgmEntry,
+  ItemText/MapAbilityEntry, MapCharacterStats/MapStatusEntry.values); game.h's front half (menu fields) seems to
+  describe the other object at DAT_104b7200, 0x3bd648 below.

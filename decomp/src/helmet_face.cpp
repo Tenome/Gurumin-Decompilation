@@ -8,23 +8,6 @@
 #include "game_script_flag.h"
 #include "app_calls_1001.h"
 
-// Script flag `index` (as Game::TestScriptFlag does it): a negative index tests that the flag is clear, flag 0 is
-// always set and indexes past 3999 read as clear (or as set for the negated test).
-inline int ScriptFlag(int index)
-{
-    if (index < 0)
-    {
-        index = -index;
-        if (index > 3999)
-            return 1;
-        return DAT_10c62edc[index] == 0;
-    }
-    if (index > 3999)
-        return 0;
-    if (index == 0)
-        return 1;
-    return DAT_10c62edc[index];
-}
 
 // 0x10014d30 (Helmet_FaceSettings). The face mask of helmet `item` at its current level (0 when it is not a helmet
 // with face settings): one value for level 0 or less, one each for levels 1, 2 and 3 and one for higher levels.
@@ -32,7 +15,7 @@ extern "C" int FUN_10014d30(int item)
 {
     char unused[8];   // never used; the original's /GS cookie shows it declared a character buffer
     int result = 0;
-    int level = ScriptFlag(DAT_1088e6b0[item].levelFlag + 3205);
+    int level = DAT_10874848.TestScriptFlag(DAT_1088e6b0[item].levelFlag + 3205);
     if (item == 0x29)
     {
         if (level <= 0)

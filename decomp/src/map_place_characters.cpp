@@ -41,7 +41,6 @@
 #include "map_vars.h"
 #include "render_vars.h"
 #include "world.h"
-#include "script_flag.h"
 #include "texture_load.h"
 #include "map_placement.h"
 #include "app_calls_1001.h"

@@ -293,9 +293,9 @@ int FieldItemMenu_Draw()
                     COMMAND_TAIL
                 }
             }
-            else if (DAT_10c652cc == 0 || DAT_10c66d14 != 0 || DAT_10c62ed0 == 2 || DAT_10c62ed0 == 3 ||
-                     DAT_10c62ed0 == 4 || DAT_10c62ed0 == 5 || DAT_10c62ed0 == 6 || DAT_10c62ed0 == 0xc ||
-                     DAT_10c62ed0 == 0x191)
+            else if (DAT_10c652cc == 0 || DAT_10c66d14 != 0 || DAT_10874848.currentMap == 2 ||
+                     DAT_10874848.currentMap == 3 || DAT_10874848.currentMap == 4 || DAT_10874848.currentMap == 5 ||
+                     DAT_10874848.currentMap == 6 || DAT_10874848.currentMap == 0xc || DAT_10874848.currentMap == 0x191)
             {
                 fade = (float)DAT_104bfe18 / FADE_STEPS;
                 if (0 < DAT_104bfe18)

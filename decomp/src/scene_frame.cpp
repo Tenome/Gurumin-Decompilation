@@ -43,7 +43,6 @@
 #include "scene_command.h"
 #include "shaga.h"
 #include "doppler_loops.h"
-#include "script_flag.h"
 #include "dodge_game.h"
 #include "dodge_golem.h"
 #include "homing_shots.h"
@@ -202,7 +201,7 @@ static __forceinline void ClearBehaviour(int slot)
 // Sets bit `bit` (mod 32) of script flag word `word`; flag 0 and the flags past 3999 are never written.
 static __forceinline void SetFlagBit(int word, int bit)
 {
-    int current = ScriptFlag(word);
+    int current = DAT_10874848.TestScriptFlag(word);
     unsigned int updated = current | (1 << (bit & 0x1f));
     if ((unsigned int)current != updated && word <= 3999 && word != 0)
         DAT_10c62edc[word] = updated;

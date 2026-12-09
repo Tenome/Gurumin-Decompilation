@@ -52,10 +52,11 @@ static inline int HalfWidth(int width)
 extern "C" int FUN_100311b0(void)
 {
     char scoreText[12];
-    // Half sizes of the banner quad and of its glow copy, shared by the banner branches (declared once here: as
-    // per-branch locals their spill slots differ from the original).
-    int halfW, halfH, glowHalfW, glowHalfH;
-    float fade;
+    // Half sizes of the banner quad and of its glow copy, shared by the banner branches. Two of the scratch values are
+    // reused by the score counters below: `extent` (the glow's half height) is then the score text's width, and
+    // `phase` (the banner's fade) the pop's rise.
+    int halfW, halfH, glowHalfW, extent;
+    float phase;
     if (DAT_102028c8 < 0)
         return 0;
     int timer = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_TIMER);
@@ -93,91 +94,91 @@ extern "C" int FUN_100311b0(void)
         if (DAT_1020c2e8 < BANNER_DIGIT_FRAMES && DAT_1020c2e8 > 0)
         {
             int step = DAT_1020c2e8 / BANNER_FRAMES_PER_STEP;
-            fade = (float)(BANNER_FRAMES_PER_STEP - DAT_1020c2e8 % BANNER_FRAMES_PER_STEP) / BANNER_FRAMES_PER_STEP_F;
-            halfW = SCALED(DIGIT_BASE, fade, DIGIT_RATE);
-            int glowHalf = SCALED(DIGIT_BASE, fade, DIGIT_GLOW_RATE);
+            phase = (float)(BANNER_FRAMES_PER_STEP - DAT_1020c2e8 % BANNER_FRAMES_PER_STEP) / BANNER_FRAMES_PER_STEP_F;
+            halfW = SCALED(DIGIT_BASE, phase, DIGIT_RATE);
+            int glowHalf = SCALED(DIGIT_BASE, phase, DIGIT_GLOW_RATE);
             float u1 = ((float)step * DIGIT_CELL_TEXELS + DIGIT_CELL_LAST_TEXEL) / SHEET_WIDTH;
             float u0 = ((float)step * DIGIT_CELL_TEXELS + DIGIT_CELL_FIRST_TEXEL) / SHEET_WIDTH;
-            BANNER_QUAD(slot, halfW, halfW, u0, DIGIT_V0, u1, DIGIT_V1, fade);
-            BANNER_GLOW(glowHalf, glowHalf, u0, DIGIT_V0, u1, DIGIT_V1, fade);
+            BANNER_QUAD(slot, halfW, halfW, u0, DIGIT_V0, u1, DIGIT_V1, phase);
+            BANNER_GLOW(glowHalf, glowHalf, u0, DIGIT_V0, u1, DIGIT_V1, phase);
         }
         else if (minutes == 0 && secondsTens == 0 && secondsOnes < TIMER_COUNT_DOWN_SECONDS)
         {
             if (timer > 0)
             {
-                fade = frames / BANNER_FRAMES_PER_STEP_F;
-                halfW = SCALED(DIGIT_BASE, fade, DIGIT_RATE);
-                int glowHalf = SCALED(DIGIT_BASE, fade, DIGIT_GLOW_RATE);
+                phase = frames / BANNER_FRAMES_PER_STEP_F;
+                halfW = SCALED(DIGIT_BASE, phase, DIGIT_RATE);
+                int glowHalf = SCALED(DIGIT_BASE, phase, DIGIT_GLOW_RATE);
                 float u1 = ((float)(2 - secondsOnes) * DIGIT_CELL_TEXELS + DIGIT_CELL_LAST_TEXEL) / SHEET_WIDTH;
                 float u0 = ((float)(2 - secondsOnes) * DIGIT_CELL_TEXELS + DIGIT_CELL_FIRST_TEXEL) / SHEET_WIDTH;
-                BANNER_QUAD(slot, halfW, halfW, u0, DIGIT_V0, u1, DIGIT_V1, fade);
-                BANNER_GLOW(glowHalf, glowHalf, u0, DIGIT_V0, u1, DIGIT_V1, fade);
+                BANNER_QUAD(slot, halfW, halfW, u0, DIGIT_V0, u1, DIGIT_V1, phase);
+                BANNER_GLOW(glowHalf, glowHalf, u0, DIGIT_V0, u1, DIGIT_V1, phase);
             }
             else
             {
                 if (timer > -BANNER_FRAMES_PER_STEP)
-                    fade = (float)(timer + BANNER_FRAMES_PER_STEP) / BANNER_FRAMES_PER_STEP_F;
+                    phase = (float)(timer + BANNER_FRAMES_PER_STEP) / BANNER_FRAMES_PER_STEP_F;
                 else
-                    fade = 0.0f;
-                halfW = SCALED(WORD_BASE, fade, WORD_WIDTH_RATE);
-                halfH = SCALED(DIGIT_BASE, fade, WORD_HEIGHT_RATE);
-                glowHalfW = SCALED(WORD_BASE, fade, WORD_GLOW_WIDTH_RATE);
-                glowHalfH = SCALED(DIGIT_BASE, fade, WORD_GLOW_HEIGHT_RATE);
+                    phase = 0.0f;
+                halfW = SCALED(WORD_BASE, phase, WORD_WIDTH_RATE);
+                halfH = SCALED(DIGIT_BASE, phase, WORD_HEIGHT_RATE);
+                glowHalfW = SCALED(WORD_BASE, phase, WORD_GLOW_WIDTH_RATE);
+                extent = SCALED(DIGIT_BASE, phase, WORD_GLOW_HEIGHT_RATE);
                 BANNER_QUAD(slot, halfW, halfH, WORD_U0, FINISH_V0, WORD_U1, FINISH_V1, 1.0f);
-                BANNER_GLOW(glowHalfW, glowHalfH, WORD_U0, FINISH_V0, WORD_U1, FINISH_V1, fade);
+                BANNER_GLOW(glowHalfW, extent, WORD_U0, FINISH_V0, WORD_U1, FINISH_V1, phase);
             }
         }
         else
         {
             if (timer > TIMER_START_WORD_FRAMES)
             {
-                fade = frames / BANNER_FRAMES_PER_STEP_F;
-                halfW = SCALED(WORD_BASE, fade, WORD_WIDTH_RATE);
-                halfH = SCALED(DIGIT_BASE, fade, WORD_HEIGHT_RATE);
-                glowHalfW = SCALED(WORD_BASE, fade, WORD_GLOW_WIDTH_RATE);
-                glowHalfH = SCALED(DIGIT_BASE, fade, WORD_GLOW_HEIGHT_RATE);
-                BANNER_QUAD(slot, halfW, halfH, WORD_U0, START_V0, WORD_U1, START_V1, fade);
-                BANNER_GLOW(glowHalfW, glowHalfH, WORD_U0, START_V0, WORD_U1, START_V1, fade);
+                phase = frames / BANNER_FRAMES_PER_STEP_F;
+                halfW = SCALED(WORD_BASE, phase, WORD_WIDTH_RATE);
+                halfH = SCALED(DIGIT_BASE, phase, WORD_HEIGHT_RATE);
+                glowHalfW = SCALED(WORD_BASE, phase, WORD_GLOW_WIDTH_RATE);
+                extent = SCALED(DIGIT_BASE, phase, WORD_GLOW_HEIGHT_RATE);
+                BANNER_QUAD(slot, halfW, halfH, WORD_U0, START_V0, WORD_U1, START_V1, phase);
+                BANNER_GLOW(glowHalfW, extent, WORD_U0, START_V0, WORD_U1, START_V1, phase);
             }
             else if (timer < 0)
             {
                 if (timer > -BANNER_FRAMES_PER_STEP)
-                    fade = (float)(timer + BANNER_FRAMES_PER_STEP) / BANNER_FRAMES_PER_STEP_F;
+                    phase = (float)(timer + BANNER_FRAMES_PER_STEP) / BANNER_FRAMES_PER_STEP_F;
                 else
-                    fade = 0.0f;
-                halfW = SCALED(WORD_BASE, fade, WORD_WIDTH_RATE);
-                halfH = SCALED(DIGIT_BASE, fade, WORD_HEIGHT_RATE);
-                glowHalfW = SCALED(WORD_BASE, fade, WORD_GLOW_WIDTH_RATE);
-                glowHalfH = SCALED(DIGIT_BASE, fade, WORD_GLOW_HEIGHT_RATE);
+                    phase = 0.0f;
+                halfW = SCALED(WORD_BASE, phase, WORD_WIDTH_RATE);
+                halfH = SCALED(DIGIT_BASE, phase, WORD_HEIGHT_RATE);
+                glowHalfW = SCALED(WORD_BASE, phase, WORD_GLOW_WIDTH_RATE);
+                extent = SCALED(DIGIT_BASE, phase, WORD_GLOW_HEIGHT_RATE);
                 BANNER_QUAD(slot, halfW, halfH, WORD_U0, FINISH_V0, WORD_U1, FINISH_V1, 1.0f);
-                BANNER_GLOW(glowHalfW, glowHalfH, WORD_U0, FINISH_V0, WORD_U1, FINISH_V1, fade);
+                BANNER_GLOW(glowHalfW, extent, WORD_U0, FINISH_V0, WORD_U1, FINISH_V1, phase);
             }
         }
     }
     _itoa(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_SCORE), scoreText, SCORE_RADIX);
-    int width = DAT_1020e538.TextWidth(scoreText, SCORE_SIZING_SCALE);
+    extent = DAT_1020e538.TextWidth(scoreText, SCORE_SIZING_SCALE);
     DAT_1020e538.DrawOutlined(SCORE_LABEL_X, SCORE_LABEL_Y, SCORE_LABEL_TEXT, COLOUR_WHITE, 0, 1.0f, SCORE_BASE_SCALE);
     if (DAT_1020c2ec != 0)
     {
         // Both half widths are used by the pop draw and by its glow copy, which keeps the first one ahead of the grown
-        // TextWidth call; `width` is reused for the half width of the grown text.
-        int halfWidth = HalfWidth(width);
-        width =
+        // TextWidth call; `extent` is reused for the half width of the grown text.
+        int halfWidth = HalfWidth(extent);
+        extent =
             HalfWidth(DAT_1020e538.TextWidth(scoreText, (float)DAT_1020c2ec / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE));
         float pop = (float)DAT_1020c2ec;
-        float rise = pop / SCORE_POP_RISE_DIVISOR;
-        int y = SCORE_NUMBER_Y - (int)(rise * SCORE_POP_RISE + 0.5f);
-        DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - halfWidth - width, y, scoreText, COLOUR_WHITE, 0, 1.0f,
+        phase = pop / SCORE_POP_RISE_DIVISOR;
+        int y = SCORE_NUMBER_Y - (int)(phase * SCORE_POP_RISE + 0.5f);
+        DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - halfWidth - extent, y, scoreText, COLOUR_WHITE, 0, 1.0f,
                                   pop / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE);
         int previousMode = DAT_10202b14;
         FUN_1013f070(RENDER_BLEND_MODE, BLEND_ADD, 0);
-        DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - halfWidth - width, y, scoreText, COLOUR_WHITE, 0,
-                                  rise * SCORE_POP_GLOW, (float)DAT_1020c2ec / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE);
+        DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - halfWidth - extent, y, scoreText, COLOUR_WHITE, 0,
+                                  phase * SCORE_POP_GLOW, (float)DAT_1020c2ec / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE);
         FUN_1013f070(RENDER_BLEND_MODE, previousMode, 0);
     }
     else
     {
-        DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - width, SCORE_NUMBER_Y, scoreText, COLOUR_WHITE, 0, 1.0f,
+        DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - extent, SCORE_NUMBER_Y, scoreText, COLOUR_WHITE, 0, 1.0f,
                                   SCORE_BASE_SCALE);
     }
     _itoa(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_SECOND_SCORE), scoreText, SCORE_RADIX);
@@ -188,14 +189,14 @@ extern "C" int FUN_100311b0(void)
         float baseWidth = (float)DAT_1020e538.TextWidth(scoreText, SCORE_BASE_SCALE);
         int growth = (int)((grownWidth - baseWidth) / 4.0f + 0.5f);
         float pop = (float)DAT_1020c2e4;
-        float rise = pop / SCORE_POP_RISE_DIVISOR;
-        int y = SCORE_NUMBER_Y - (int)(rise * SCORE_POP_RISE + 0.5f);
+        phase = pop / SCORE_POP_RISE_DIVISOR;
+        int y = SCORE_NUMBER_Y - (int)(phase * SCORE_POP_RISE + 0.5f);
         DAT_1020e538.DrawOutlined(SECOND_SCORE_X - growth, y, scoreText, COLOUR_PINK, 0, 1.0f,
                                   pop / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE);
         int previousMode = DAT_10202b14;
         FUN_1013f070(RENDER_BLEND_MODE, BLEND_ADD, 0);
         DAT_1020e538.DrawOutlined(SECOND_SCORE_X - growth, y, scoreText, COLOUR_WHITE, 0,
-                                  rise * SCORE_POP_GLOW, (float)DAT_1020c2e4 / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE);
+                                  phase * SCORE_POP_GLOW, (float)DAT_1020c2e4 / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE);
         FUN_1013f070(RENDER_BLEND_MODE, previousMode, 0);
     }
     else

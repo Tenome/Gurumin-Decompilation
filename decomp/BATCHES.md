@@ -547,3 +547,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 483 | 55 | fable | Fable round 3: script flags read through Game::TestScriptFlag; +6 (minigame HUD x3, Enemy_AimedShots, Menu_DrawScene, Pickup_Collect); 1271 of 1514, 30.07%, fuzzy 56.68% |
 | 484 | 56 | fable | round AU: script-flag reads through Game::TestScriptFlag in 45 small units; +1 Player_TakeDamage; Map_DrawMovie 828 -> 180, Map_PlaceCharacters 1943 -> 852, minute timer 557 -> 8 bytes; 1272 of 1514, 30.11%, fuzzy 56.81% |
 | 485 | 57 | fable | round AV: script-flag read sweep over 31 larger units; no match; 7 functions closer (NeoGalaxy_Update -33, Enemy_PounceAndBreathe -23, Scene_Frame -22); out-of-line units keep plain reads |
+| 486 | 58 | fable | round AW: +1 MapMinigame_DrawHudMinuteTimer (banner scratch values reused); flag-test copies removed (script_flag.h deleted); Game::currentMap named in 2 functions; FieldHud_Draw held for a ruling; 1273 of 1514, 30.34% |

@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 56.8099,
+  "fuzzy_match_percent": 56.8149,
   "total_code": "1835281",
-  "matched_code": "552681",
-  "matched_code_percent": 30.1142,
+  "matched_code": "556915",
+  "matched_code_percent": 30.3449,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1514,
-  "matched_functions": 1272,
-  "matched_functions_percent": 84.0159,
+  "matched_functions": 1273,
+  "matched_functions_percent": 84.0819,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 507,
-  "complete_units": 293,
-  "matched_rules_code": "552054",
-  "matched_rules_code_percent": 30.0801,
-  "matched_rules_functions": 1271,
-  "matched_rules_functions_percent": 83.9498
+  "complete_units": 294,
+  "matched_rules_code": "556288",
+  "matched_rules_code_percent": 30.3108,
+  "matched_rules_functions": 1272,
+  "matched_rules_functions_percent": 84.0159
  },
  "units": [
   {
@@ -10431,7 +10431,7 @@
   {
    "name": "app/field_item_menu_draw",
    "measures": {
-    "fuzzy_match_percent": 36.744,
+    "fuzzy_match_percent": 36.7973,
     "total_code": "8408",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -10456,14 +10456,14 @@
     {
      "name": ".text",
      "size": "8408",
-     "fuzzy_match_percent": 36.744
+     "fuzzy_match_percent": 36.7973
     }
    ],
    "functions": [
     {
      "name": "?FieldItemMenu_Draw@@YAHXZ",
      "size": "8408",
-     "fuzzy_match_percent": 36.744,
+     "fuzzy_match_percent": 36.7973,
      "metadata": {
       "virtual_address": "268682608"
      }
@@ -14323,7 +14323,7 @@
   {
    "name": "app/map_setup_entry",
    "measures": {
-    "fuzzy_match_percent": 64.3087,
+    "fuzzy_match_percent": 64.3891,
     "total_code": "4996",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -14348,14 +14348,14 @@
     {
      "name": ".text",
      "size": "4996",
-     "fuzzy_match_percent": 64.3087
+     "fuzzy_match_percent": 64.3891
     }
    ],
    "functions": [
     {
      "name": "?FUN_100fda40@@YAHH@Z",
      "size": "4996",
-     "fuzzy_match_percent": 64.3087,
+     "fuzzy_match_percent": 64.3891,
      "metadata": {
       "virtual_address": "269474368"
      }
@@ -15719,46 +15719,46 @@
   {
    "name": "app/minigame_hud_minute_timer",
    "measures": {
-    "fuzzy_match_percent": 98.0,
+    "fuzzy_match_percent": 100.0,
     "total_code": "4234",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "4234",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "4234",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "4234",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "4234",
-     "fuzzy_match_percent": 98.0
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_100311b0",
      "size": "4234",
-     "fuzzy_match_percent": 98.0,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268636592"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/minigame_hud_minute_timer.cpp"
    }
   },
