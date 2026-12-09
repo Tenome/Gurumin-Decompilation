@@ -9,6 +9,13 @@
 #include "map_vars.h"
 #include "ui_vars.h"
 #include "render_state.h"
+#include "game_script_flag.h"
+
+// The movie placement is kept in script flags (Game::m_3ee694), read through the inline Game::TestScriptFlag.
+#define SCRIPT_FLAG_MOVIE_PLACEMENT 432   // 0x10c6359c: 0 = bottom centre, 1 = above centre, 2 = at (x, y), 3 = centred on (x, y)
+#define SCRIPT_FLAG_MOVIE_X 433           // 0x10c635a0
+#define SCRIPT_FLAG_MOVIE_Y 434           // 0x10c635a4
+#define SCRIPT_FLAG_MOVIE_HIDDEN 3979     // 0x10c66d08: non-zero = the movie is not drawn
 
 
 #define MOVIE_FADE_IN_FRAMES 15
@@ -36,27 +43,27 @@ extern "C" int FUN_1001ed80(int mapNumber)
         movieFade = 1.0f;
     float iconAlpha = movieFade * screenFade;
     FUN_1013f070(7, 1, 0);
-    if (DAT_104bfe70 != 0 && DAT_10c66d08 == 0 && DAT_10f08ab0.m_004b != 0)
+    if (DAT_104bfe70 != 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MOVIE_HIDDEN) == 0 && DAT_10f08ab0.m_004b != 0)
     {
-        if (DAT_10c6359c == 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MOVIE_PLACEMENT) == 0)
         {
             x = 0x140 - DAT_10f08ab0.width / 4;
             y = 0xf0 - DAT_10f08ab0.height / 4;
         }
-        else if (DAT_10c6359c == 1)
+        else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MOVIE_PLACEMENT) == 1)
         {
             x = 0x140 - DAT_10f08ab0.width / 4;
             y = 0x8c - DAT_10f08ab0.height / 4;
         }
-        else if (DAT_10c6359c == 2)
+        else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MOVIE_PLACEMENT) == 2)
         {
-            y = DAT_10c635a4;
-            x = DAT_10c635a0;
+            y = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MOVIE_Y);
+            x = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MOVIE_X);
         }
-        else if (DAT_10c6359c == 3)
+        else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MOVIE_PLACEMENT) == 3)
         {
-            x = DAT_10c635a0 - DAT_10f08ab0.width / 4;
-            y = DAT_10c635a4 - DAT_10f08ab0.height / 4;
+            x = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MOVIE_X) - DAT_10f08ab0.width / 4;
+            y = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MOVIE_Y) - DAT_10f08ab0.height / 4;
         }
         int movieWidth = DAT_10f08ab0.width;
         int movieHeight = DAT_10f08ab0.height;

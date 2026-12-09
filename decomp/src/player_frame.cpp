@@ -47,6 +47,18 @@
 #include "player_frame.h"
 #include "texture_load.h"
 
+#include "game_script_flag.h"
+
+// Script flags (Game::m_3ee694) the frame reads; the original reads them through the inline Game::TestScriptFlag.
+#define SCRIPT_FLAG_397 397                    // 0x10c63510
+#define SCRIPT_FLAG_299 299                    // 0x10c63388
+#define SCRIPT_FLAG_3979 3979                  // 0x10c66d08
+#define SCRIPT_FLAG_TALK_TARGET 400            // 0x10c6351c: the character being talked to
+#define SCRIPT_FLAG_GUIDE_BEAM_X 423           // 0x10c63578: where the guide's beam starts
+#define SCRIPT_FLAG_GUIDE_BEAM_Y 424           // 0x10c6357c
+#define SCRIPT_FLAG_GUIDE_BEAM_Z 425           // 0x10c63580
+#define SCRIPT_FLAG_GUIDE_BEAM_SPEED 429       // 0x10c63590: how fast the beam follows its target
+
 
 #define PLAYER_FIELD_SCENE_LIMIT 2000                // DAT_104c00d0 up to this: the field scenes
 #define PLAYER_CUTSCENE_MOTION_FROM 2010             // DAT_104c00d0 above this: the scene motion plays
@@ -103,7 +115,7 @@ int Player_UpdateFrame()
     anchor.Copy(DAT_1086df38.GetTranslation());
     if (DAT_104bf8bc == 1)
     {
-        if (DAT_10c63510 == 1 && DAT_1032d69c != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_397) == 1 && DAT_1032d69c != 0)
         {
             DAT_10c63510 = 0;
             DAT_1020c2bc = 0;
@@ -192,7 +204,7 @@ int Player_UpdateFrame()
                 DAT_104c03a0->Play(PLAYER_MOTION_SCENE, 0, PLAYER_BLEND_FRAMES, 1.0f);
             }
         }
-        else if (DAT_1020c304 != 0 && DAT_10c63388 == 0)
+        else if (DAT_1020c304 != 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_299) == 0)
         {
             if (DAT_104c03a0->layer != PLAYER_MOTION_WALK && DAT_104c03a0->nextLayer != PLAYER_MOTION_WALK)
                 DAT_104c03a0->Play(PLAYER_MOTION_WALK, 1, PLAYER_BLEND_FRAMES, 1.0f);
@@ -208,7 +220,7 @@ int Player_UpdateFrame()
         Vec4 look;
         if (DAT_1020c2fc < 0)
         {
-            if (DAT_10c66d08 != 0)
+            if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3979) != 0)
             {
                 DAT_11af3e28.Set(0.0f, -PLAYER_HIDE_MOVIE_Y, PLAYER_HIDE_MOVIE_Y, 0.0f);
                 DAT_118e6c78.Set(0.0f, 0.0f, 0.0f, 0.0f);
@@ -256,7 +268,7 @@ int Player_UpdateFrame()
         }
     }
     DAT_1086df38 = Scaling(1.0f, 1.0f, 1.0f) * RotationZ(DAT_10e3debc) * RotationX(PLAYER_TILT);
-    if (DAT_10c66d08 != 0)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3979) != 0)
         position.x = PLAYER_HIDDEN_X;
     int crowded = 0;
     float distance;
@@ -323,7 +335,7 @@ int Player_UpdateFrame()
         float bestFar = GUIDE_FAR;
         player.Copy(DAT_1086df38.GetTranslation());
         DAT_10db6ee8[GUIDE_CHARACTER].mode = 0;
-        if (DAT_10c6351c != GUIDE_CHARACTER)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_TALK_TARGET) != GUIDE_CHARACTER)
         {
             DAT_10db6ee8[GUIDE_CHARACTER].PlayMotion(GUIDE_MOTION_FLY, 0, PLAYER_BLEND_FRAMES, 1.0f);
             DAT_10db6ee8[GUIDE_CHARACTER].targetHeading =
@@ -417,9 +429,9 @@ fly:
     {
         if (DAT_1020c34c == 1)
         {
-            DAT_10803b08.x = (float)DAT_10c63578;
-            DAT_10803b08.y = (float)DAT_10c6357c;
-            DAT_10803b08.z = (float)DAT_10c63580;
+            DAT_10803b08.x = (float)DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GUIDE_BEAM_X);
+            DAT_10803b08.y = (float)DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GUIDE_BEAM_Y);
+            DAT_10803b08.z = (float)DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GUIDE_BEAM_Z);
             DAT_10803b38.Fill(GUIDE_BEAM_START);
             DAT_10803b38.y = 0.0f;
             DAT_1020c34c = 2;
@@ -429,8 +441,9 @@ fly:
         Vec4 toward;
         toward.Copy(DAT_118e6cb8 * 0.5f + DAT_10803b08 * 0.5f - DAT_10803b08);
         // The blend factor is written out at both uses; a local float costs one more stack slot than the original.
-        DAT_10803b38.Copy(toward * (1.0f - (float)DAT_10c63590 / GUIDE_BEAM_SPEED_SCALE) +
-                          DAT_10803b38 * ((float)DAT_10c63590 / GUIDE_BEAM_SPEED_SCALE));
+        DAT_10803b38.Copy(
+            toward * (1.0f - (float)DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GUIDE_BEAM_SPEED) / GUIDE_BEAM_SPEED_SCALE) +
+            DAT_10803b38 * ((float)DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GUIDE_BEAM_SPEED) / GUIDE_BEAM_SPEED_SCALE));
         DAT_10803b08.Copy(DAT_10803b08 + DAT_10803b38);
         toward.Copy(DAT_10803b38);
         float pitch;

@@ -38,6 +38,13 @@
 #include "app_calls_1001.h"
 #include "route_flier.h"
 #include "target_race.h"
+#include "game_script_flag.h"
+
+// DAT_10c63524, DAT_10c655e8 and DAT_10c635d4 are script flags 402, 2499 and 446 (Game::m_3ee694); the original reads
+// them through the inline Game::TestScriptFlag like every script flag.
+#define SCRIPT_FLAG_BALL_PHASE 402    // 0x10c63524: the ball scene phase (BALL_PHASE_*)
+#define SCRIPT_FLAG_BALL_SCENE 2499   // 0x10c655e8: the scene number
+#define SCRIPT_FLAG_BALL_SOUND 446    // 0x10c635d4: handle of the rumbling sound, -1 = none
 
 #define BALL_STATE_DROP_IN 1
 #define BALL_STATE_DROP_LAST 0x1e
@@ -118,13 +125,13 @@ int Char_RollingBall(int index)
     }
     if (DAT_1020b430[index].state == BALL_STATE_DROP_IN)
     {
-        if (DAT_10c63524 != BALL_PHASE_DROP_IN)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_BALL_PHASE) != BALL_PHASE_DROP_IN)
             return 0;
-        if (DAT_10c655e8 >= BALL_NEAR_SCENES)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_BALL_SCENE) >= BALL_NEAR_SCENES)
         {
             int filler = FUN_10017bb0(BALL_FILLER_CHARACTER);
             DAT_10db6ee8[filler].SetPosition(BALL_FILLER_X, BALL_FILLER_Y, BALL_FILLER_Z);
-            int flag = DAT_10c655e8 + BALL_LANDING_FLAG;
+            int flag = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_BALL_SCENE) + BALL_LANDING_FLAG;
             DAT_102199b8[filler] = 1;
             DAT_10c63524 = BALL_PHASE_DROPPED;
             if (flag <= BALL_FLAG_LAST && flag != 0)
@@ -132,8 +139,8 @@ int Char_RollingBall(int index)
         }
         else
         {
-            int dropped = FUN_10050510(DAT_10802bf8[index].position.x, DAT_10802bf8[index].position.y, DAT_10802bf8[index].position.z, 0, -DAT_10c655e8);
-            int flag = DAT_10c655e8 + BALL_LANDING_FLAG;
+            int dropped = FUN_10050510(DAT_10802bf8[index].position.x, DAT_10802bf8[index].position.y, DAT_10802bf8[index].position.z, 0, -DAT_10874848.TestScriptFlag(SCRIPT_FLAG_BALL_SCENE));
+            int flag = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_BALL_SCENE) + BALL_LANDING_FLAG;
             DAT_10254090[dropped] = 0;
             DAT_10c63524 = BALL_PHASE_DROPPED;
             if (flag <= BALL_FLAG_LAST && flag != 0)
@@ -166,7 +173,7 @@ int Char_RollingBall(int index)
     }
     if (DAT_1020b430[index].state == BALL_STATE_ROLL)
     {
-        if (DAT_10c63524 != BALL_PHASE_FIND_BALL)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_BALL_PHASE) != BALL_PHASE_FIND_BALL)
         {
             DAT_1020b430[index].ballFrame = BALL_STATE_ROLL;
             if (DAT_10255f08 != 0)
@@ -217,7 +224,7 @@ int Char_RollingBall(int index)
             {
                 DAT_10daaa80.Start(BALL_SPARK_EFFECT, offset, -1, -1, 0, 0, 0, &matrix, 0, 0);
                 DAT_10daaa80.Start(BALL_SPARK_EFFECT, offset, -1, -1, 0, 0, BALL_SPARK_FRAMES, &matrix, 0, 0);
-                if (DAT_10c635d4 > -1)
+                if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_BALL_SOUND) > -1)
                 {
                     FUN_100102a0(BALL_LOOP_SOUND);
                     DAT_10c635d4 = -1;
@@ -236,13 +243,13 @@ int Char_RollingBall(int index)
             matrix.m[14] = matrix.m[14] - BALL_DUST_DROP;
             DAT_10daaa80.Start(BALL_DUST_EFFECT, offset, -1, -1, 0, 0, 0, &matrix, 0, 0);
         }
-        if (DAT_1020b430[index].ballFrame < BALL_SOUND_TRACK_UNTIL && DAT_10c635d4 > -1)
+        if (DAT_1020b430[index].ballFrame < BALL_SOUND_TRACK_UNTIL && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_BALL_SOUND) > -1)
         {
             Vec4 soundPosition;
             Vec4 soundVelocity;
             soundPosition.Copy(DAT_10802bf8[index].position * BALL_SOUND_SCALE);
             soundVelocity.Copy(DAT_10802bf8[index].step * BALL_SOUND_SCALE);
-            int stream = DAT_10c635d4;
+            int stream = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_BALL_SOUND);
         FUN_10001890(stream, &soundPosition.x, &soundPosition.y, &soundPosition.z, &soundVelocity.x,
                          &soundVelocity.y, &soundVelocity.z);
         }
@@ -280,7 +287,7 @@ int Char_RollingBall(int index)
             DAT_1020b430[index].ballFrame = 2;
             DAT_1020b430[index].ballTimer = 0;
         }
-        if (DAT_10c63524 != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_BALL_PHASE) != 0)
         {
             DAT_1020b430[index].ballTimer++;
             if (DAT_1020b430[index].ballTimer == 1)

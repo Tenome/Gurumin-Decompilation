@@ -24,6 +24,12 @@
 #include "mole_game.h"
 #include "path_walk.h"
 #include "target_race.h"
+#include "game_script_flag.h"
+
+// DAT_10c635f8 (the difficulty) and DAT_10c66d14 (the race phase) are script flags 455 and 3982 (Game::m_3ee694); the
+// original reads them through the inline Game::TestScriptFlag like every script flag.
+#define SCRIPT_FLAG_DIFFICULTY 455    // 0x10c635f8
+#define SCRIPT_FLAG_RACE_PHASE 3982   // 0x10c66d14
 
 #define RIVAL_FIRST 0x3a
 #define RIVAL_SECOND 0x3b
@@ -136,7 +142,7 @@
 // strong hit stuns it. Returns 0.
 int Map15_UpdateTargetRace()
 {
-    if (DAT_1020c2e8 == 0 && DAT_10c66d14 == 4)
+    if (DAT_1020c2e8 == 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_RACE_PHASE) == 4)
     {
         DAT_102028cc = -1;
         DAT_1020c2e8 = 1;
@@ -144,7 +150,7 @@ int Map15_UpdateTargetRace()
         DAT_102540cb = 0;
         FUN_1003ad20(COUNTDOWN_SOUND, 0, SOUND_VOLUME);
     }
-    if (DAT_10c66d14 == 4 && DAT_1020c2e8 < BANNER_END_FRAMES)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_RACE_PHASE) == 4 && DAT_1020c2e8 < BANNER_END_FRAMES)
     {
         if (DAT_1020c2e8 == COUNTDOWN_FRAMES)
             FUN_1003ad20(START_SOUND, 0, SOUND_VOLUME);
@@ -165,9 +171,9 @@ int Map15_UpdateTargetRace()
         float speed = 1.0f;
         if (DAT_1020c2b8 > TARGET_TOTAL)
             speed = LATE_SPEED;
-        if (DAT_10c635f8 == 1)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 1)
             speed *= SPEED_SCALE_EASY;
-        else if (DAT_10c635f8 == 2)
+        else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 2)
             speed *= SPEED_SCALE_HARD;
         if (DAT_1020c2b0 == DODGE_STATE_SETUP)
         {
@@ -368,12 +374,12 @@ int Map15_UpdateTargetRace()
                         speed *= SECOND_RIVAL_SPEED;
                     if (DAT_10db6ee8[slot].matrix.translation.z < UNDERGROUND_HEIGHT)
                         DAT_10db6ee8[slot].matrix.translation.z = UNDERGROUND_HEIGHT;
-                    if ((DAT_10c635f8 < 2 && DAT_102550e0[slot] > 0) || DAT_102550e0[slot] > HIT_LEVEL_MIN)
+                    if ((DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) < 2 && DAT_102550e0[slot] > 0) || DAT_102550e0[slot] > HIT_LEVEL_MIN)
                     {
                         if (DAT_102550e0[slot] == HIT_LEVEL_STRONG &&
-                            ((DAT_10c635f8 == 0 && FUN_1013f880() % 100 < STUN_CHANCE_NORMAL) ||
-                             (DAT_10c635f8 == 1 && FUN_1013f880() % 100 < STUN_CHANCE_EASY) ||
-                             (DAT_10c635f8 == 2 && FUN_1013f880() % 100 < STUN_CHANCE_HARD)))
+                            ((DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 0 && FUN_1013f880() % 100 < STUN_CHANCE_NORMAL) ||
+                             (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 1 && FUN_1013f880() % 100 < STUN_CHANCE_EASY) ||
+                             (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 2 && FUN_1013f880() % 100 < STUN_CHANCE_HARD)))
                         {
                             DAT_1020b430[slot].rivalState = RIVAL_STUNNED;
                             DAT_1020b430[slot].rivalFrames = 0;
@@ -494,7 +500,7 @@ int Map15_UpdateTargetRace()
                         else if (DAT_1020b430[slot].rivalFrames < POUNCE_WINDUP_END)
                         {
                             motion = MOTION_STAND;
-                            if (DAT_10c635f8 == 2 || (slot == RIVAL_SECOND && DAT_1020c308 == POUNCE_SKIP_STEP))
+                            if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 2 || (slot == RIVAL_SECOND && DAT_1020c308 == POUNCE_SKIP_STEP))
                                 DAT_1020b430[slot].rivalFrames = POUNCE_WINDUP_END;
                         }
                         else if (DAT_1020b430[slot].rivalFrames == POUNCE_WINDUP_END)
@@ -618,7 +624,7 @@ int Map15_UpdateTargetRace()
                     else if (DAT_1020b430[slot].rivalState == RIVAL_STUNNED)
                     {
                         DAT_10db6ee8[slot].PlayMotion(MOTION_STUN, 0, MOTION_BLEND, 1.0f);
-                        int difficulty = DAT_10c635f8;
+                        int difficulty = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY);
                         int frames = ++DAT_1020b430[slot].rivalFrames;
                         if ((difficulty == 0 && frames > STUN_FRAMES_NORMAL) ||
                             (difficulty == 1 && frames > STUN_FRAMES_EASY) ||

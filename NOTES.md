@@ -1491,3 +1491,19 @@ from the compiler. Seven scratch matches applied:
   Game::TestScriptFlag with the flag number, like every other script flag. Six functions match:
   MapMinigame_DrawHud, MapMinigame_DrawTimerHud, MapMinigame_DrawHudTwoScores, Enemy_AimedShots, Menu_DrawScene,
   Pickup_Collect (FUN_1003ab40). Minigame flag numbers are in minigame_hud.h. Ideas: scratchpad/fable/IDEAS3.md.
+
+## Round AU: script-flag read sweep (batch 484)
+- 45 small units with unmatched functions that read Game::m_3ee694 flags as plain globals; reads changed to the inline
+  Game::TestScriptFlag where the diff fell. Player_TakeDamage (FUN_1005dbf0) matches (flags 2501, 3977, and the drill
+  level 1790 and gauge 1791 read before the health is lowered, as in the original).
+- Closer: Map_DrawMovie 828 -> 180 aligned diff lines, Map_PlaceCharacters 1943 -> 852 (difficulty flag 455; the
+  condition loop calls Game::TestScriptFlag with a variable index), MapMinigame_DrawHudMinuteTimer 557 -> 8 differing
+  bytes (stack slots only), Char_RollingBall 48 -> 27, Player_UpdateFrame 94 -> 71, Map16_UpdateDodgeGame 335 -> 311,
+  Map15_UpdateTargetRace 324 -> 320.
+- No change with TestScriptFlag (a constant-index read is one plain load either way): face_anim, action_select,
+  tutorial_open, npc_lookout, helmet_face, touch_event, hikari_button, shop_menu, map_setup_field, mole_game,
+  enemy_busy, costume_load, digit_counter, ground_dig, npc_face_greet, enemy_roam_spit, scene_command, Scene_Reset,
+  Enemy_PlayVoice, ClearMarkers_Create, Map_SetupFromEntry, FieldHud_Draw. Worse: map_enter_reset (timer flags
+  0x446-0x44c), attack_start (`TestScriptFlag(n) + 1` is mov/inc/mov where the original increments memory).
+  field_item_menu compiles with auto_inline off, so TestScriptFlag would be a call there.
+- helmet_face.cpp and include/script_flag.h hold their own copies of the flag test (duplicates of Game::TestScriptFlag).

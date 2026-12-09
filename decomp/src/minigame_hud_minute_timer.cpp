@@ -9,6 +9,7 @@
 #include "minigame_timer.h"
 #include "render_state.h"
 #include "texture_object.h"
+#include "game_script_flag.h"
 
 #define SECONDS_PER_MINUTE 60
 #define TIMER_START_WORD_FRAMES 0x14fa
@@ -57,7 +58,7 @@ extern "C" int FUN_100311b0(void)
     float fade;
     if (DAT_102028c8 < 0)
         return 0;
-    int timer = DAT_10c6505c;
+    int timer = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_TIMER);
     float frames = (float)(timer % TIMER_FRAMES_PER_SECOND);
     int seconds = timer / TIMER_FRAMES_PER_SECOND;
     int minutes = seconds / SECONDS_PER_MINUTE;
@@ -153,7 +154,7 @@ extern "C" int FUN_100311b0(void)
             }
         }
     }
-    _itoa(DAT_10c65060, scoreText, SCORE_RADIX);
+    _itoa(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_SCORE), scoreText, SCORE_RADIX);
     int width = DAT_1020e538.TextWidth(scoreText, SCORE_SIZING_SCALE);
     DAT_1020e538.DrawOutlined(SCORE_LABEL_X, SCORE_LABEL_Y, SCORE_LABEL_TEXT, COLOUR_WHITE, 0, 1.0f, SCORE_BASE_SCALE);
     if (DAT_1020c2ec != 0)
@@ -179,7 +180,7 @@ extern "C" int FUN_100311b0(void)
         DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - width, SCORE_NUMBER_Y, scoreText, COLOUR_WHITE, 0, 1.0f,
                                   SCORE_BASE_SCALE);
     }
-    _itoa(DAT_10c65330, scoreText, SCORE_RADIX);
+    _itoa(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_SECOND_SCORE), scoreText, SCORE_RADIX);
     if (DAT_1020c2e4 != 0)
     {
         float grownWidth = (float)DAT_1020e538.TextWidth(scoreText, (float)DAT_1020c2e4 / SCORE_POP_SCALE_DIVISOR +

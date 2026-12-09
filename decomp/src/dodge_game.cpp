@@ -18,6 +18,12 @@
 #include "map_vars.h"
 #include "minigame_hud.h"
 #include "mole_game.h"
+#include "game_script_flag.h"
+
+// Script flags (Game::m_3ee694) the dodge game reads; the original reads them through the inline
+// Game::TestScriptFlag.
+#define SCRIPT_FLAG_DIFFICULTY 455   // 0x10c635f8: 1 = easy, 2 = hard
+#define SCRIPT_FLAG_GAME_MODE 3982   // 0x10c66d14: the mini game mode (4 = the one with the count-down banner)
 
 // Banner sounds: effect 0x221 every 30 frames of the count-down, 0x222 when the start word shows (frame 0x5a); the banner
 // runs to frame 0x78.
@@ -102,9 +108,9 @@ static __forceinline void ScaleStep(Vec4 &step, int kind, int fastKind, const fl
     if (kind == fastKind)
         step.Copy(step * FAST_SPEED_SCALE);
     step.Copy(step * speed);
-    if (DAT_10c635f8 == 1)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 1)
         step.Copy(step * SPEED_SCALE_EASY);
-    else if (DAT_10c635f8 == 2)
+    else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 2)
         step.Copy(step * SPEED_SCALE_HARD);
 }
 
@@ -126,11 +132,11 @@ int Map16_UpdateDodgeGame()
     int roll = FUN_1013f880() % (int)(ramp * SPEED_UNIT_F);
     roll = (speedFloor < roll) ? roll : speedFloor;
     float speedScale = (float)roll / SPEED_UNIT_F;
-    if (DAT_10c635f8 == 1)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 1)
         spawnScale = SPAWN_SCALE_EASY;
-    else if (DAT_10c635f8 == 2)
+    else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 2)
         spawnScale = SPAWN_SCALE_HARD;
-    if (DAT_1020c2e8 == 0 && DAT_10c66d14 == 4)
+    if (DAT_1020c2e8 == 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GAME_MODE) == 4)
     {
         DAT_102028cc = -1;
         DAT_1020c2e8 = 1;
@@ -138,7 +144,7 @@ int Map16_UpdateDodgeGame()
         DAT_102540cb = 0;
         FUN_1003ad20(COUNTDOWN_SOUND, 0, SOUND_VOLUME);
     }
-    if (DAT_10c66d14 == 4 && DAT_1020c2e8 < BANNER_END_FRAMES)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GAME_MODE) == 4 && DAT_1020c2e8 < BANNER_END_FRAMES)
     {
         if (DAT_1020c2e8 == COUNTDOWN_FRAMES)
             FUN_1003ad20(START_SOUND, 0, SOUND_VOLUME);
@@ -386,7 +392,7 @@ int Map16_UpdateDodgeGame()
                 if (offscreen)
                 {
                     DAT_10daaa80.RemoveOwnedBy(owner);
-                    DAT_1020c32c = DAT_10c65060 + 1;
+                    DAT_1020c32c = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_SCORE) + 1;
                     DAT_1020c2f0[DODGE_INDEX(owner)].kind = 0;
                     DAT_1020c2ec = SCORE_POP_FRAMES;
                     DAT_10c65060 = DAT_1020c32c;
@@ -495,7 +501,7 @@ int Map16_UpdateDodgeGame()
             }
         }
     }
-    if (DAT_10c6505c == 0)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_TIMER) == 0)
     {
         DAT_10daaae8[0].stats[STAT_HEALTH] = DAT_10daaae8[0].stats[STAT_MAX_HEALTH];
         DAT_104c00b8 = 0;

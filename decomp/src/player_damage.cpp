@@ -30,6 +30,13 @@ struct Matrix4;
 #include "game_vars.h"
 #include "map_vars.h"
 #include "ui_vars.h"
+#include "game_script_flag.h"
+
+// Script flags (Game::m_3ee694) the damage reads; the original reads them through the inline Game::TestScriptFlag.
+#define SCRIPT_FLAG_COSTUME 2501        // 0x10c655f0: current costume
+#define SCRIPT_FLAG_DRILL_LEVEL 1790    // 0x10c64ad4
+#define SCRIPT_FLAG_STAMINA_GAUGE 1791  // 0x10c64ad8
+#define SCRIPT_FLAG_3977 3977           // 0x10c66d00: non-zero = the stamina gauge is not lowered by damage
 
 
 // 0x1005dbf0 (Player_TakeDamage). Takes `damage` from the player's health unless a scene, menu or other pause
@@ -61,7 +68,7 @@ extern "C" int FUN_1005dbf0(int damage)
         damage = 0;
     else if (damage > 0)
     {
-        if (DAT_10c655f0 == 12)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_COSTUME) == 12)
             damage = 1;
         if (DAT_104c033a == 0)
         {
@@ -87,12 +94,14 @@ extern "C" int FUN_1005dbf0(int damage)
     if (damage != 0)
         DAT_10f08008.Rumble(1.0f, 100);
     FUN_100119d0(0, damage, 2);
-    int gauge = DAT_10c64ad8;
+    // the drill level and the gauge are read before the health is lowered
+    int level = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DRILL_LEVEL);
+    int gauge = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_STAMINA_GAUGE);
     DAT_10daaae8[0].stats[STAT_HEALTH] -= damage;
     int maxHealth = DAT_10daaae8[0].stats[STAT_MAX_HEALTH];
-    if (DAT_10c66d00 == 0 && damage != 0)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3977) == 0 && damage != 0)
     {
-        int loss = damage * 100 / (maxHealth / (DAT_10c64ad4 + 1));
+        int loss = damage * 100 / (maxHealth / (level + 1));
         if (loss <= 2)
             loss = 2;
         gauge -= loss;

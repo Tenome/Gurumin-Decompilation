@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 56.6804,
+  "fuzzy_match_percent": 56.8147,
   "total_code": "1835281",
-  "matched_code": "551928",
-  "matched_code_percent": 30.0732,
+  "matched_code": "552681",
+  "matched_code_percent": 30.1142,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1514,
-  "matched_functions": 1271,
-  "matched_functions_percent": 83.9498,
+  "matched_functions": 1272,
+  "matched_functions_percent": 84.0159,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 507,
-  "complete_units": 292,
-  "matched_rules_code": "551301",
-  "matched_rules_code_percent": 30.0391,
-  "matched_rules_functions": 1270,
-  "matched_rules_functions_percent": 83.8838
+  "complete_units": 293,
+  "matched_rules_code": "552054",
+  "matched_rules_code_percent": 30.0801,
+  "matched_rules_functions": 1271,
+  "matched_rules_functions_percent": 83.9498
  },
  "units": [
   {
@@ -6775,7 +6775,7 @@
   {
    "name": "app/dodge_game",
    "measures": {
-    "fuzzy_match_percent": 28.0698,
+    "fuzzy_match_percent": 27.4956,
     "total_code": "4548",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -6800,14 +6800,14 @@
     {
      "name": ".text",
      "size": "4548",
-     "fuzzy_match_percent": 28.0698
+     "fuzzy_match_percent": 27.4956
     }
    ],
    "functions": [
     {
      "name": "?Map16_UpdateDodgeGame@@YAHXZ",
      "size": "4548",
-     "fuzzy_match_percent": 28.0698,
+     "fuzzy_match_percent": 27.4956,
      "metadata": {
       "virtual_address": "268775456"
      }
@@ -14085,7 +14085,7 @@
   {
    "name": "app/map_movie_draw",
    "measures": {
-    "fuzzy_match_percent": 31.9079,
+    "fuzzy_match_percent": 85.7595,
     "total_code": "1257",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -14110,14 +14110,14 @@
     {
      "name": ".text",
      "size": "1257",
-     "fuzzy_match_percent": 31.9079
+     "fuzzy_match_percent": 85.7595
     }
    ],
    "functions": [
     {
      "name": "_FUN_1001ed80",
      "size": "1257",
-     "fuzzy_match_percent": 31.9079,
+     "fuzzy_match_percent": 85.7595,
      "metadata": {
       "virtual_address": "268561792"
      }
@@ -14177,7 +14177,7 @@
   {
    "name": "app/map_place_characters",
    "measures": {
-    "fuzzy_match_percent": 44.5491,
+    "fuzzy_match_percent": 75.7955,
     "total_code": "3516",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -14202,14 +14202,14 @@
     {
      "name": ".text",
      "size": "3516",
-     "fuzzy_match_percent": 44.5491
+     "fuzzy_match_percent": 75.7955
     }
    ],
    "functions": [
     {
      "name": "_FUN_1005def0",
      "size": "3516",
-     "fuzzy_match_percent": 44.5491,
+     "fuzzy_match_percent": 75.7955,
      "metadata": {
       "virtual_address": "268820208"
      }
@@ -15719,7 +15719,7 @@
   {
    "name": "app/minigame_hud_minute_timer",
    "measures": {
-    "fuzzy_match_percent": 86.8632,
+    "fuzzy_match_percent": 98.0,
     "total_code": "4234",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -15744,14 +15744,14 @@
     {
      "name": ".text",
      "size": "4234",
-     "fuzzy_match_percent": 86.8632
+     "fuzzy_match_percent": 98.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_100311b0",
      "size": "4234",
-     "fuzzy_match_percent": 86.8632,
+     "fuzzy_match_percent": 98.0,
      "metadata": {
       "virtual_address": "268636592"
      }
@@ -20299,53 +20299,53 @@
   {
    "name": "app/player_damage",
    "measures": {
-    "fuzzy_match_percent": 79.3883,
+    "fuzzy_match_percent": 100.0,
     "total_code": "753",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "753",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "753",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "753",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "753",
-     "fuzzy_match_percent": 79.3883
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_1005dbf0",
      "size": "753",
-     "fuzzy_match_percent": 79.3883,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268819440"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/player_damage.cpp"
    }
   },
   {
    "name": "app/player_frame",
    "measures": {
-    "fuzzy_match_percent": 50.8817,
+    "fuzzy_match_percent": 50.7837,
     "total_code": "5113",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -20370,14 +20370,14 @@
     {
      "name": ".text",
      "size": "5113",
-     "fuzzy_match_percent": 50.8817
+     "fuzzy_match_percent": 50.7837
     }
    ],
    "functions": [
     {
      "name": "?Player_UpdateFrame@@YAHXZ",
      "size": "5113",
-     "fuzzy_match_percent": 50.8817,
+     "fuzzy_match_percent": 50.7837,
      "metadata": {
       "virtual_address": "268753248"
      }
@@ -21429,7 +21429,7 @@
   {
    "name": "app/rolling_ball",
    "measures": {
-    "fuzzy_match_percent": 87.5806,
+    "fuzzy_match_percent": 90.6048,
     "total_code": "2478",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -21454,14 +21454,14 @@
     {
      "name": ".text",
      "size": "2478",
-     "fuzzy_match_percent": 87.5806
+     "fuzzy_match_percent": 90.6048
     }
    ],
    "functions": [
     {
      "name": "?Char_RollingBall@@YAHH@Z",
      "size": "2478",
-     "fuzzy_match_percent": 87.5806,
+     "fuzzy_match_percent": 90.6048,
      "metadata": {
       "virtual_address": "268936048"
      }
@@ -24809,7 +24809,7 @@
   {
    "name": "app/target_race",
    "measures": {
-    "fuzzy_match_percent": 72.027,
+    "fuzzy_match_percent": 72.3747,
     "total_code": "5930",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -24834,14 +24834,14 @@
     {
      "name": ".text",
      "size": "5930",
-     "fuzzy_match_percent": 72.027
+     "fuzzy_match_percent": 72.3747
     }
    ],
    "functions": [
     {
      "name": "?Map15_UpdateTargetRace@@YAHXZ",
      "size": "5930",
-     "fuzzy_match_percent": 72.027,
+     "fuzzy_match_percent": 72.3747,
      "metadata": {
       "virtual_address": "268950192"
      }

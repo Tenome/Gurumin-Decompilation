@@ -27,6 +27,17 @@
 #include "action_select_vars.h"
 #include "char_vars.h"
 #include "game_vars.h"
+#include "game_script_flag.h"
+
+// Script flags read through the inline Game::TestScriptFlag (the flag array is Game::m_3ee694).
+#define SCRIPT_FLAG_COSTUME 2501            // 0x10c655f0: the costume worn
+#define SCRIPT_FLAG_DIFFICULTY 455          // 0x10c635f8: 1 = easy mode, 2 = hard mode
+#define SCRIPT_FLAG_VOICES_UNLIMITED 3961   // 0x10c66cc0: 1 or another non-zero value raises the hard mode percentages
+#define SCRIPT_FLAG_2300 2300               // 0x10c652cc: non-zero = FUN_10012510 gets 1 as its first argument
+#define SCRIPT_FLAG_3962 3962               // 0x10c66cc4: non-zero = the armour slot gets "G_003E.it3"
+#define SCRIPT_FLAG_3963 3963               // 0x10c66cc8: non-zero = the costume slot gets "G_008E.it3"
+#define SCRIPT_FLAG_3964 3964               // 0x10c66ccc: non-zero = the necklace slot gets "G_009E.it3"
+#define SCRIPT_FLAG_3965 3965               // 0x10c66cd0: non-zero = the hat slot gets "G_013E.it3"
 #include "map_vars.h"
 #include "render_vars.h"
 #include "world.h"
@@ -99,8 +110,8 @@
 // True when all four conditions of the record hold.
 static __forceinline int ConditionsHold(const MapPlacement &record)
 {
-    return ScriptFlag(record.conditions[0]) && ScriptFlag(record.conditions[1]) && ScriptFlag(record.conditions[2]) &&
-           ScriptFlag(record.conditions[3]);
+    return DAT_10874848.TestScriptFlag(record.conditions[0]) && DAT_10874848.TestScriptFlag(record.conditions[1]) && DAT_10874848.TestScriptFlag(record.conditions[2]) &&
+           DAT_10874848.TestScriptFlag(record.conditions[3]);
 }
 
 // Takes the helmet off the model of `slot` (if it has one).
@@ -122,7 +133,7 @@ static __forceinline void RemoveHelmet(int slot)
 extern "C" int FUN_1005def0(void)
 {
     FUN_1003b6e0(0, 0);
-    if (DAT_10c655f0 == COSTUME_POPON)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_COSTUME) == COSTUME_POPON)
         DAT_10daaae8[0].helmet = 0;
     else
         FUN_100154c0(DAT_10daaae8[0].helmet);
@@ -132,7 +143,7 @@ extern "C" int FUN_1005def0(void)
         DAT_10db6ee8[0].root->M_10194730(NODE_VALUE_PLAYER, NODE_MASK_ALL);
     }
     DAT_10db6ee8[0].m_0080 = 1;
-    if (DAT_10c652cc != 0)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_2300) != 0)
         FUN_10012510(1, 0);
     else
         FUN_10012510(0, 0);
@@ -207,7 +218,7 @@ extern "C" int FUN_1005def0(void)
             }
         }
         int scriptCode = record.scriptCode;
-        int difficulty = DAT_10c635f8;
+        int difficulty = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY);
         if (difficulty == 1)
         {
             percentHealth = percentHealth * 0x4b / PERCENT;
@@ -217,14 +228,14 @@ extern "C" int FUN_1005def0(void)
         {
             percentHealth = percentHealth * 0x7d / PERCENT;
             percentStat3 = percentStat3 * 0x96 / PERCENT;
-            if (DAT_10c66cc0 == 1)
+            if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_VOICES_UNLIMITED) == 1)
             {
                 percentHealth = percentHealth * 0x96;
                 percentStat3 = percentStat3 * 0xbe;
                 percentHealth = percentHealth / PERCENT;
                 percentStat3 = percentStat3 / PERCENT;
             }
-            else if (DAT_10c66cc0 != 0)
+            else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_VOICES_UNLIMITED) != 0)
             {
                 percentHealth = percentHealth * 700;
                 percentStat3 = percentStat3 * 0x32a;
@@ -344,25 +355,25 @@ extern "C" int FUN_1005def0(void)
             if (record.slot == SLOT_ARMOUR)
             {
                 RemoveHelmet(record.slot);
-                if (DAT_10c66cc4 != 0)
+                if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3962) != 0)
                     FUN_100143f0(record.slot, "G_003E.it3");
             }
             if (record.slot == COSTUME_POPON)
             {
                 RemoveHelmet(record.slot);
-                if (DAT_10c66cc8 != 0)
+                if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3963) != 0)
                     FUN_100143f0(record.slot, "G_008E.it3");
             }
             if (record.slot == SLOT_NECKLACE)
             {
                 RemoveHelmet(record.slot);
-                if (DAT_10c66ccc != 0)
+                if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3964) != 0)
                     FUN_100143f0(record.slot, "G_009E.it3");
             }
             if (record.slot == SLOT_HAT)
             {
                 RemoveHelmet(record.slot);
-                if (DAT_10c66cd0 != 0)
+                if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3965) != 0)
                     FUN_100143f0(record.slot, "G_013E.it3");
             }
         }
