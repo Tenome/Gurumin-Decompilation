@@ -48,6 +48,22 @@
 
 #include "value_command.h"
 #include "game_script_flag.h"
+
+// Script flags (Game::m_3ee694) the system commands read; the original reads them through the inline
+// Game::TestScriptFlag.
+#define SCRIPT_FLAG_295 295                  // 0x10c63378
+#define SCRIPT_FLAG_297 297                  // 0x10c63380
+#define SCRIPT_FLAG_DIFFICULTY 455           // 0x10c635f8: 0 easy, 1 normal, 2 hard
+#define SCRIPT_FLAG_1780 1780                // 0x10c64aac
+#define SCRIPT_FLAG_1782 1782                // 0x10c64ab4
+#define SCRIPT_FLAG_1783 1783                // 0x10c64ab8
+#define SCRIPT_FLAG_1784 1784                // 0x10c64abc
+#define SCRIPT_FLAG_1785 1785                // 0x10c64ac0
+#define SCRIPT_FLAG_1786 1786                // 0x10c64ac4
+#define SCRIPT_FLAG_2498 2498                // 0x10c655e4
+#define SCRIPT_FLAG_HAND_TOOL 2300           // 0x10c652cc: non-zero while the hand tool is out
+#define SCRIPT_FLAG_3961 3961                // 0x10c66cc0
+#define SCRIPT_FLAG_3979 3979                // 0x10c66d08
 #include "app_calls_1002.h"
 #include "app_calls_1018.h"
 #include "bs003.h"
@@ -475,19 +491,19 @@ int Script_SystemCommand(int command, int argument)
             DAT_10c64f1c[1] = 1;
         if (DAT_103150f8 != 0)
             DAT_10c64f1c[2] = 1;
-        if (DAT_10c655e4 > 0x3de)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_2498) > 0x3de)
             DAT_10c655e4 = 0x3de;
-        if (DAT_10c64aac != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1780) != 0)
             DAT_10c64f2c[0] = 1;
-        if (DAT_10c64ab8 != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1783) != 0)
             DAT_10c64f2c[1] = 1;
-        if (DAT_10c64ab4 != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1782) != 0)
             DAT_10c64f2c[2] = 1;
-        if (DAT_10c64abc != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1784) != 0)
             DAT_10c64f2c[3] = 1;
-        if (DAT_10c64ac0 != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1785) != 0)
             DAT_10c64f2c[4] = 1;
-        if (DAT_10c64ac4 != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1786) != 0)
             DAT_10c64f2c[5] = 1;
         for (int flag = 1; flag < 4000; flag++)
         {
@@ -549,7 +565,7 @@ int Script_SystemCommand(int command, int argument)
         }
         DAT_10db6f68 = 1;
         // Hand tool mode 1 when DAT_10c652cc is set, else 0.
-        if (DAT_10c652cc != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_HAND_TOOL) != 0)
             FUN_10012510(1, 0);
         else
             FUN_10012510(0, 0);
@@ -594,13 +610,13 @@ int Script_SystemCommand(int command, int argument)
             DAT_11b1ba40(DAT_104c0394);
             DAT_104c0394 = 0;
         }
-        if (DAT_104c03ac != 0 && DAT_10c63378 == 1)
+        if (DAT_104c03ac != 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_295) == 1)
         {
             DAT_104c0394 = (char *)DAT_11b0b938(DAT_104c03ac->extra->tracks[NODE_TRACK_TRANSLATION].count, "tsm_lpnonroot");
             FUN_10020f60();
             FUN_10020560();
             ClearMarkers_Create();
-            if (DAT_10c66d08 == 0)
+            if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3979) == 0)
                 FUN_1000da40(0, 0, 0x1e);
         }
         return 0;
@@ -618,7 +634,7 @@ int Script_SystemCommand(int command, int argument)
             if (field != 0)
                 field->SetFlags(0x20);
         }
-        while (DAT_10c63380 != 0 && FUN_10137b10() != 0)
+        while (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_297) != 0 && FUN_10137b10() != 0)
             ;
         return 0;
     }
@@ -654,7 +670,7 @@ int Script_SystemCommand(int command, int argument)
     }
     if (command == SYSCMD_UNLOCK_CURRENT_COSTUME)
     {
-        switch (DAT_10c635f8)
+        switch (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY))
         {
         case 0:
             DAT_104c0230 |= 2;
@@ -666,9 +682,9 @@ int Script_SystemCommand(int command, int argument)
             DAT_104c0230 |= 4;
             break;
         }
-        if (DAT_10c66cc0 == 1)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3961) == 1)
             DAT_104c0230 |= 0x10;
-        if (DAT_10c66cc0 == 2)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3961) == 2)
             DAT_104c0230 |= 0x100;
         FUN_1015fea0(DAT_10256110, SYSTEM_RECORD_COSTUMES, (unsigned short)DAT_104c0230);
         return 0;
@@ -757,7 +773,7 @@ int Script_SystemCommand(int command, int argument)
         }
         DAT_10db6f68 = 1;
         // Hand tool mode 1 when DAT_10c652cc is set, else 0.
-        if (DAT_10c652cc != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_HAND_TOOL) != 0)
             FUN_10012510(1, 0);
         else
             FUN_10012510(0, 0);
@@ -798,7 +814,7 @@ int Script_SystemCommand(int command, int argument)
         FUN_100154c0(DAT_10daabb4);
         DAT_102024a0 = -1;
         // Hand tool mode 1 when DAT_10c652cc is set, else 0.
-        if (DAT_10c652cc != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_HAND_TOOL) != 0)
             FUN_10012510(1, 0);
         else
             FUN_10012510(0, 0);

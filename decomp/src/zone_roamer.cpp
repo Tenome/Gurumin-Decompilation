@@ -37,6 +37,8 @@
 #define ROAM_STATE_LEAVE 2           // walks to the door and fades out
 #define ROAM_STATE_ARRIVE 3          // fades in at the far side
 #define ROAM_STATE_DOOR 4            // reappears at the door of the next map
+#define SCRIPT_FLAG_ROAM_CLAIM 400   // 0x10c6351c: slot that has claimed the scene (+100 = shown by the claim)
+#define SCRIPT_FLAG_442 442          // 0x10c635c4: non-zero = no roaming
 #define ROAM_FLAG_BASE_SLOT_D 0xf96  // script flags: next zone, zone it is in, zone it came from
 #define ROAM_FLAG_BASE_SLOT_F 0xf93
 #define ROAM_FLAG_BASE_SLOT_3A 0xf90
@@ -243,7 +245,7 @@ int Npc_RoamZones(int index)
         }
     }
     DAT_10db6ee8[index].m_0012 = 2;
-    if (DAT_10c635c4 != 0)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_442) != 0)
         return 0;
 
     int zone = 0;
@@ -271,7 +273,7 @@ int Npc_RoamZones(int index)
     from.radius = DAT_10216dc0[DAT_101d6310[DAT_1020b430[index].currentZone]].radius;
     ZonePoint to = DAT_10216dc0[DAT_101d6310[DAT_1020b430[index].nextZone]];
 
-    if (DAT_10c6351c == index && DAT_1020b430[index].setupStep > 1)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_ROAM_CLAIM) == index && DAT_1020b430[index].setupStep > 1)
     {
         if (DAT_1020b430[index].gatesOpen == 0)
         {
@@ -290,7 +292,7 @@ int Npc_RoamZones(int index)
         DAT_10db6ee8[index].targetHeading = (float)atan2(spot.x, spot.y) + ROAM_PI;
         return 0;
     }
-    if (DAT_10c6351c - 100 == index)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_ROAM_CLAIM) - 100 == index)
         return 0;
     if (DAT_10255160[index][0] > ROAM_NO_SHADOW_HEIGHT)
     {
@@ -341,14 +343,14 @@ int Npc_RoamZones(int index)
         DAT_10db6ee8[index].SetPosition(0, 0, ROAM_FAR_AWAY);
         return 0;
     }
-    if (DAT_1032d69c == 0 && DAT_10c6351c != index)
+    if (DAT_1032d69c == 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_ROAM_CLAIM) != index)
         DAT_10db6ee8[index].PlayMotion(2, 0, 5, 1.0f);
-    if (DAT_10c6351c > 0)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_ROAM_CLAIM) > 0)
     {
-        if (DAT_10c6351c != index)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_ROAM_CLAIM) != index)
             return 0;
     }
-    if (DAT_10c6351c <= 0 && DAT_1032d69c == 0 && DAT_1020b430[index].setupStep >= 2)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_ROAM_CLAIM) <= 0 && DAT_1032d69c == 0 && DAT_1020b430[index].setupStep >= 2)
         return 0;
 
     int blocker = 0;

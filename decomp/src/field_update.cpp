@@ -33,6 +33,32 @@
 #include "item_info.h"
 
 #include "game.h"
+#include "game_script_flag.h"
+
+// Script flags (Game::m_3ee694); the original reads them through the inline Game::TestScriptFlag.
+#define SCRIPT_FLAG_296 296   // 0x10c6337c
+#define SCRIPT_FLAG_297 297   // 0x10c63380
+#define SCRIPT_FLAG_298 298   // 0x10c63384
+#define SCRIPT_FLAG_299 299   // 0x10c63388
+#define SCRIPT_FLAG_395 395   // 0x10c63508
+#define SCRIPT_FLAG_512 512   // 0x10c636dc
+#define SCRIPT_FLAG_1107 1107   // 0x10c64028
+#define SCRIPT_FLAG_1108 1108   // 0x10c6402c
+#define SCRIPT_FLAG_1545 1545   // 0x10c64700
+#define SCRIPT_FLAG_1750 1750   // 0x10c64a34
+#define SCRIPT_FLAG_1751 1751   // 0x10c64a38
+#define SCRIPT_FLAG_1752 1752   // 0x10c64a3c
+#define SCRIPT_FLAG_1753 1753   // 0x10c64a40
+#define SCRIPT_FLAG_1759 1759   // 0x10c64a58
+#define SCRIPT_FLAG_1760 1760   // 0x10c64a5c
+#define SCRIPT_FLAG_DRILL_LEVEL 1790   // 0x10c64ad4
+#define SCRIPT_FLAG_COSTUME 2501   // 0x10c655f0
+#define SCRIPT_FLAG_2502 2502   // 0x10c655f4
+#define SCRIPT_FLAG_2503 2503   // 0x10c655f8
+#define SCRIPT_FLAG_2532 2532   // 0x10c6566c
+#define SCRIPT_FLAG_2618 2618   // 0x10c657c4
+#define SCRIPT_FLAG_3979 3979   // 0x10c66d08
+#define SCRIPT_FLAG_3983 3983   // 0x10c66d18
 
 #include "tracker.h"
 
@@ -59,8 +85,6 @@
 #include "game_vars.h"
 
 #include "script_system.h"
-
-#include "script_flag.h"
 
 #include "scene_command.h"
 
@@ -278,10 +302,11 @@ static __forceinline void UpdatePromptArrow()
             goto clearPromptEffect;
         if (DAT_1020c304 != 0)
             goto clearEffectNeeded;
-        if (DAT_10210fc0[DAT_10c64a5c].entry.id > -1)
+        if (DAT_10210fc0[DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1760)].entry.id > -1)
         {
             ShowPlayerPrompt(PROMPT_CELL_MARKER);
-            if (DAT_1020c2ec != 5 && DAT_10c63508 == 0 && DAT_10c66d08 == 0)
+            if (DAT_1020c2ec != 5 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_395) == 0 &&
+                DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3979) == 0)
                 FUN_1003ad20(PROMPT_SOUND, 0, 0);
             DAT_1020c2ec = 5;
             DAT_1020c2f8 = 1;
@@ -298,7 +323,7 @@ static __forceinline void UpdatePromptArrow()
             if (offset.LengthSquared3() < PROMPT_NEAR_DISTANCE2)
             {
                 ShowPlayerPrompt(PROMPT_CELL_TALK);
-                if (DAT_1020c2ec != 5 && DAT_10c63508 == 0)
+                if (DAT_1020c2ec != 5 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_395) == 0)
                     FUN_1003ad20(PROMPT_SOUND, 0, 0);
                 DAT_1020c2ec = 5;
                 DAT_1020c33c = i;
@@ -310,7 +335,7 @@ static __forceinline void UpdatePromptArrow()
                 goto arrowStep;
             goto arrowCheck;
         }
-        if (DAT_104bfb08[0] == 0 && DAT_10c63508 != 0 && DAT_1032d69c != 0)
+        if (DAT_104bfb08[0] == 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_395) != 0 && DAT_1032d69c != 0)
             DAT_10c63508 = 0;
         DAT_1020c2ec = 0;
         DAT_1020c2f8 = 0;
@@ -319,7 +344,7 @@ static __forceinline void UpdatePromptArrow()
     if (DAT_104bfb08[0] == 0)
     {
     clearEffectNeeded:
-        if (DAT_10c63508 != 0 && DAT_1032d69c != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_395) != 0 && DAT_1032d69c != 0)
             DAT_10c63508 = 0;
     }
     if (DAT_104bfe1c == 0)
@@ -520,7 +545,7 @@ int Field_Update()
                     DAT_104c00fc = 0;
                 DAT_104c0100 = 0;
                 DAT_104c0104 = 0;
-                if (DAT_10c655f0 == COSTUME_SCOPE)
+                if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_COSTUME) == COSTUME_SCOPE)
                 {
                     DAT_104c0100 = DAT_10db6ee8[0].root->Find("scop-2pt", 0);
                     DAT_104c0104 = DAT_10db6ee8[0].root->Find("scop-3pt", 0);
@@ -576,11 +601,11 @@ int Field_Update()
             DAT_104c039c->Init();
             char modelName[0x100];
             const char *modelFormat = "%s%d.it3";
-            if (DAT_10c655f0 == 0xb)
+            if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_COSTUME) == 0xb)
                 modelFormat = "%sa1.it3";
-            else if (DAT_10c655f0 == 0xc)
+            else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_COSTUME) == 0xc)
                 modelFormat = "%sa2.it3";
-            sprintf(modelName, modelFormat, DAT_10daaae8[0].m_0165, DAT_10c655f0);
+            sprintf(modelName, modelFormat, DAT_10daaae8[0].m_0165, DAT_10874848.TestScriptFlag(SCRIPT_FLAG_COSTUME));
             DAT_104c039c->LoadIt3(FUN_1013f8a0(modelName, 0), 0, 0);
             DAT_104c039c->Rebuild();
             DAT_104c039c->BuildMesh(1, 0);
@@ -589,15 +614,15 @@ int Field_Update()
             if (hand != 0 && (drill = hand->AddChild(0, 0x40)) != 0)
             {
                 const char *drillFile;
-                if (DAT_10c655f0 == COSTUME_SCOPE)
+                if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_COSTUME) == COSTUME_SCOPE)
                     drillFile = "spscop.it3";
-                else if (DAT_10c6566c == 1)
+                else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_2532) == 1)
                     drillFile = "drill5.it3";
-                else if (DAT_10c64ad4 == 0)
+                else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DRILL_LEVEL) == 0)
                     drillFile = "char02-d.it3";
-                else if (DAT_10c64ad4 == 1)
+                else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DRILL_LEVEL) == 1)
                     drillFile = "drill2.it3";
-                else if (DAT_10c64ad4 == 2)
+                else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DRILL_LEVEL) == 2)
                     drillFile = "drill3.it3";
                 else
                     drillFile = "drill4.it3";
@@ -607,7 +632,7 @@ int Field_Update()
                 drill->BuildMesh(1, 0);
                 DAT_104c039c->PreScanFile(FUN_1013f8a0("motionzD.it3", 0), 0);
                 DAT_1021c630 = DAT_104c039c->Find("scop-pt", 0);
-                if (DAT_10c655f0 == COSTUME_SCOPE)
+                if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_COSTUME) == COSTUME_SCOPE)
                 {
                     DAT_1021c638 = DAT_104c039c->Find("scop-2pt", 0);
                     DAT_1021c63c = DAT_104c039c->Find("scop-3pt", 0);
@@ -673,7 +698,7 @@ int Field_Update()
             else
             {
                 int motion;
-                if (DAT_1020c304 == 0 || DAT_10c63388 != 0)
+                if (DAT_1020c304 == 0 || DAT_10874848.TestScriptFlag(SCRIPT_FLAG_299) != 0)
                     motion = 2;
                 else
                 {
@@ -706,11 +731,11 @@ int Field_Update()
             DAT_102028d0 = FUN_10173550(FUN_1013f8a0("info_04.bmp", 0), 0, 0);
         DAT_10804bf8.Add(DAT_104c039c, (const Vec4 *)&DAT_1086df38.translation);
         {
-            Matrix4 pathMatrix = DAT_104c03ac->extra->AnimatedMatrix(DAT_10c64a58);
+            Matrix4 pathMatrix = DAT_104c03ac->extra->AnimatedMatrix(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1759));
             startPosition.Copy(pathMatrix.GetTranslation());
         }
         DAT_1086df38.SetTranslation(startPosition);
-        DAT_1020c314 = DAT_10c64a58;
+        DAT_1020c314 = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1759);
         DAT_1020344c = 1.0f;
         PlaceStartCamera(startPosition, 1.0f);
         DAT_104687b0 = DAT_10db6ee8[0].m_238c;
@@ -789,16 +814,16 @@ int Field_Update()
         FUN_1000f360(0, 0);
         FUN_1013fa10(0, 0, 1.0f, 1.0f, 1.0f, 1.0f);
         FUN_1013fa10(1, 0, 0.0f, 0.0f, 0.0f, 1.0f);
-        if (DAT_10c6337c == 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_296) == 0)
             DAT_10da90d0.Set(1.0f, 1.0f, 1.0f, 1.0f);
         else
             DAT_10da90d0.Set(0.0f, 0.0f, 0.0f, 1.0f);
         DAT_1042da68 = 0;
         DAT_10f6553c = FieldHud_Draw;
         PlaceStartCamera(startPosition, DAT_1020344c);
-        DAT_1020c2c0 = DAT_10c64a5c;
+        DAT_1020c2c0 = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1760);
         DAT_10f65504 = DAT_104bf8b8 + 1;
-        DAT_1020c2d0 = DAT_10210fc0[DAT_10c64a5c].camera.movie;
+        DAT_1020c2d0 = DAT_10210fc0[DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1760)].camera.movie;
         DAT_104bf8f0 = 100.0f;
         DAT_104bf8e8 = 0;
         DAT_104bf8ec = 0;
@@ -817,14 +842,14 @@ int Field_Update()
             DAT_104bfe70 = 1;
             DAT_1020b228 = FUN_1001e240();
         }
-        int started = DAT_10c636dc;
-        if (DAT_10c657c4 == 0 && DAT_10c636dc != 0)
+        int started = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_512);
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_2618) == 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_512) != 0)
         {
             DAT_1020247c[DAT_104bfe88] = 0x41b;
             DAT_104bfe88 = DAT_104bfe88 + 1 & 7;
             DAT_10c657c4 = 1;
         }
-        if (DAT_10c66d18 == 0 && started != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3983) == 0 && started != 0)
         {
             DAT_1020247c[DAT_104bfe88] = 0x3ad;
             DAT_104bfe88 = DAT_104bfe88 + 1 & 7;
@@ -834,13 +859,13 @@ int Field_Update()
             DAT_10c63514 = 0;
             DAT_10c63518 = 1;
         }
-        else if (DAT_10c66d18 == 2)
+        else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3983) == 2)
         {
             DAT_10c66d18 = 1;
             DAT_10c63514 = 0;
             DAT_10c63518 = 1;
         }
-        if (DAT_10c64700 == 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1545) == 0)
         {
             Scene_RunCommand(SCENE_GHOME_COMMAND, 1, "Ghome1-1");
             Scene_RunCommand(SCENE_GHOME_COMMAND, 1, "Ghome2-1");
@@ -853,15 +878,15 @@ int Field_Update()
         }
         else
         {
-            SetHomeGhostPair(DAT_10c64a34, "Ghome3-1", "Ghome3-2");
-            SetHomeGhostPair(DAT_10c64a38, "Ghome4-1", "Ghome4-2");
-            SetHomeGhostPair(DAT_10c64a3c, "Ghome2-1", "Ghome2-2");
-            SetHomeGhostPair(DAT_10c64a40, "Ghome1-1", "Ghome1-2");
+            SetHomeGhostPair(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1750), "Ghome3-1", "Ghome3-2");
+            SetHomeGhostPair(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1751), "Ghome4-1", "Ghome4-2");
+            SetHomeGhostPair(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1752), "Ghome2-1", "Ghome2-2");
+            SetHomeGhostPair(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1753), "Ghome1-1", "Ghome1-2");
         }
-        if (DAT_10c655f4 == 0 && (DAT_104c0230 & 8) != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_2502) == 0 && (DAT_104c0230 & 8) != 0)
         {
             DAT_10c655f4 = 1;
-            if (DAT_10c655f8 == 0)
+            if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_2503) == 0)
                 DAT_10c655f8 = 1;
         }
         DAT_10db6f68 = 0;
@@ -1058,12 +1083,12 @@ int Field_Update()
             DAT_104c0232 = DAT_104c0232 - 1;
 
         // The scope effects follow the nodes of the drill.
-        if (DAT_10c63384 == 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_298) == 0)
         {
             Vec4 origin;
             Matrix4 attach;
             attach.SetIdentity();
-            if (DAT_10c655f0 == COSTUME_SCOPE)
+            if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_COSTUME) == COSTUME_SCOPE)
             {
                 StartScopeEffect(DAT_1021c630, origin, attach);
                 if (DAT_1021c638 != 0)
@@ -1137,7 +1162,7 @@ int Field_Update()
             int visibleCount = 0;
             float distances[CHAR_SLOT_COUNT];
             DAT_10db6ee8[0].UpdateFrame(&DAT_108392d8, 1, 0, 0, 0);
-            if (DAT_10c63384 == 0)
+            if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_298) == 0)
             {
                 for (int i = 1; i < CHAR_SLOT_COUNT; i++)
                 {
@@ -1282,7 +1307,8 @@ int Field_Update()
         DAT_104bf88c = DAT_104bf88c + DAT_10202348;
         if (DAT_104bf88c == 10 || DAT_104bf88c == 0)
             DAT_10202348 = -DAT_10202348;
-        FUN_1001e4b0(DAT_10c6402c, ScriptFlag(DAT_10c64028) == 0);
+        FUN_1001e4b0(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1108),
+                   DAT_10874848.TestScriptFlag(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1107)) == 0);
         Scene_Frame();
     }
     if (closeOverlay != 0)
@@ -1344,7 +1370,7 @@ int Field_Update()
         DAT_108654f8.StartProximityPass(DAT_10836ec8.m, &DAT_108392d8, &view, 0, 0);
         FUN_10017fc0();
         DAT_10804bf8.PrepareFrame(&DAT_10836ec8, &DAT_108392d8, DAT_1032d67c[0], 1);
-        if (DAT_104c0394 == 0 && DAT_10c63380 == 0)
+        if (DAT_104c0394 == 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_297) == 0)
         {
             DAT_104bf8ec = 0;
             DAT_1032d4b0 = 0;

@@ -30,6 +30,9 @@
 #include "field_item_menu.h"
 #include "hikari_button.h"
 #include "hop_spit_enemy.h"
+#include "game_script_flag.h"
+
+#define SCRIPT_FLAG_FORCE_WAKE_RADIUS 3597   // 0x10c66710: non-zero = the wake-up radius is forced to 300
 
 Matrix4 RotationZ(float angle);   // 0x101b1b40
 
@@ -287,7 +290,7 @@ int Enemy_PounceAndBreathe(int index)
             turn -= POUNCE_TWO_PI;
         while (turn < -POUNCE_PI)
             turn += POUNCE_TWO_PI;
-        if ((DAT_10c66710 == 0 && fabsf(turn) < POUNCE_NOTICE_ANGLE) || fabsf(turn) < POUNCE_NOTICE_ANGLE_CLOSE)
+        if ((DAT_10874848.TestScriptFlag(SCRIPT_FLAG_FORCE_WAKE_RADIUS) == 0 && fabsf(turn) < POUNCE_NOTICE_ANGLE) || fabsf(turn) < POUNCE_NOTICE_ANGLE_CLOSE)
         {
             DAT_1020b430[index].noticed = 1;
             FUN_1000d620(index, POUNCE_ALERT_PROMPT, POUNCE_PROMPT_FRAMES);
@@ -299,7 +302,7 @@ int Enemy_PounceAndBreathe(int index)
     else if (DAT_1020b430[index].sightFrames > 0)
         DAT_1020b430[index].sightFrames--;
     if (DAT_1020b430[index].noticed != 0 && DAT_10db6ee8[index].motionFrame % POUNCE_WAKE_PERIOD == 0 &&
-        DAT_10c66710 == 0)
+        DAT_10874848.TestScriptFlag(SCRIPT_FLAG_FORCE_WAKE_RADIUS) == 0)
     {
         Vec4 otherPosition;
         for (int other = POUNCE_WAKE_FIRST; other < POUNCE_WAKE_END; other++)

@@ -50,6 +50,10 @@
 #include "neo_galaxy.h"
 #include "game_script_flag.h"
 
+// Script flags (Game::m_3ee694) the fight reads; the original reads them through the inline Game::TestScriptFlag.
+#define SCRIPT_FLAG_DIFFICULTY 455   // 0x10c635f8: 0 easy, 1 normal, 2 hard
+#define SCRIPT_FLAG_2092 2092        // 0x10c64f8c
+
 #define GALAXY_PI 3.1415f
 #define GALAXY_FIRST_SLOT 0x3a                 // the main body; the two others are two and four slots on
 #define GALAXY_BODY_STRIDE 2
@@ -397,7 +401,7 @@ int NeoGalaxy_Update(int index)
     int motion = -1;                    // motion to start at the end of the frame (-1 = keep the current one)
     int moveMode = 0;                   // 1 = walk by `step` through the map probe, 2 = place at position + step
     Vec4 step;                          // movement of this frame, relative to the body's heading
-    if (DAT_10c635f8 == 2)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 2)
         hard = 1;
 
     if (index < GALAXY_FIRST_SLOT)
@@ -549,7 +553,7 @@ int NeoGalaxy_Update(int index)
             int flagIndex = DAT_10c63ffc * 2 + GALAXY_SCORE_FLAG_BASE;
             unsigned int flags = DAT_10874848.TestScriptFlag(flagIndex);
             unsigned int wanted = flags;
-            if (DAT_10c64f8c != 0)
+            if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_2092) != 0)
                 wanted |= 2;
             else
                 wanted |= 1;
@@ -728,7 +732,7 @@ int NeoGalaxy_Update(int index)
                 pose = RotationZ(ringAngle);
                 pose.SetTranslation(SPINE_BONE->worldMatrix.GetTranslation());
                 StartPose(index, 0x51e, origin, &DAT_10db6ee8[0].headNode->worldMatrix, 0, &pose, &options);
-                if (DAT_10c635f8 < 2)
+                if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) < 2)
                     ringAngle = ringAngle + 1.5708f;
                 else
                 {
@@ -1576,10 +1580,10 @@ int NeoGalaxy_Update(int index)
             motion = GALAXY_MOTION_IDLE;
             EffectOptions options;
             Vec4 origin;
-            if (DAT_10c635f8 == 2)
+            if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 2)
                 options.m_0004 = 0x41;
             else
-                options.m_0004 = (DAT_10c635f8 != 0 ? 0x14 : 0) + 0x19;
+                options.m_0004 = (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) != 0 ? 0x14 : 0) + 0x19;
             options.m_0000 = 0;
             options.owner = index;
             FUN_1001d8b0(index, 0x526, origin, -1, -1, 0, 0, 0, 0, &options);
@@ -1789,7 +1793,7 @@ int NeoGalaxy_Update(int index)
                 spot.Copy(spot + playerPos);
                 placement.SetTranslation(spot);
                 spot.Fill(0.0f);
-                options.m_0004 = (DAT_10c635f8 == 2 ? 0xf : 0) + 0x19;
+                options.m_0004 = (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 2 ? 0xf : 0) + 0x19;
                 options.m_0008 = 1.0f;
                 options.m_0000 = 0;
                 options.owner = GALAXY_FIRST_SLOT;
@@ -1851,7 +1855,7 @@ int NeoGalaxy_Update(int index)
                 Matrix4 pose;
                 Vec4 origin;
                 pose.SetIdentity();
-                options.m_0004 = (DAT_10c635f8 == 2 ? 0x11 : 0) + 0x53;
+                options.m_0004 = (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 2 ? 0x11 : 0) + 0x53;
                 options.m_0008 = 1.0f;
                 options.m_0000 = 0;
                 options.owner = GALAXY_FIRST_SLOT;

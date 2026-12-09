@@ -121,49 +121,52 @@ static __forceinline void TurnObjectBoxes(int slot)
     }
 }
 
+// Script flag (Game::m_3ee694); the original reads it through the inline Game::TestScriptFlag.
+#define SCRIPT_FLAG_MAP_LIGHTING 2497   // 0x10c655e0
+
 // Sets `tint` to the colour the current map gives the object of model `model`: white, dimmed or warmed in a few
-// maps, more when the lighting variant DAT_10c655e0 is on.
+// maps, more when the lighting variant (script flag SCRIPT_FLAG_MAP_LIGHTING) is on.
 static __forceinline void SetMapTint(Vec4 &tint, int model)
 {
     tint.Fill(1.0f);
     if (DAT_10c62ed0 == 0x66 || DAT_10c62ed0 == 0x67 || DAT_10c62ed0 == 0x68)
     {
-        if (DAT_10c655e0 == 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MAP_LIGHTING) == 0)
             tint.Set(1.0f, 1.0f, 0.7f, 1.0f);
         else
             tint.Set(0.8f, 0.9f, 1.0f, 1.0f);
     }
     if (DAT_10c62ed0 == 0x6f || DAT_10c62ed0 == 0x70 || DAT_10c62ed0 == 0x71)
     {
-        if (DAT_10c655e0 == 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MAP_LIGHTING) == 0)
             tint.Set(1.0f, 1.0f, 0.85f, 1.0f);
         else
             tint.Set(0.85f, 0.9f, 1.0f, 1.0f);
     }
     if (DAT_10c62ed0 == 0x1f5 || DAT_10c62ed0 == 0x1f6)
     {
-        if (DAT_10c655e0 == 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MAP_LIGHTING) == 0)
             tint.Set(1.0f, 1.0f, 0.85f, 1.0f);
         else
             tint.Set(0.85f, 0.9f, 1.0f, 1.0f);
     }
     if (DAT_10c62ed0 == 0x1f7 || DAT_10c62ed0 == 0x1f8)
     {
-        if (DAT_10c655e0 == 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MAP_LIGHTING) == 0)
             tint.Set(1.0f, 1.0f, 0.8f, 1.0f);
         else
             tint.Set(0.7f, 0.8f, 1.0f, 1.0f);
     }
     if (DAT_10c62ed0 == 0xc9 || DAT_10c62ed0 == 0xca)
     {
-        if (DAT_10c655e0 == 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MAP_LIGHTING) == 0)
             tint.Set(0.7f, 0.8f, 0.7f, 1.0f);
         else
             tint.Set(model == MODEL_ICE_PLATFORM_B ? 0.5f : 0.4f, 0.75f, 0.7f, 1.0f);
     }
     if (DAT_10c62ed0 == 0xcb || DAT_10c62ed0 == 0xcc || DAT_10c62ed0 == 0xcd)
     {
-        if (DAT_10c655e0 == 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MAP_LIGHTING) == 0)
             tint.Set(0.7f, 0.8f, 0.7f, 1.0f);
         else
             tint.Set(model == MODEL_ICE_PLATFORM_B ? 0.5f : 0.3f, 0.6f, 0.7f, 1.0f);
@@ -171,7 +174,7 @@ static __forceinline void SetMapTint(Vec4 &tint, int model)
     if (DAT_10c62ed0 == 0x259 || DAT_10c62ed0 == 0x25a || DAT_10c62ed0 == 0x25b || DAT_10c62ed0 == 0x25c ||
         DAT_10c62ed0 == 0x25d)
     {
-        if (DAT_10c655e0 == 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MAP_LIGHTING) == 0)
             tint.Set(1.0f, 1.0f, 1.0f, 1.0f);
         else
             tint.Set(0.6f, 0.8f, 1.0f, 1.0f);
@@ -179,7 +182,7 @@ static __forceinline void SetMapTint(Vec4 &tint, int model)
     if (DAT_10c62ed0 == 0x12d || DAT_10c62ed0 == 0x12e || DAT_10c62ed0 == 0x12f || DAT_10c62ed0 == 0x130 ||
         DAT_10c62ed0 == 0x131)
     {
-        if (DAT_10c655e0 == 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MAP_LIGHTING) == 0)
             tint.Set(0.8f, 0.8f, 1.0f, 1.0f);
         else
             tint.Set(0.5f, 0.6f, 0.8f, 1.0f);

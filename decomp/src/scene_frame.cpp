@@ -21,6 +21,7 @@
 #include "text_window.h"
 #include "visibility.h"
 #include "game.h"
+#include "game_script_flag.h"
 #include "enemy_queue.h"
 #include "partner_follow.h"
 #include "ui_vars.h"
@@ -110,6 +111,30 @@
 #include "field_item_menu.h"
 #include "scene_command_ids.h"
 #include "texture_load.h"
+
+// Script flags (Game::m_3ee694) the frame reads; the original reads every script flag through the inline
+// Game::TestScriptFlag. The writes stay plain stores to the globals.
+#define SCRIPT_FLAG_WALK_SPEED           423  // 0x10c63578: the scripted walk: speed in units per frame
+#define SCRIPT_FLAG_WALK_SIDESTEP_SIGN   424  // 0x10c6357c: the scripted walk: side the walker sidesteps to
+#define SCRIPT_FLAG_WALK_STILL_FRAMES    425  // 0x10c63580: the scripted walk: frames the walker has stood still
+#define SCRIPT_FLAG_WALK_STEP_COUNT      426  // 0x10c63584: the scripted walk: steps taken
+#define SCRIPT_FLAG_WALK_SIDESTEP_FRAMES 427  // 0x10c63588: the scripted walk: frames left in the sidestep
+#define SCRIPT_FLAG_WALK_CHARACTER       428  // 0x10c6358c: the scripted walk: the character that walks
+#define SCRIPT_FLAG_WAVE_ENEMIES         435  // 0x10c635a8: wave enemies still alive
+#define SCRIPT_FLAG_436                  436  // 0x10c635ac
+#define SCRIPT_FLAG_448                  448  // 0x10c635dc
+#define SCRIPT_FLAG_1096                 1096 // 0x10c63ffc
+#define SCRIPT_FLAG_1098                 1098 // 0x10c64004
+#define SCRIPT_FLAG_1100                 1100 // 0x10c6400c
+#define SCRIPT_FLAG_HEALTH_SEEN          1102 // 0x10c64014: the player's health at the last check
+#define SCRIPT_FLAG_STAMINA_BANK_400     1789 // 0x10c64ad0: non-zero = the bank holds 400
+#define SCRIPT_FLAG_STAMINA_GAUGE        1791 // 0x10c64ad8: the player's stamina gauge; banked hundreds
+#define SCRIPT_FLAG_MINIGAME_TIMER       2144 // 0x10c6505c
+#define SCRIPT_FLAG_MAP_LIGHTING         2497 // 0x10c655e0
+#define SCRIPT_FLAG_2538                 2538 // 0x10c65684
+#define SCRIPT_FLAG_3974                 3974 // 0x10c66cf4
+#define SCRIPT_FLAG_HURT_EFFECT          3977 // 0x10c66d00: counts down while the hurt effect lasts
+
 extern "C" double FUN_101b2b50(double y, double x);            // atan2
 int Map_UpdateSpecial();
 int FUN_10049650(void);                                       // Wave_Update
@@ -224,13 +249,13 @@ static __forceinline void ReleaseStuckSwitchEnemy(int which)
 
 int Scene_Frame()
 {
-    int gauge = DAT_10c64ad8;
-    int bank = DAT_10c64ad0;
+    int gauge = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_STAMINA_GAUGE);
+    int bank = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_STAMINA_BANK_400);
     if (bank != 0 && gauge == 400 || bank == 0 && gauge == 300)
         DAT_10c64f78 = 1;
     else
         DAT_10c64f78 = 0;
-    if (DAT_104bf8a4 % 30 == 0 && DAT_10c635a8 != 0)
+    if (DAT_104bf8a4 % 30 == 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_WAVE_ENEMIES) != 0)
         FUN_10049650();
     Char_DrawLinks();
     FUN_10042a30();
@@ -238,7 +263,7 @@ int Scene_Frame()
         FUN_100182a0();
     else if (DAT_10c62ed0 == MAP_LAVA)
     {
-        if (DAT_10c655e0 != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MAP_LIGHTING) != 0)
             Lava_Update();
     }
     else if (DAT_10c62ed0 == MAP_ROOT_ROTATOR)
@@ -260,7 +285,7 @@ int Scene_Frame()
             float speed;
             if (DAT_104bfe6c == 0)
                 speed = (float)((DAT_1021d018[0] / -1000) % 10) * 6.0f;
-            else if (DAT_10c65684 != 0)
+            else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_2538) != 0)
                 speed = -54.0f;
             else
                 speed = -6.0f;
@@ -303,7 +328,7 @@ int Scene_Frame()
     // The scripted walk: character DAT_10c6358c walks to DAT_104c4438[1], sidesteps when it stands still near it.
     if (DAT_104c0360 != 0)
     {
-        int walker = DAT_10c6358c;
+        int walker = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_WALK_CHARACTER);
         Vec4 anchor;
         Vec4 goal;
         Vec4 move;
@@ -312,10 +337,10 @@ int Scene_Frame()
         goal.Copy(DAT_104c4438[1]);
         move.Copy(DAT_104c4438[2]);
         sidestep.Copy(DAT_104c4438[3]);
-        int sidestepSign = DAT_10c6357c;
-        int stillFrames = DAT_10c63580;
-        int stepCount = DAT_10c63584;
-        int sidestepFrames = DAT_10c63588;
+        int sidestepSign = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_WALK_SIDESTEP_SIGN);
+        int stillFrames = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_WALK_STILL_FRAMES);
+        int stepCount = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_WALK_STEP_COUNT);
+        int sidestepFrames = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_WALK_SIDESTEP_FRAMES);
         if ((DAT_10db6ee8[walker].matrix.GetTranslation() - anchor).Length() < 1.0f)
         {
             if (++stillFrames > 10)
@@ -343,14 +368,14 @@ int Scene_Frame()
         anchor.Copy(DAT_10db6ee8[walker].matrix.GetTranslation());
         move.Copy(goal - anchor);
         move.z = 0.0f;
-        move.Copy(move.Normalized3() * (float)DAT_10c63578);
+        move.Copy(move.Normalized3() * (float)DAT_10874848.TestScriptFlag(SCRIPT_FLAG_WALK_SPEED));
         if (sidestepFrames > 0)
         {
             move.Copy(sidestep);
             sidestepFrames--;
         }
         DAT_10db6ee8[walker].targetHeading = atan2f(move.x, move.y) + PI_UPPER;
-        float arrival = (float)DAT_10c63578 / 7.0f * 10.0f;
+        float arrival = (float)DAT_10874848.TestScriptFlag(SCRIPT_FLAG_WALK_SPEED) / 7.0f * 10.0f;
         double arrivalDistance = arrival > 10.0 ? arrival : 10.0;
         if ((goal - anchor).Length2D() < arrivalDistance)
         {
@@ -368,7 +393,7 @@ int Scene_Frame()
                 DAT_102559f0 = (int)(move.x + 0.5f);
                 DAT_1042d9e4 = (int)(move.y + 0.5f);
             }
-            if (DAT_10c63578 > 7)
+            if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_WALK_SPEED) > 7)
             {
                 if (DAT_104c0360 != 0)
                     DAT_10db6ee8[walker].PlayMotion(1, 0, 5, 1.0f);
@@ -401,9 +426,9 @@ int Scene_Frame()
         ReleaseStuckSwitchEnemy(2);
         ReleaseStuckSwitchEnemy(3);
     }
-    if (DAT_10c6505c != 0)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_TIMER) != 0)
         Map_UpdateSpecial();
-    if (DAT_10c66cf4 == 0xb && DAT_1020b6f0 != 0)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3974) == 0xb && DAT_1020b6f0 != 0)
     {
         Vec4 position;
         position.Copy(DAT_10db6ee8[0xb].matrix.GetTranslation());
@@ -430,7 +455,7 @@ int Scene_Frame()
         DAT_10453008[0] = 0;
     if (DAT_104c01e0 == 0)
     {
-        if (DAT_10c635dc != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_448) != 0)
         {
             DAT_10c635dc = 0;
             if (DAT_104c01b0 == 0)
@@ -687,9 +712,9 @@ int Scene_Frame()
                 if ((DAT_10daaae8[index].stats[STAT_BUSY] == 0 && DAT_10daaae8[index].routeRecord > -1) || (DAT_10daaae8[index].kind == 0x11 && DAT_10daaae8[index].routeRecord > -1))
                 {
                     if (index > 0x58)
-                        SetFlagBit(DAT_10c63ffc * 2 + 0x3e9, index - 0x59);
+                        SetFlagBit(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1096) * 2 + 0x3e9, index - 0x59);
                     else
-                        SetFlagBit(DAT_10c63ffc * 2 + 1000, index - PEOPLE_SLOT_FIRST);
+                        SetFlagBit(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1096) * 2 + 1000, index - PEOPLE_SLOT_FIRST);
                 }
                 if (DAT_10daaae8[index].kind != 6 && DAT_104c4438[index].x > -50000.0f)
                 {
@@ -927,10 +952,11 @@ int Scene_Frame()
     }
 
     // The sparks round the player while the hurt effect lasts (DAT_10c66d00 counts down).
-    if (DAT_10c66d00 != 0 && DAT_104bfe6c == 0 && DAT_104bfe1c == 0 && DAT_104bfdf0 == 0 && DAT_104bfe78 == 0)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_HURT_EFFECT) != 0 && DAT_104bfe6c == 0 && DAT_104bfe1c == 0 &&
+        DAT_104bfdf0 == 0 && DAT_104bfe78 == 0)
     {
         DAT_10c66d00--;
-        if (DAT_10c66d00 % 5 == 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_HURT_EFFECT) % 5 == 0)
         {
             Matrix4 matrix;
             Vec4 position;
@@ -976,8 +1002,8 @@ int Scene_Frame()
             }
         }
     }
-    if (DAT_104c03b4 > 0 && ((DAT_10c655e0 != 0 && DAT_104c03b4 > DAT_104c01e4) ||
-                             (DAT_10c655e0 == 0 && DAT_104c03b4 < DAT_104c01e4)))
+    if (DAT_104c03b4 > 0 && ((DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MAP_LIGHTING) != 0 && DAT_104c03b4 > DAT_104c01e4) ||
+                             (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MAP_LIGHTING) == 0 && DAT_104c03b4 < DAT_104c01e4)))
     {
         DAT_104c03b4 = 0;
         DAT_10874848.RegisterEvent(0x1f2);
@@ -1387,23 +1413,24 @@ int Scene_Frame()
     }
 
     // The hits the player took in the timed run, and its clock (it stops while a cutscene or the pause shows).
-    if (DAT_10c64014 != DAT_10daaae8[0].stats[STAT_HEALTH])
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_HEALTH_SEEN) != DAT_10daaae8[0].stats[STAT_HEALTH])
     {
-        if (DAT_10c64014 > DAT_10daaae8[0].stats[STAT_HEALTH])
-            DAT_10c64008 += DAT_10c64014 - DAT_10daaae8[0].stats[STAT_HEALTH];
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_HEALTH_SEEN) > DAT_10daaae8[0].stats[STAT_HEALTH])
+            DAT_10c64008 += DAT_10874848.TestScriptFlag(SCRIPT_FLAG_HEALTH_SEEN) - DAT_10daaae8[0].stats[STAT_HEALTH];
         DAT_10c64014 = DAT_10daaae8[0].stats[STAT_HEALTH];
     }
     if (DAT_104bfdf0 == 0 && DAT_104c0135 == 0 && DAT_104bfe1c == 0)
     {
-        if (DAT_10c635ac != 0)
+        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_436) != 0)
         {
             DAT_10c64004 = GetTickCount();
             DAT_10c635ac = 0;
         }
     }
-    else if (DAT_10c635ac == 0)
+    else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_436) == 0)
     {
-        DAT_10c6400c = GetTickCount() + (DAT_10c6400c - DAT_10c64004);
+        DAT_10c6400c = GetTickCount() + (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1100) -
+                                         DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1098));
         DAT_10c635ac = 1;
     }
     return 0;

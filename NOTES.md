@@ -1507,3 +1507,16 @@ from the compiler. Seven scratch matches applied:
   0x446-0x44c), attack_start (`TestScriptFlag(n) + 1` is mov/inc/mov where the original increments memory).
   field_item_menu compiles with auto_inline off, so TestScriptFlag would be a call there.
 - helmet_face.cpp and include/script_flag.h hold their own copies of the flag test (duplicates of Game::TestScriptFlag).
+
+## Round AV: script-flag read sweep, larger units (batch 485)
+- 31 units of 5-56 KB; no match. Kept: Enemy_PounceAndBreathe 348 -> 325 aligned diff lines (flag 3597), Scene_Frame
+  1750 -> 1728 (20 flags), NeoGalaxy_Update 1675 -> 1642 (difficulty 455, flag 2092), Npc_RoamZones 1569 -> 1558
+  (flags 400, 442), Script_SystemCommand 755 -> 750 (the two reads of flag 3961 share one load after the byte stores
+  to DAT_104c0230: a read through the Game member is not reloaded after a char store), Field_Update 1046 -> 1044,
+  Map_SetUpTrigger 1232 -> 1230 (lighting flag 2497; ArmScriptFlag keeps its raw indexed read).
+- Units that call 0x100022b0 out of line (they include only game.h: bs001, bs002, prince, enemy_fighter) read their
+  other flags as plain loads in the original; scene_command_ids likewise (120 variable-index calls, the shot
+  registers 420-431 as plain globals). TestScriptFlag there would add calls the original lacks.
+- Neutral: enemy_spit_charge, enemy_pod_lobber, soccer_ai, enemy_hop_spit, hikari_warp, char_update, menu_main,
+  enemy_leap_climb, partner_follow, drill_claws, field_item_menu_draw, bs003, bs006. Worse: script_game_builtin (2497),
+  football_game, value_command (every flag), hud_frame, effect_hit_hook (the 10c655e0 tint reads).
