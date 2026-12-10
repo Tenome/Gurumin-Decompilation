@@ -156,8 +156,8 @@ extern "C" int FUN_100fb7b0(void)
     }
     else
         DAT_10c62edc[FLAG_MODE_OTHER] = 1;
-    memset(DAT_10254ac0, 0, sizeof(Node *) * 0x60);
     DAT_104c02c5 = 0;
+    memset(DAT_10254ac0, 0, sizeof(Node *) * 0x60);
     DAT_104c03b0 = 0;
     memset(DAT_1021a1e0, 0, sizeof(Node *) * 0x60);
     DAT_10c62edc[FLAG_TIMER_CLOCK] = GetTickCount();
@@ -325,11 +325,7 @@ extern "C" int FUN_100fb7b0(void)
         }
         i++;
     } while (i + FIRST_MAP_SLOT < FIRST_OBJECT_SLOT);
-    DAT_1021b928[0] = 0;
-    DAT_1021b928[1] = 0;
-    DAT_1021b928[2] = 0;
-    DAT_1021b928[3] = 0;
-    DAT_1021b928[4] = 0;
+    memset(DAT_1021b928, 0, sizeof(DAT_1021b928));
     for (int link = 0; link < CHAR_LINK_COUNT; link++)
     {
         DAT_1049f0c8[link].first = 0;

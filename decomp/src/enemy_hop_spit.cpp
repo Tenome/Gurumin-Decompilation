@@ -273,7 +273,7 @@ int Enemy_WanderHopAndSpit(int index)
     float aboveGround = place.z - groundHeight;
     diff.Copy(Vec3_Normalized(&diff));
     float turnError = DAT_10db6ee8[index].heading - atan2f(diff.x, diff.y) - HOPSPIT_PI;
-    turnError = (float)fabs(turnError);
+    turnError = fabsf(turnError);
     if (aboveGround > HOPSPIT_HOVER_LIMIT)
     {
         float lowered = DAT_10802bf8[index].step.z - HOPSPIT_DRIFT_DAMP;
@@ -550,7 +550,7 @@ int Enemy_WanderHopAndSpit(int index)
             }
             place.Copy(diff);
             place.Copy(place * HOPSPIT_AIM_NEW + DAT_10802bf8[index].position * HOPSPIT_AIM_OLD);
-            DAT_10db6ee8[index].targetHeading = atan2f(place.x, place.y) + HOPSPIT_PI;
+            DAT_10db6ee8[index].targetHeading = (float)atan2((double)place.x, (double)place.y) + HOPSPIT_PI;
             if (DAT_104bfd08 == 0)
                 FUN_100241e0(index, -place.x, -place.y, 0.0f);
             place.Copy(place * -1.0f);

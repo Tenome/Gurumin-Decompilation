@@ -45,6 +45,7 @@
 #define SCENE_NEAR_DISTANCE 100.0f
 #define SCENE_SAME_SPOT_DISTANCE 10.0f
 #define SCENE_ALT_MESSAGE_FRAMES 30
+#define SCENE_ZONE_TYPE_CAMERA_NODE 8     // CharState::zoneType of the camera zone that follows a node (area_zone.cpp)
 
 // 0x10083eb0 (Scene_RunCommand; a C++ function: the original has an unwind frame for the matrix temporaries). Runs scene command `command` (SCENE_CMD_*) with the number `arg` and the node or
 // file name `name`. Most commands look the node up below the map's root node (DAT_10255f08) and change its flags,
@@ -278,7 +279,7 @@ int Scene_RunCommand(int command, int arg, const char *name)
         {
             for (int slot = SCENE_OBJECT_SLOT_FIRST; slot < SCENE_OBJECT_SLOT_END; slot++)
             {
-                if (DAT_10daaae8[slot].kind == 0x23 && DAT_1020b430[slot].state == 8)
+                if (DAT_10daaae8[slot].kind == 0x23 && DAT_1020b430[slot].zoneType == SCENE_ZONE_TYPE_CAMERA_NODE)
                 {
                     if (arg != 0)
                         DAT_1021bdf8[slot][0] = DAT_10255f08->Find(name, 0);

@@ -181,9 +181,9 @@ invalid_lever:
                 FUN_1003b670(shown);
                 goto done;
             }
-            strcpy(name, DAT_1088e650[item].name);
             if (found != count)
             {
+                strcpy(name, DAT_1088e650[item].name);
                 sprintf(message, "\x81w%s\x81x\x82\xf0\x8e\xe8\x82\xc9\x93\xfc\x82\xea\x82\xbd\x81" "B", name, found - count);
                 FUN_1000ed70(message, "", GIMMICK_MESSAGE_FRAMES);
                 PlayFoundVoice();
@@ -194,6 +194,7 @@ invalid_lever:
                 FUN_1003b670(shown);
                 goto done;
             }
+            strcpy(name, DAT_1088e650[item].name);
             sprintf(message, "\x81w%s\x81x\x82\xcd\x82\xb1\x82\xea\x88\xc8\x8f\xe3\x8e\x9d\x82\xc4\x82\xdc\x82\xb9\x82\xf1\x81" "B", name, count);
             FUN_1000ed70(message, "", GIMMICK_MESSAGE_FRAMES);
             int packed = ((item << 8) | count) << 5;

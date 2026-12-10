@@ -158,11 +158,11 @@ extern "C" int FUN_1005def0(void)
     int slot = FIRST_CHARACTER_SLOT;
     for (int index = 0; index < DAT_10993f6c; index++)
     {
+        if (DAT_1093e2ec[index].map != PLACEMENT_ANY_MAP && DAT_1093e2ec[index].map != DAT_10c62ed0)
+            continue;
+        if (!ConditionsHold(DAT_1093e2ec[index]))
+            continue;
         const MapPlacement &record = DAT_1093e2ec[index];
-        if (record.map != PLACEMENT_ANY_MAP && record.map != DAT_10c62ed0)
-            continue;
-        if (!ConditionsHold(record))
-            continue;
         int variant = record.look % 1000 / 100;
         FUN_1003b6e0(record.slot, variant);
         DAT_10db6ee8[slot].CloneModel(&DAT_10db6ee8[record.slot], 1);
@@ -242,14 +242,14 @@ extern "C" int FUN_1005def0(void)
                 percentStat3 = percentStat3 / PERCENT;
             }
         }
-        int health = DAT_10daaae8[slot].stats[STAT_MAX_HEALTH] * percentHealth / PERCENT;
-        if (health <= 1)
-            health = 1;
+        int scaled = DAT_10daaae8[slot].stats[STAT_MAX_HEALTH] * percentHealth / PERCENT;
+        int health = scaled > 1 ? scaled : 1;
         DAT_10daaae8[slot].stats[STAT_MAX_HEALTH] = health;
         DAT_10daaae8[slot].stats[STAT_HEALTH] = health;
         DAT_10daaae8[slot].stats[STAT_EFFECT_PARAM] = DAT_10daaae8[slot].stats[STAT_EFFECT_PARAM] * percentStat3 / PERCENT;
         DAT_10daaae8[slot].stats[STAT_VALUE_4] = DAT_10daaae8[slot].stats[STAT_VALUE_4] * percentStat4 / PERCENT;
         DAT_10daaae8[slot].stats[STAT_SCRIPT_CODE] = scriptCode;
+        DAT_10daaae8[slot].coins = DAT_10daaae8[slot].coins * percentCoins / PERCENT;
         memset(&DAT_1020b430[slot], 0, sizeof(CharState));
         DAT_10210d30[slot] = 0;
         DAT_104686b0[slot] = 0;
@@ -260,7 +260,6 @@ extern "C" int FUN_1005def0(void)
         DAT_10218fc0[slot] = 0;
         DAT_10210b30[slot] = 0;
         float zeroPosition = 0;
-        DAT_10daaae8[slot].coins = DAT_10daaae8[slot].coins * percentCoins / PERCENT;
         DAT_10daaae8[slot].stats[STAT_VARIANT] = variant;
         DAT_10467ba0[slot] = 0;
         DAT_102239d0[slot] = 0;
@@ -321,11 +320,11 @@ extern "C" int FUN_1005def0(void)
     }
     for (int index = 0; index < DAT_1093e2e8; index++)
     {
+        if (DAT_1092eee8[index].map != PLACEMENT_ANY_MAP && DAT_1092eee8[index].map != DAT_10c62ed0)
+            continue;
+        if (!ConditionsHold(DAT_1092eee8[index]))
+            continue;
         const MapPlacement &record = DAT_1092eee8[index];
-        if (record.map != PLACEMENT_ANY_MAP && record.map != DAT_10c62ed0)
-            continue;
-        if (!ConditionsHold(record))
-            continue;
         if (record.slot >= FIRST_CHARACTER_SLOT)
         {
             DAT_10db6ee8[record.slot].LoadFile(FUN_1013f8a0(record.modelFile, 0));
@@ -339,14 +338,7 @@ extern "C" int FUN_1005def0(void)
             if (record.slot != 0)
                 DAT_10db6ee8[record.slot].PlayMotion(MODEL_MOTION_SPAWN, 0, MODEL_MOTION_BLEND, 1.0f);
             DAT_1021f3c0[record.slot] = SLOT_STATE_ACTOR;
-            int character = 0;
-            char value;
-            do
-            {
-                value = record.name[character];
-                DAT_10daaae8[record.slot].name[character] = value;
-                character++;
-            } while (value != '\0');
+            strcpy(DAT_10daaae8[record.slot].name, record.name);
         }
         else
         {

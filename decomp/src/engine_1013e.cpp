@@ -13,6 +13,7 @@
 #include "game_load_data.h"
 #include "game_main.h"
 #include "render_overlay.h"
+#include "texture_manager.h"
 // Frame blend (after-image) strength: rises by the step every other frame up to the limit (see FUN_1013fb10).
 
 // Starts a new Direct3D scene (ending the open one first).
@@ -36,7 +37,7 @@ extern "C" int FUN_1013ed60(void)
 
 // 0x1013edc0 (Render_Present). Ends the scene and presents the back-buffer rectangle `source` (in the game's 640x480
 // coordinates), scaled to the same place in the window's client area. Returns 1.
-extern "C" int __stdcall FUN_1013edc0(const RECT *source)
+int TextureManager::Present(const RECT *source)
 {
     RECT dest;
     FUN_1013ed60();

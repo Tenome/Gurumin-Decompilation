@@ -162,7 +162,6 @@ int Game::DrawDebugText(const char *text, int x, int y)
 
 #include "vec4.h"
 
-Vec4 Normalize3(const Vec4 &v);      // 0x101b1180: v scaled to unit length (x/y/z)
 
 // 0x10009050. Moves the menu cursor towards its target: 160 pixels a frame when more than 256 away, 80 when more
 // than 128, 20 when more than 20, and onto the target otherwise. Each speed is a literal scale of the step, so the
@@ -177,7 +176,7 @@ int Game::MoveCursor()
     float distance = step.Length();
     if (distance > 256.0f)
     {
-        step.Copy(Normalize3(step));
+        step.Copy(Vec3_Normalized(&step));
         step.Copy(step * 160.0f);
         m_7638 += (int)step.x;
         m_763c += (int)step.y;
@@ -185,7 +184,7 @@ int Game::MoveCursor()
     }
     if (distance > 128.0f)
     {
-        step.Copy(Normalize3(step));
+        step.Copy(Vec3_Normalized(&step));
         step.Copy(step * 80.0f);
         m_7638 += (int)step.x;
         m_763c += (int)step.y;
@@ -193,7 +192,7 @@ int Game::MoveCursor()
     }
     if (distance > 20.0f)
     {
-        step.Copy(Normalize3(step));
+        step.Copy(Vec3_Normalized(&step));
         step.Copy(step * 20.0f);
         m_7638 += (int)step.x;
         m_763c += (int)step.y;

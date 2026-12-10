@@ -98,7 +98,15 @@ static __forceinline void LoadMaterialTextures(Node *node, int index)
     else
     {
         char texturePath[PARSE_NAME_SIZE];
-        strcpy(texturePath, material->textures[0]);
+        // Copy of the main texture name, including its terminator.
+        const char *source = material->textures[0];
+        char *target = texturePath;
+        char character;
+        do
+        {
+            character = *source++;
+            *target++ = character;
+        } while (character != 0);
         if (DAT_11b044e4 == 0)
         {
             DAT_1101d840 = quality;

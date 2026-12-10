@@ -189,7 +189,7 @@ loadData:
             sprintf(slot.m_0165, DAT_10918e60[i].label);
             DAT_1021f3c0[id] = DAT_10918e60[i].slotKind;
             slot.speedScale = (float)DAT_10918e60[i].speedPercent / 100.0f;
-            CopyText(DAT_1021a3c0[id], DAT_10918e60[i].modelNode);
+            strcpy(DAT_1021a3c0[id], DAT_10918e60[i].modelNode);
             DAT_102108e8[id] = DAT_10918e60[i].m_00b4;
             DAT_102192c0[id] = DAT_10918e60[i].m_00b0;
             slot.faceSet = DAT_10918e60[i].faceSet;
@@ -199,7 +199,7 @@ loadData:
             slot.params[0] = DAT_10918e60[i].params[0];
             slot.params[1] = DAT_10918e60[i].params[1];
             slot.params[3] = DAT_10918e60[i].params[3];
-            CopyText(slot.name, DAT_10918e60[i].name);
+            strcpy(slot.name, DAT_10918e60[i].name);
             slot.m_0144 = DAT_10927744[id].flagA;
             slot.m_0143 = DAT_10927744[id].flagB;
             slot.stats[0] = slot.stats[1] = DAT_10927744[id].health;

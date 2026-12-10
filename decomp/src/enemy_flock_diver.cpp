@@ -266,7 +266,7 @@ int Enemy_FlockDiver(int index)
     centre.Copy(DAT_10e40204.GetTranslation());
     float speed = (selfPosition - centre).Length2D();
     int moveMode = MOVE_NONE;
-    float polarAngle = (float)atan2(selfPosition.y, selfPosition.x);
+    float polarAngle = atan2f(selfPosition.y, selfPosition.x);
     DAT_1021f6c0[index] = 0;
     if (DAT_10daaae8[index].stats[STAT_HEALTH] > 0)
         DAT_10db6ee8[index].mode = 0;

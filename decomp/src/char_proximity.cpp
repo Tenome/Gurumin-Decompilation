@@ -32,7 +32,7 @@ extern "C" int FUN_10045b80(int index)
 // setting their state to 1 (the radius is forced to 300 while DAT_10c66710 is set). With `count` != 0 only enemies
 // whose group (m_0004[0]) is among the `count` group numbers that follow are woken. The radius is squared in place
 // (its parameter slot holds the squared radius afterwards). Returns 0.
-extern "C" int FUN_1001b670(int index, float radius, int count, ...)
+int FUN_1001b670(int index, float radius, int count, ...)
 {
     Vec4 position;
     Vec4 other;

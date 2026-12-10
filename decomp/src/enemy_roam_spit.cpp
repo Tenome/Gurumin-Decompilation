@@ -318,7 +318,7 @@ int Enemy_RoamAndSpit(int index)
                         diff += ROAM_TURN_RANGE;
                     while (diff > ROAM_PI)
                         diff -= ROAM_TURN_RANGE;
-                    float turn = (float)fabs(diff);
+                    float turn = fabsf(diff);
                     if (turn < ROAM_HALF_TURN)
                     {
                         crowd++;

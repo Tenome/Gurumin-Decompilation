@@ -285,7 +285,7 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
             int eyeFirst = eyeKeys.frames[0];
             int eyeLast = eyeKeys.frames[eyeKeys.count - 1];
             float eyeProgress = (float)(CameraScriptFrame(slot) - eyeFirst) / (float)(eyeLast - eyeFirst);
-            float eyeFrame = (float)pow(eyeProgress, CameraScriptExponent(slot)) * (float)(eyeLast - eyeFirst) + eyeFirst;
+            float eyeFrame = powf(eyeProgress, CameraScriptExponent(slot)) * (float)(eyeLast - eyeFirst) + eyeFirst;
             int targetFirst = targetKeys.frames[0];
             int targetLast = targetKeys.frames[targetKeys.count - 1];
             float targetProgress = (float)(CameraScriptFrame(slot) - targetFirst) / (float)(targetLast - targetFirst);

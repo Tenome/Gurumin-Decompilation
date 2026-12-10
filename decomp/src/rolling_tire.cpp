@@ -475,7 +475,7 @@ int Enemy_RollingTire(int index, char hitFlag)
     }
     else if (DAT_1020b430[index].bumpCooldown > 0)
         DAT_1020b430[index].bumpCooldown--;
-    if ((float)fabs(DAT_10255160[index][0]) > TIRE_SPEED_LIMIT)
+    if (fabsf(DAT_10255160[index][0]) > TIRE_SPEED_LIMIT)
     {
         if (DAT_10255160[index][0] > 0.0f)
             DAT_10255160[index][0] = TIRE_SPEED_LIMIT;

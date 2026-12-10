@@ -464,7 +464,7 @@ int Map15_UpdateTargetRace()
                                             continue;
                                     }
                                     float heightDifference = targetPosition.z - position.z;
-                                    float heightGap = (float)fabs(heightDifference);
+                                    float heightGap = fabsf(heightDifference);
                                     if (heightGap < MAX_HEIGHT_GAP)
                                     {
                                         best = marker;
@@ -495,7 +495,7 @@ int Map15_UpdateTargetRace()
                         {
                             motion = MOTION_STAND;
                             DAT_10db6ee8[slot].targetHeading =
-                                atan2f(targetPosition.x - position.x, targetPosition.y - position.y) + FACING_OFFSET;
+                                (float)atan2((double)(targetPosition.x - position.x), (double)(targetPosition.y - position.y)) + FACING_OFFSET;
                         }
                         else if (DAT_1020b430[slot].rivalFrames < POUNCE_WINDUP_END)
                         {

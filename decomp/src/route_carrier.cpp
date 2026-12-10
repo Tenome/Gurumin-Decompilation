@@ -81,7 +81,7 @@ extern "C" int FUN_100451c0(int index)
         Vec4 velocity;
         int reached = FUN_1002f320(index, DAT_1020b430[index].route, DAT_1020b430[index].nextPoint, &point, &target.x,
                                    &action, &value, &group, DAT_1020b430[index].speed / 2 + 20);
-        DAT_10db6ee8[index].targetHeading = (float)atan2(target.x - self.x, target.y - self.y) + 3.1415f;
+        DAT_10db6ee8[index].targetHeading = atan2f(target.x - self.x, target.y - self.y) + 3.1415f;
         DAT_10db6ee8[index].PlayMotion(0, 0, 5, 1.0f);
         if (DAT_1020b430[index].nextPoint != point)
         {

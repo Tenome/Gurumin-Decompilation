@@ -19,7 +19,7 @@ extern "C" int FUN_10043e20(const Vec4 *target, const Vec4 *eye, float heading, 
 
 // 0x1001b670 (Enemies_WakeNearby): wakes the sleeping enemies within `range` of character `index`. The `count` extra
 // arguments are the behaviours it leaves alone.
-extern "C" int FUN_1001b670(int index, float radius, int count, ...);
+int FUN_1001b670(int index, float radius, int count, ...);
 
 // 0x1002f320 (Route_Follow, route_follow.cpp): reads route point `point` of map record `route` for walker `walker`;
 // see route_follow.cpp for the outputs. Returns 1-3 when the walker reached a point with that action, else 0.

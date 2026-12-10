@@ -624,7 +624,7 @@ int Node::UpdateWorldWithIk(float *parentWorld, Matrix4 *view, Matrix4 *billboar
                 WrapAngle(rawAngles[0].y);
                 EaseTrackedAngle(this, rawAngles[0].y);
                 limited[0].x = ClampAngle(saved->angle.y, saved->limitMin.x, saved->limitMax.x);
-                rawAngles[0].x = atan2f(-directions[0].x, directions[0].y) - atan2f(-directions[1].x, directions[1].y);
+                rawAngles[0].x = atan2f(-directions[0].x, directions[0].y) - (float)atan2((double)(-directions[1].x), (double)directions[1].y);
                 WrapAngle(rawAngles[0].x);
                 StepTrackedAngle(this, rawAngles[0].x);
                 limited[0].y = ClampAngle(saved->angle.x, saved->limitMin.y, saved->limitMax.y);

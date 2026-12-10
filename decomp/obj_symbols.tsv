@@ -750,3 +750,4 @@ _GuruMain	1013dfb0
 ?SetRange@MeshData@@QAEHHH@Z	10146d90
 @__security_check_cookie@4	101b2a1a
 _atan2	101b2b50
+?Present@TextureManager@@QAEHPBUtagRECT@@@Z	1013edc0

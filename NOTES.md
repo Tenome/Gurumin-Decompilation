@@ -1648,3 +1648,22 @@ from the compiler. Seven scratch matches applied:
   merge waits until Vec4's copy is modelled as its `operator=`.
 - Not merged: ready5/crt/*.diff and map_place_characters (partial). Judge what-ifs with work/rerank5.py, not the
   byte diff (IDEAS5 section 4).
+## Round BC: Fable round 5 leads (batch 495)
+- Call check: work/call_dirs.py now counts CRT functions named in obj_symbols.tsv as callees, and call_dirs.tsv
+  covers FUN_10038010. Two real clashes fixed: game_panels.cpp's own `Normalize3` declaration for 0x101b1180 is
+  the shared `Vec3_Normalized`; 0x1013edc0 is defined as `TextureManager::Present` (its callers load the manager
+  into ecx; obj_symbols row added). Both still match.
+- 2j.1 (loop pointer base): Map_PlaceCharacters 852 -> 458 byte diffs, 201 -> 88 aligned lines (ready5 patch and
+  the coin scaling before the CharState memset). Scene_RunCommand's 0x1020cb40 base was a wrong member: the 0x7541
+  loop tests CharState `zoneType` (+0x10). The effect light bases (+0x13 = `&vertex->alpha`) need the geometry stores
+  after the alpha tests, which costs lines; not kept. EffectManager::Step's "floor" hit is a scan artefact.
+- 2j.2 (strcpy forms): gimmick_use FUN_1005ecb0, Game_LoadData and It3_ParseChunks all closer (open.tsv C2 notes).
+- 2k (flat state table): the original indexes DAT_1020b430 flat (`slot * 16 + word`) at the BossSayLine sites; a
+  spelling through element 0's `words` reproduces it but was rejected (indexing past the array, repeated reads and a
+  one-expression test chosen for the shape). Char_SelectKind's 16-word loop is not reproduced by the flat form.
+  Scene_Reset: one memset of DAT_1021b928 (aligned 46 -> 22).
+- ready5/crt: 8 units kept closer; 5 diffs rejected because they change the call target between the `_atan2f`
+  wrapper and CRT `_atan2`; the rest raised the aligned diff.
+- Fable round 6 (scratchpad/fable/ready6/linkage): FUN_1001b670 declared and defined without `extern "C"` matches
+  Npc_GestureWithNeighbour 0x100b9150 (27 bytes off before): under /GX a C++ callee may throw, which changes the
+  caller's stack slots. IDEAS6 has the tree-wide what-if (all FUN_ functions as C++).
