@@ -552,3 +552,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 488 | 60 | fable | round AY: Regions_Build 503 -> 49 differing bytes (one atan2 value used inline, light y loaded first); LiftProbes and Npc_ShockByLink no honest form; 1274 of 1514, fuzzy 56.85% |
 | 489 | 61 | fable | Fable round 4: +3 Char_SpawnEnemy (PackedWeapon helper), DamageZone_Update and Char_SpiritUpdate (moved after their callees); call targets fixed (CastSegment2, one PlaceShadowOnGround, DrawOutlined in FUN_10038520); 1277 of 1514, 30.84% |
 | 490 | 62 | fable | round AZ: FUN_1000d620 one inline definition (key_prompt.h); +1 Npc_GreetWhenNear; prompt block back to calls in 7 units; 1278 of 1514, 30.89% |
+| 491 | 63 | fable | obj_symbols: 7 call-check names added; 13 name/address clashes listed for a referent round; HANDOFF stop at 98% |

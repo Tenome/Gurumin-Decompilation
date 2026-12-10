@@ -732,3 +732,10 @@ _GuruMain	1013dfb0
 ??1UnusedSlot@@QAE@XZ	101b28b0
 ?RotationMatrix@@YA?AUMatrix4@@ABUVec4@@@Z	101b08c0
 ?Script_LibraryBuiltin@@YAXHPATScriptArgument@@PAUListBank@@@Z	10005a70
+??_H@YGXPAXIHP6EPAX0@Z@Z	10004650
+?Init@MeshData@@QAEXXZ	10145a10
+?LoadDefinition@EffectManager@@QAEXH@Z	1016fa40
+?OnLostDevice@TextureManager@@QAEHXZ	1014b2a0
+?RegisterEvent@Game@@QAEHH@Z	100020d0
+?ResetFrameTimer@TextureManager@@QAEHXZ	1013eee0
+?SetRange@MeshData@@QAEHHH@Z	10146d90

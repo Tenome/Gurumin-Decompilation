@@ -1585,3 +1585,13 @@ from the compiler. Seven scratch matches applied:
 - The written-out copies of the prompt block in field_item_menu_draw, field_update, hud_frame, npc_group_watch,
   npc_route_walk, npc_sleep and npc_wheel are calls again (work/inlsweep.py): byte-neutral, Hud_DrawFrame 9341 ->
   9327, FieldItemMenu_Draw 5936 -> 5933. npc_greet.cpp declares the prompt arrays with other bounds and was left.
+
+## obj_symbols names from the call check (batch 491)
+- Seven calls to symbols without an address pair one-to-one with the original's missing call target and are added
+  to decomp/obj_symbols.tsv (Game::RegisterEvent 0x100020d0, MeshData::Init/SetRange, EffectManager::LoadDefinition,
+  TextureManager::OnLostDevice/ResetFrameTimer, the vector constructor iterator 0x10004650).
+- Thirteen more pair with an address obj_symbols.tsv already gives another name: duplicate helpers or wrong call
+  targets, for a referent round (MovieFile/KeyTrack ctor and Close, ZeroVec/Vec4 ctor, Resource/Matrix4 dtor,
+  ParamVector::operator=/Vec4::Copy, KeyTrack::AddKey/Set, SlotList::Clear/KeyTrack::Free, ScaleMatrix/Scaling,
+  AnimModel::SetDropCollider Node struct/class, Vec4::Transform/RotateZ, Texture::Write16/TextureObject::Write16,
+  __security_check_cookie/ListBank::ReportError, _atan2/TextureObject::DrawTinted). Nine rows stay ambiguous.

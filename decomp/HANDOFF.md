@@ -14,7 +14,7 @@ reading it, then `AGENTS.md`.
   keep the readable one only when it is a comment/name change, otherwise record the function in `open.tsv`.
 - Hard rules from `AGENTS.md` (typed members, one declaration per type, no fakematches, never commit a lost match).
 - **Plan limits (user, 2026-12-02):** check `mcp__ccd_session_mgmt__get_usage` at cheap moments (between batches,
-  when a lane reports). 5-hour limit >= 95%: finish running lanes, gate, commit, push, start nothing new, then wait
+  when a lane reports). 5-hour limit >= 98% (raised by the user 2026-12-10): finish running lanes, gate, commit, push, start nothing new, then wait
   (one timer) until its resetsAt. Weekly (all models) >= 98%: finish current tasks, rewrite this file and wait for
   the user.
 - **Nonstop JP (user via orchestrator, 2026-12-03):** focus all tokens on JP, choose the next strategy yourself,
@@ -36,12 +36,12 @@ reading it, then `AGENTS.md`.
   stops past ~2200 blocks (F1; DrawLit still ~240 blocks short, clamp helpers ruled out).
 - Ruled out: original TU grouping, EH empty states, EN twins for big drafts, cl inline budget (it was missing source).
 
-## Progress (batch 483, `progress/jp/report.json`)
+## Progress (batch 490, `progress/jp/report.json`)
 | Measure | Value |
 |---|---|
-| Matched | 30.07% of code, 1271 of 1514 functions (APP + Packs + SoundArc + sound3d) |
-| Matched under the rules | 30.04% of code, 1270 of the 1271 matched functions |
-| Fuzzy match | 56.68% |
+| Matched | 30.89% of code, 1278 of 1514 functions (APP + Packs + SoundArc + sound3d) |
+| Matched under the rules | 30.85% of code, 1277 of the 1278 matched functions |
+| Fuzzy match | 56.87% |
 | Packs / SoundArc / sound3d | 38 of 51 / 11 of 11 / 148 of 159 |
 
 "Matched under the rules": a matched function counts only when its file declares no struct/class/union and no
