@@ -41,7 +41,7 @@ extern "C" int FUN_10011dd0(int index)
             direction.Normalized3();
             float distance = 1000.0f;
             from.Copy(from - direction * distance);
-            int hit = DAT_10255f08->CastSegment(0, 0x4000000, &from, &top, &ground, 0);
+            int hit = DAT_10255f08->CastSegment2(0, 0x4000000, &from, &top, &ground, 0);
             if (hit != 0)
             {
                 ground.x = from.x;
@@ -75,7 +75,7 @@ extern "C" int FUN_1001c090(int index, int force)
         direction.Normalized3();
         float distance = 1000.0f;
         from.Copy(from - direction * distance);
-        if (DAT_10255f08 != 0 && DAT_10255f08->CastSegment(0, 0x4000000, &from, &top, &ground, 0) != 0)
+        if (DAT_10255f08 != 0 && DAT_10255f08->CastSegment2(0, 0x4000000, &from, &top, &ground, 0) != 0)
         {
             ground.x = from.x;
             ground.y = from.y;

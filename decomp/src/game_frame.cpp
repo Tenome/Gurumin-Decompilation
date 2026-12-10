@@ -7614,7 +7614,7 @@ else
         // a prop that only marks whether the player stands under it
         DAT_10db6ee8[modelIdx].m_0012 = 2;
         if (DAT_104bf890 % PROP_SHADOW_PERIOD == modelIdx % PROP_SHADOW_STAGGER && DAT_102022b8 != 0)
-            PlaceShadowOnGroundV2(modelIdx);
+            PlaceShadowOnGround(modelIdx);
         MarkPlayerUnderProp(modelIdx);
     }
     else if (slotKind == '_')
@@ -7627,7 +7627,7 @@ else
             OfferPickup(modelIdx, false);
         DAT_10db6ee8[modelIdx].m_0012 = 2;
         if (DAT_104bf890 % PROP_SHADOW_PERIOD == modelIdx % PROP_SHADOW_STAGGER && DAT_102022b8 != 0)
-            PlaceShadowOnGroundV2(modelIdx);
+            PlaceShadowOnGround(modelIdx);
         int carried = IsCarriedByHeld(modelIdx);
         MarkPlayerUnderProp(modelIdx);
         DAT_10db6ee8[modelIdx].root->M_1019b050(0x27);
@@ -7651,7 +7651,7 @@ else
             OfferPickup(modelIdx, true);
         DAT_10db6ee8[modelIdx].m_0012 = 2;
         if (DAT_104bf890 % PROP_SHADOW_PERIOD == modelIdx % PROP_SHADOW_STAGGER && DAT_102022b8 != 0)
-            PlaceShadowOnGroundV2(modelIdx);
+            PlaceShadowOnGround(modelIdx);
         MarkPlayerUnderProp(modelIdx);
         int carried = IsCarriedByHeld(modelIdx);
         DAT_10db6ee8[modelIdx].root->M_1019b050(0x27);

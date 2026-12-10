@@ -1564,3 +1564,16 @@ from the compiler. Seven scratch matches applied:
   also needs nearestHit+1 or restarts-1 (7); liftCount+1, restarts-1, lastResult-1 gives 0. No honest source found; a local struct
   for restarts/lastResult is a fake type and was dropped.
 - Npc_ShockByLink: whatslot's t672 is the spilled index*0x249c temp: register choice (original ebp/edi/spill, ours ebx), not slot order.
+
+## Fable round 4: helpers, callee order, call targets (batch 489)
+- Char_SpawnEnemy matches with PackedWeapon(slot), an inline helper with two returns for the weapon field of the
+  packed equipment value (the same block stands in bs002_update, bs004_update and scene_frame).
+- DamageZone_Update moves into event_slots.cpp after its callee FUN_100119d0 and reads the zone's step directly in
+  the wrap test; Char_SpiritUpdate moves into spirit_route.cpp after Spirit_StepRoute, unchanged. With the callee's
+  body in the same file cl knows what the callee reads and writes (the original is one translation unit).
+  damage_zone.cpp and char_spirit.cpp are gone.
+- Call targets the byte comparison masks: char_ground.cpp calls Node::CastSegment2 (0x101aa080) at both sites;
+  shadow_ground.h keeps one PlaceShadowOnGround, the CastSegment2 one (the CastSegment copy had no site in the
+  original); FUN_10038520 draws everything after the IME label with DrawOutlined.
+- Npc_GreetWhenNear (FUN_1000d620 as an inline function) is left for round AZ: the inline body needs one shared
+  definition with app_0008.cpp's out-of-line copy. Ideas: scratchpad/fable/IDEAS4.md.

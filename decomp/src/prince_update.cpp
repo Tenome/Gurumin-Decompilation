@@ -421,7 +421,7 @@ int Prince_Update(int index)
     {
         DAT_10db6ee8[index].m_0012 = 2;
         if (DAT_102022b8 != 0)
-            PlaceShadowOnGroundV2(index);
+            PlaceShadowOnGround(index);
     }
     Vec4 offset = ownPos - playerPos;
     float distance2D = offset.Length2D();

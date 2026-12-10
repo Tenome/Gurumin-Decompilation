@@ -35,6 +35,16 @@
 #include "app_calls_1001.h"
 #include "char_spawn.h"
 
+// The weapon field of a character's packed equipment value (stats[9]): its low two digits, which count only for the
+// packed-group base kind. The same block stands in bs002_update.cpp, bs004_update.cpp
+// and scene_frame.cpp.
+inline int PackedWeapon(int slot)
+{
+    if (DAT_10daaae8[slot].kind == BASE_KIND_PACKED_GROUP || DAT_1030b668[slot] == BASE_KIND_PACKED_GROUP)
+        return DAT_10daaae8[slot].stats[9] % 100;
+    return 0;
+}
+
 // 0x10050510 (Char_SpawnEnemy). Starts an enemy at (a, b, c). Without `kind` and `route` it takes the first free
 // enemy slot (FUN_10011d40). Otherwise it searches the enemy slots for a live enemy that is out of the world or
 // finished (below -50000, or no health left in state 2) with that kind and route record (0 matches any), tags its
@@ -154,11 +164,9 @@ extern "C" int FUN_10050510(float a, float b, float c, int kind, int route)
     DAT_102548c0[slot] = 0;
     DAT_10219e40[slot] = 0;
     DAT_1042d9e8[slot] = 0;
-    if (packed / KIND_PACKED_DIVISOR == 0 &&
-        (((kind = DAT_10daaae8[slot].kind) != BASE_KIND_PACKED_GROUP && DAT_1030b668[slot] != BASE_KIND_PACKED_GROUP) ||
-         packed % 100 == 0))
+    if (packed / KIND_PACKED_DIVISOR == 0 && PackedWeapon(slot) == 0)
     {
-        if ((kind == BASE_KIND_CLEAR_FLAGS || DAT_1030b668[slot] == BASE_KIND_CLEAR_FLAGS))
+        if (DAT_10daaae8[slot].kind == BASE_KIND_CLEAR_FLAGS || DAT_1030b668[slot] == BASE_KIND_CLEAR_FLAGS)
         {
             Node *node = DAT_10db6ee8[slot].root->Find("@EN_016ar.lwo", 0);
             if (node != 0)
@@ -176,13 +184,8 @@ extern "C" int FUN_10050510(float a, float b, float c, int kind, int route)
             if (node != 0)
                 node->SetFlags(NODE_FLAGS_HIDE);
         }
-        int low;
-        if (DAT_10daaae8[slot].kind == BASE_KIND_PACKED_GROUP || DAT_1030b668[slot] == BASE_KIND_PACKED_GROUP)
-            low = DAT_10daaae8[slot].stats[9] % 100;
-        else
-            low = 0;
-        int value = DAT_10daaae8[slot].stats[9];
-        FUN_100404e0(slot, value / 10000000 % 100, value / 100000 % 100, value / 1000 % 100, low, 0, 0);
+        FUN_100404e0(slot, DAT_10daaae8[slot].stats[9] / 10000000 % 100, DAT_10daaae8[slot].stats[9] / 100000 % 100,
+                     DAT_10daaae8[slot].stats[9] / 1000 % 100, PackedWeapon(slot), 0, 0);
     }
     return slot;
 }
