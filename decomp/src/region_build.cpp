@@ -160,17 +160,16 @@ extern "C" int FUN_10020560()
                                         {
                                             result.Copy(second - point);
                                             result.z = 0.0f;
-                                            lightX = lightPos.x;
                                             lightY = lightPos.y;
-                                            float heading = Atan2(result.x, result.y);
-                                            float turn = heading - (float)atan2(lightX, lightY);
+                                            lightX = lightPos.x;
+                                            float turn = Atan2(result.x, result.y) - (float)atan2(lightX, lightY);
                                             for (; turn > PI_TRUNCATED; turn -= TWO_PI_TRUNCATED)
                                             {
                                             }
                                             for (; turn < -PI_TRUNCATED; turn += TWO_PI_TRUNCATED)
                                             {
                                             }
-                                            heading = (float)fabs(turn);
+                                            float heading = (float)fabs(turn);
                                             float side = (heading / PI_TRUNCATED - 0.5f) * 2.0f;
                                             if (side < 0.0f)
                                             {

@@ -549,3 +549,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 485 | 57 | fable | round AV: script-flag read sweep over 31 larger units; no match; 7 functions closer (NeoGalaxy_Update -33, Enemy_PounceAndBreathe -23, Scene_Frame -22); out-of-line units keep plain reads |
 | 486 | 58 | fable | round AW: +1 MapMinigame_DrawHudMinuteTimer (banner scratch values reused); flag-test copies removed (script_flag.h deleted); Game::currentMap named in 2 functions; FieldHud_Draw held for a ruling; 1273 of 1514, 30.34% |
 | 487 | 59 | fable | round AX: +1 FieldHud_Draw (the height initializer decides the x87 operand order through first reference); DAT_10f655c4 as TintBits; Move_SweepToWorld 52 -> 47 bytes, Enemy_RoamAndSpit 145 -> 143; 1274 of 1514, 30.64% |
+| 488 | 60 | fable | round AY: Regions_Build 503 -> 49 differing bytes (one atan2 value used inline, light y loaded first); LiftProbes and Npc_ShockByLink no honest form; 1274 of 1514, fuzzy 56.85% |

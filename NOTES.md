@@ -1553,3 +1553,14 @@ from the compiler. Seven scratch matches applied:
 - DAT_10f655c4 is the TintBits union (render_vars.h), like DAT_10447bd0: the int copies use `.bits`, DrawLit reads
   `.value`; byte-identical. Remaining raw-bit casts: AnimModel::MoveTowards (matched; an honest member needs an
   anim_model.h edit), Char_SpiritUpdate `(int *)&fade` (a separate int local is 913 vs 72 diffs).
+
+## Round AY: whatslot leads, Regions_Build, LiftProbes, Npc_ShockByLink (batch 488)
+- FUN_10020560 (Regions_Build) 503 -> 49 differing bytes: whatslot's move `heading` to the end of the 4-byte group meant the
+  variable has 2 references, not 4. The first atan2 result is not a variable (`float turn = Atan2(..) - (float)atan2(..)`)
+  and `float heading = (float)fabs(turn)` is the only heading; `lightY` is copied before `lightX` (the original loads y first).
+  Whatslot's gain was 106, so the neutral spelling beat the tool's own prediction. Left: the slot order of the induction
+  temps (region*0x44, v*0x70 sort lower in the original), an early reload of DAT_104c03c0, SIB order.
+- AnimModel::LiftProbes: WAUTO with real compiles: liftCount+1, hit-1 or hitData-1 alone give 8 (24 before); the nearestHit/restarts tie
+  also needs nearestHit+1 or restarts-1 (7); liftCount+1, restarts-1, lastResult-1 gives 0. No honest source found; a local struct
+  for restarts/lastResult is a fake type and was dropped.
+- Npc_ShockByLink: whatslot's t672 is the spilled index*0x249c temp: register choice (original ebp/edi/spill, ours ebx), not slot order.
