@@ -36,7 +36,7 @@ reading it, then `AGENTS.md`.
   stops past ~2200 blocks (F1; DrawLit still ~240 blocks short, clamp helpers ruled out).
 - Ruled out: original TU grouping, EH empty states, EN twins for big drafts, cl inline budget (it was missing source).
 
-## Progress (batch 490, `progress/jp/report.json`)
+## Progress (batch 493, `progress/jp/report.json`)
 | Measure | Value |
 |---|---|
 | Matched | 30.89% of code, 1278 of 1514 functions (APP + Packs + SoundArc + sound3d) |
@@ -99,15 +99,16 @@ then no matches but many functions closer (NOTES "Rounds V-W", "Round X", "Round
   pointer kept in edx across a known callee (InverseMatrix, LookAt), stack-slot order near ties.
 
 ## Next steps
-State at batch 453: 1238 of 1514, 27.58% of code, fuzzy 55.43%. Rounds G-O covered the big drafts, the 90-99.9%,
-70-90% and 40-70% bands under 2.6 KB and the per-arm-tail sweep (open.tsv notes G1..O2 per row).
-1. Near-misses at 1-27 diffs with the matched levers: FUN_100b9150 (27, slots), CylinderSphereOverlap (19),
-   LiftProbes (24), FUN_10050510 (2), Node::UpdateWorld (1), DrawQuad (1), Enemy_AimedShots/FUN_100157b0/
-   FUN_1015fbf0/FUN_10049650 (4 each).
-2. Typed-float sweep: remaining `*(int *)&` raw-bit copies (region_light, model_params, game_frame).
-3. Large drafts: RunScriptFrames (720/720 calls, frame 0xbc0/0xc70), UpdateWorldWithIk (frame 8 over),
-   Camera_Update (375/377), Script_ValueCommand (270/271), DrawLit (~240 blocks short).
-4. Then cycle: per-arm tails + index lever over every open.tsv row not yet tried with them.
+State at batch 493: 1278 of 1514, 30.89% of code, fuzzy 56.87%; call targets checked (batch 492, alias rows for
+linker-folded twins). Rounds AU-BB (NOTES) swept script-flag reads (TestScriptFlag), Game members, first-reference
+x87 order, shared scratch variables, typed floats, inline helpers (key_prompt.h, PackedWeapon), callee order in one
+file, and the KotOR patterns (retired). Fable round 4 ideas: scratchpad/fable/IDEAS4.md.
+1. Fable rounds: merge ready patches directly (no lanes); keep each moved function's comment.
+2. Callee order: more functions compiled after their callee in one file (IDEAS4 sections 5-6; va_bisect.py finds
+   the callee that matters).
+3. Inline helpers still written out (work/census.py, census_open.out); npc_greet.cpp's own prompt arrays.
+4. Header round for Game (W3 blockers in NOTES "Round AW": pad regions, duplicate types, the DAT_104b7200 half).
+5. whatslot leads without source: LiftProbes (8 with a struct the source has no reason for), 100af1b0, 100b9150.
 
 ## How the merges were run (reuse)
 - Types: `python tools/type_move_driver.py apply <files>` then `python tools/prune_header_includes.py <new headers>`;

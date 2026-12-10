@@ -174,7 +174,11 @@ extern "C" int FUN_10147880(IUnknownLike **vertexBuffer, int vertexBytes, IUnkno
 // pooled buffer ages by one and the new one starts at 0. Returns 0 for a bad index or when creation fails.
 extern "C" IUnknownLike *FUN_10148590(int index, IDirect3DTexture9Like *source, int width, int height, int mode)
 {
-    if (index < 0 || index >= 0x200 || DAT_10f1fd90[index] == 0)
+    if (index < 0)
+        return 0;
+    if (index >= 0x200)
+        return 0;
+    if (DAT_10f1fd90[index] == 0)
         return 0;
     IUnknownLike **slot = &DAT_10f1bff0[index];
     if (*slot != 0)

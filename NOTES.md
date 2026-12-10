@@ -1614,3 +1614,14 @@ from the compiler. Seven scratch matches applied:
   declaration that changes code elsewhere); it stays, with a comment. vec4.h keeps a dead Vec4::Transform
   declaration for the same caution.
 - work/call_refs.py writes work/call_refs.tsv even for a partial run: set LOG for partial runs.
+
+## Round BB: KotOR compiler patterns (batch 493)
+- scratchpad/tools_eval/REPORT.md's toy-verified patterns swept over the open functions; no match.
+- V1 (loop test order) and V8 (`if (++*n != 0)`): no open function has them as residue; ten swaps at the few `&&`
+  loop headers were neutral or worse. game_frame's missing `dec mem; jne` is the scheduler moving the branch.
+- V2/V4/V5 (lea shape, CSE order of repeated squares, folded reciprocal): the signatures appear only in large
+  functions whose diffs are structural, and the small candidates are recorded register/scheduling walls.
+- V9 (separate early-return checks vs a ternary): TexturePool_Get (FUN_10148590) 132 -> 125 aligned lines with its
+  index check as three separate ifs (the pushes now follow the checks as in the original); the shared exit still
+  sits after the first test. V7 (dead z subtract): no site.
+- Retire V1/V2/V4/V5/V7/V8 as levers for the current open set.

@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 56.8687,
+  "fuzzy_match_percent": 56.8684,
   "total_code": "1835281",
   "matched_code": "566886",
   "matched_code_percent": 30.8882,
@@ -3079,7 +3079,7 @@
   {
    "name": "app/buffer_pool",
    "measures": {
-    "fuzzy_match_percent": 72.1979,
+    "fuzzy_match_percent": 71.9452,
     "total_code": "1895",
     "matched_code": "1144",
     "matched_code_percent": 60.3694,
@@ -3104,7 +3104,7 @@
     {
      "name": ".text",
      "size": "1895",
-     "fuzzy_match_percent": 72.1979
+     "fuzzy_match_percent": 71.9452
     }
    ],
    "functions": [
@@ -3175,7 +3175,7 @@
     {
      "name": "_FUN_10148590",
      "size": "751",
-     "fuzzy_match_percent": 29.8469,
+     "fuzzy_match_percent": 29.2092,
      "metadata": {
       "virtual_address": "269780368"
      }

@@ -554,3 +554,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 490 | 62 | fable | round AZ: FUN_1000d620 one inline definition (key_prompt.h); +1 Npc_GreetWhenNear; prompt block back to calls in 7 units; 1278 of 1514, 30.89% |
 | 491 | 63 | fable | obj_symbols: 7 call-check names added; 13 name/address clashes listed for a referent round; HANDOFF stop at 98% |
 | 492 | 64 | fable | round BA: 13 referent clashes resolved (5 duplicate helpers/types merged, 2 wrong calls fixed, 3 linker-folded groups as alias rows, 2 check pairings fixed by CRT rows); no match lost; 1278 of 1514, 30.89% |
+| 493 | 65 | fable | round BB: KotOR pattern sweep (V1/V2/V4/V5/V7/V8/V9) over the open set; no match; TexturePool_Get 132 -> 125; the patterns are retired for the current open functions |
