@@ -104,6 +104,11 @@ linker-folded twins). Rounds AU-BB (NOTES) swept script-flag reads (TestScriptFl
 x87 order, shared scratch variables, typed floats, inline helpers (key_prompt.h, PackedWeapon), callee order in one
 file, and the KotOR patterns (retired). Fable round 4 ideas: scratchpad/fable/IDEAS4.md.
 1. Fable rounds: merge ready patches directly (no lanes); keep each moved function's comment.
+   Judge Fable what-ifs with scratchpad/fable/work/rerank5.py (struct distance), not the byte diff.
+   IDEAS5 section 5 next: the loop pointer base (2j.1, the seven functions form_scan.py lists; ready5
+   map_place_characters 138 -> 47), strcpy against written-out copy loops (2j.2: gimmick_use FUN_1005ecb0,
+   It3_ParseChunks, Game_LoadData), the flat state table (2k: `table[slot * 16 + word]` for Bs001_Update and
+   Char_SelectKind). ready5/crt/*.diff are partial: check each in the listing before merging.
 2. Callee order: more functions compiled after their callee in one file (IDEAS4 sections 5-6; va_bisect.py finds
    the callee that matters).
 3. Inline helpers still written out (work/census.py, census_open.out); npc_greet.cpp's own prompt arrays.

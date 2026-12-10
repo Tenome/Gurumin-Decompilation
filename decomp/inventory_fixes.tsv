@@ -12,6 +12,7 @@ address	kind	note
 10017f20	add	function start after alignment padding inside the Ghidra extent of 10017d30 (reachable code, 157 bytes before the next start)
 100225b0	add	function start after alignment padding inside the Ghidra extent of 10021e70 (reachable code, 628 bytes before the next start)
 10037b20	add	function start after alignment padding inside the Ghidra extent of 10037850 (reachable code, 25 bytes before the next start)
+10038010	add	function start after alignment padding inside the extent of EffectModel::DrawKeyed 10037b40 (the menu scene routine stored in DAT_10f6553c, 89 bytes)
 10038520	add	function start after alignment padding inside the Ghidra extent of 10038070 (reachable code, 1762 bytes before the next start)
 1003b160	add	function start after alignment padding inside the Ghidra extent of 1003aef0 (reachable code, 30 bytes before the next start)
 1003b180	add	function start after alignment padding inside the Ghidra extent of 1003aef0 (reachable code, 214 bytes before the next start)

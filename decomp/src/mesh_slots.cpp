@@ -69,55 +69,51 @@ int EffectModel::DrawKeyed(Matrix4 &view, Matrix4 &camera)
 {
     if (node == 0)
         return 0;
-    if (visible != 0)
+    if (visible != 0 && frame >= start)
     {
-        if (frame >= start)
+        if (changed != 0)
         {
-            if (changed != 0)
-            {
-                Vec4 position;
-                int elapsed = frame - start; // frames since the key track started
-                keys.Sample(elapsed, &position.x, &position.y, &position.z, &position.w, 0);
-                matrix = RotationX(rotation.x * KEYED_PI / KEYED_HALF_TURN_DEGREES) *
-                         RotationY(rotation.y * KEYED_PI / KEYED_HALF_TURN_DEGREES) *
-                         RotationZ(rotation.z * KEYED_PI / KEYED_HALF_TURN_DEGREES);
-                matrix.SetTranslation(position);
-            }
-            if (ownCamera != 0)
-            {
-                Matrix4 result;
-                Matrix4 unused1;
-                Matrix4 ownView;
-                Matrix4 projection;
-                Matrix4 unused2;
-                Vec4 up;
-                Vec4 target;
-                Vec4 eye;
-                up.x = 0;
-                up.y = 1.0f;
-                up.z = 0;
-                target.Set(0, 0, 0, 0);
-                eye.Copy(target);
-                eye.z += 120.0;
-                eye.y -= 480.0;
-                ownView = LookAt(eye, target, &up, 0);
-                projection = Multiply(Scaling(1.0f, 1.333f, 1.0f), Perspective(20.0f, 5000.0f, 0.785375f));
-                result = Multiply(projection, ownView);
-                matrix.SetIdentity();
-                node->StartProximityPass(matrix.m, &result, &ownView, frame - start, 0);
-            }
-            else
-                node->StartProximityPass(matrix.m, &view, &camera, frame - start, 0);
-            if (frame - start >= end)
-            {
-                visible = 0;
-                Free();
-                return 0;
-            }
+            Vec4 position;
+            keys.Sample(frame - start, &position.x, &position.y, &position.z, &position.w, 0);
+            matrix = RotationX(rotation.x * KEYED_PI / KEYED_HALF_TURN_DEGREES) *
+                     RotationY(rotation.y * KEYED_PI / KEYED_HALF_TURN_DEGREES) *
+                     RotationZ(rotation.z * KEYED_PI / KEYED_HALF_TURN_DEGREES);
+            matrix.SetTranslation(position);
         }
-        if (visible != 0)
-            frame++;
+        if (ownCamera != 0)
+        {
+            Matrix4 result;
+            Matrix4 unused1;
+            Matrix4 ownView;
+            Matrix4 projection;
+            Matrix4 unused2;
+            Vec4 up;
+            Vec4 target;
+            Vec4 eye;
+            up.x = 0;
+            up.y = 1.0f;
+            up.z = 0;
+            target.Set(0, 0, 0, 0);
+            eye.Copy(target);
+            eye.z += 120.0;
+            eye.y -= 480.0;
+            ownView = LookAt(eye, target, &up, 0);
+            projection = Multiply(Scaling(1.0f, 1.333f, 1.0f), Perspective(20.0f, 5000.0f, 0.785375f));
+            result = Multiply(projection, ownView);
+            matrix.SetIdentity();
+            node->StartProximityPass(matrix.m, &result, &ownView, frame - start, 0);
+        }
+        else
+            node->StartProximityPass(matrix.m, &view, &camera, frame - start, 0);
+        if (frame - start >= end)
+        {
+            visible = 0;
+            Free();
+            return 0;
+        }
     }
+    if (visible != 0)
+        frame++;
     return 1;
 }
 

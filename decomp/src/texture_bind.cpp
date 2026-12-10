@@ -460,24 +460,24 @@ int TextureObject::BeginRenderTo(int width, int height, int offset)
             width = DAT_10202b24;
         if (DAT_10202b28 <= height)
             height = DAT_10202b28;
-        memset(&DAT_10f1fd48, 0, sizeof(DAT_10f1fd48));
-        DAT_10f1fd48.Width = width - offset;
-        DAT_10f1fd48.X = offset;
-        DAT_10f1fd48.Y = offset;
-        DAT_10f1fd48.Height = height - offset;
-        DAT_10f1fd48.MinZ = 0;
-        DAT_10f1fd48.MaxZ = 1.0f;
+        memset(&DAT_10f1fd30[1], 0, sizeof(DAT_10f1fd30[1]));
+        DAT_10f1fd30[1].Width = width - offset;
+        DAT_10f1fd30[1].X = offset;
+        DAT_10f1fd30[1].Y = offset;
+        DAT_10f1fd30[1].Height = height - offset;
+        DAT_10f1fd30[1].MinZ = 0;
+        DAT_10f1fd30[1].MaxZ = 1.0f;
         DAT_10202b34 = width;
         DAT_10202b38 = height;
         if (DAT_10f65478 == 0)
         {
             DAT_10f60d30 = surface;
             DAT_10f0d540 = DAT_10f08d38;
-            DAT_10f0ece0 = DAT_10f1fd30;
+            DAT_10f0ece0 = DAT_10f1fd30[0];
             DAT_10f65470 = width;
             DAT_10f65474 = height;
         }
-        return DAT_10f1fcf0->SetViewport(&DAT_10f1fd48) == 0;
+        return DAT_10f1fcf0->SetViewport(&DAT_10f1fd30[1]) == 0;
     }
 }
 

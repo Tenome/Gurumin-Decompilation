@@ -147,14 +147,14 @@ int TextureManager::OnResetDevice()
     else
         DAT_10f1fcf0->SetSoftwareVertexProcessing(0);
     FUN_1013ef30(RS_SPECULARENABLE, 1);
-    memset(&DAT_10f1fd30, 0, sizeof(DAT_10f1fd30));
-    DAT_10f1fd30.X = 0;
-    DAT_10f1fd30.Y = 0;
-    DAT_10f1fd30.Width = DAT_10202b24;
-    DAT_10f1fd30.Height = DAT_10202b28;
-    DAT_10f1fd30.MinZ = 0;
-    DAT_10f1fd30.MaxZ = 1.0f;
-    DAT_10f1fcf0->SetViewport(&DAT_10f1fd30);
+    memset(&DAT_10f1fd30[0], 0, sizeof(DAT_10f1fd30[0]));
+    DAT_10f1fd30[0].X = 0;
+    DAT_10f1fd30[0].Y = 0;
+    DAT_10f1fd30[0].Width = DAT_10202b24;
+    DAT_10f1fd30[0].Height = DAT_10202b28;
+    DAT_10f1fd30[0].MinZ = 0;
+    DAT_10f1fd30[0].MaxZ = 1.0f;
+    DAT_10f1fcf0->SetViewport(&DAT_10f1fd30[0]);
     if (DAT_10f654a4 != 0)
     {
         for (i = 0; i < DAT_10202b0c; i++)

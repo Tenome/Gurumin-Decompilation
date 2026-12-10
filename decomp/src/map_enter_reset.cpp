@@ -148,15 +148,21 @@ extern "C" int FUN_10023900(void)
     memset(DAT_10446e00, 0, sizeof(DAT_10446e00));
     SYSTEMTIME now;
     GetLocalTime(&now);
+    // The seasonal event of the day, with the codes SeasonalEvent (0x1001d850) returns: 1 Christmas, 2 New Year.
+    int event = 0;
     if (now.wMonth == 12)
     {
         if (now.wDay == 25 || (now.wDay == 24 && now.wHour > 18))
-            DAT_10c62edc[0x828] = 1;
-        else
-            DAT_10c62edc[0x828] = 0;
-        DAT_10c62edc[0x829] = 0;
+            event = 1;
     }
     else if (now.wMonth == 1 && now.wDay < 4)
+        event = 2;
+    if (event == 1)
+    {
+        DAT_10c62edc[0x828] = 1;
+        DAT_10c62edc[0x829] = 0;
+    }
+    else if (event == 2)
     {
         DAT_10c62edc[0x828] = 0;
         DAT_10c62edc[0x829] = 1;

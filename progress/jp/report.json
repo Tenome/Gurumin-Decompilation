@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 56.8684,
+  "fuzzy_match_percent": 56.9787,
   "total_code": "1835281",
-  "matched_code": "566886",
-  "matched_code_percent": 30.8882,
+  "matched_code": "573054",
+  "matched_code_percent": 31.2243,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
-  "total_functions": 1514,
-  "matched_functions": 1278,
-  "matched_functions_percent": 84.4122,
+  "total_functions": 1515,
+  "matched_functions": 1286,
+  "matched_functions_percent": 84.8845,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
-  "total_units": 505,
-  "complete_units": 296,
-  "matched_rules_code": "566259",
-  "matched_rules_code_percent": 30.8541,
-  "matched_rules_functions": 1277,
-  "matched_rules_functions_percent": 84.3461
+  "total_units": 506,
+  "complete_units": 303,
+  "matched_rules_code": "572427",
+  "matched_rules_code_percent": 31.1902,
+  "matched_rules_functions": 1285,
+  "matched_rules_functions_percent": 84.8185
  },
  "units": [
   {
@@ -7923,46 +7923,46 @@
   {
    "name": "app/enemy_busy",
    "measures": {
-    "fuzzy_match_percent": 71.1397,
+    "fuzzy_match_percent": 100.0,
     "total_code": "1082",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "1082",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1082",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "1082",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "1082",
-     "fuzzy_match_percent": 71.1397
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_Enemy_IsBusy",
      "size": "1082",
-     "fuzzy_match_percent": 71.1397,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "269360192"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/enemy_busy.cpp"
    }
   },
@@ -11235,32 +11235,32 @@
   {
    "name": "app/game_panels",
    "measures": {
-    "fuzzy_match_percent": 93.4416,
+    "fuzzy_match_percent": 100.0,
     "total_code": "3254",
-    "matched_code": "2719",
-    "matched_code_percent": 83.5587,
+    "matched_code": "3254",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 10,
-    "matched_functions": 9,
-    "matched_functions_percent": 90.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 10,
+    "matched_functions_percent": 100.0,
+    "complete_code": "3254",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "2719",
-    "matched_rules_code_percent": 83.5587,
-    "matched_rules_functions": 9,
-    "matched_rules_functions_percent": 90.0
+    "complete_units": 1,
+    "matched_rules_code": "3254",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 10,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "3254",
-     "fuzzy_match_percent": 93.4416
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
@@ -11339,14 +11339,14 @@
     {
      "name": "?DrawWindowMarks@Game@@QAEHH@Z",
      "size": "535",
-     "fuzzy_match_percent": 60.1103,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268473024"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/game_panels.cpp"
    }
   },
@@ -13817,46 +13817,46 @@
   {
    "name": "app/map_enter_reset",
    "measures": {
-    "fuzzy_match_percent": 95.8022,
+    "fuzzy_match_percent": 100.0,
     "total_code": "1069",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "1069",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1069",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "1069",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "1069",
-     "fuzzy_match_percent": 95.8022
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_10023900",
      "size": "1069",
-     "fuzzy_match_percent": 95.8022,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268581120"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/map_enter_reset.cpp"
    }
   },
@@ -14745,6 +14745,52 @@
    }
   },
   {
+   "name": "app/menu_overlay",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "89",
+    "matched_code": "89",
+    "matched_code_percent": 100.0,
+    "total_data": "0",
+    "matched_data": "0",
+    "matched_data_percent": 0.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "89",
+    "complete_code_percent": 100.0,
+    "complete_data": "0",
+    "complete_data_percent": 0.0,
+    "total_units": 1,
+    "complete_units": 1,
+    "matched_rules_code": "89",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
+   },
+   "sections": [
+    {
+     "name": ".text",
+     "size": "89",
+     "fuzzy_match_percent": 100.0
+    }
+   ],
+   "functions": [
+    {
+     "name": "_FUN_10038010",
+     "size": "89",
+     "fuzzy_match_percent": 100.0,
+     "metadata": {
+      "virtual_address": "268664848"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "decomp/src/menu_overlay.cpp"
+   }
+  },
+  {
    "name": "app/menu_save_load",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -15343,32 +15389,32 @@
   {
    "name": "app/mesh_slots",
    "measures": {
-    "fuzzy_match_percent": 95.2725,
-    "total_code": "2239",
-    "matched_code": "918",
-    "matched_code_percent": 41.0004,
+    "fuzzy_match_percent": 100.0,
+    "total_code": "2150",
+    "matched_code": "2150",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 3,
-    "matched_functions": 2,
-    "matched_functions_percent": 66.6667,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 3,
+    "matched_functions_percent": 100.0,
+    "complete_code": "2150",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "918",
-    "matched_rules_code_percent": 41.0004,
-    "matched_rules_functions": 2,
-    "matched_rules_functions_percent": 66.6667
+    "complete_units": 1,
+    "matched_rules_code": "2150",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 3,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
-     "size": "2239",
-     "fuzzy_match_percent": 95.2725
+     "size": "2150",
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
@@ -15382,8 +15428,8 @@
     },
     {
      "name": "?DrawKeyed@EffectModel@@QAEHAAUMatrix4@@0@Z",
-     "size": "1321",
-     "fuzzy_match_percent": 91.9872,
+     "size": "1232",
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268663616"
      }
@@ -15398,7 +15444,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/mesh_slots.cpp"
    }
   },
@@ -21013,39 +21059,39 @@
   {
    "name": "app/render_reset",
    "measures": {
-    "fuzzy_match_percent": 97.223,
+    "fuzzy_match_percent": 100.0,
     "total_code": "1311",
-    "matched_code": "1078",
-    "matched_code_percent": 82.2273,
+    "matched_code": "1311",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 4,
-    "matched_functions": 3,
-    "matched_functions_percent": 75.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 4,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1311",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "1078",
-    "matched_rules_code_percent": 82.2273,
-    "matched_rules_functions": 3,
-    "matched_rules_functions_percent": 75.0
+    "complete_units": 1,
+    "matched_rules_code": "1311",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 4,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "1311",
-     "fuzzy_match_percent": 97.223
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_1014b390",
      "size": "233",
-     "fuzzy_match_percent": 84.375,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "269792144"
      }
@@ -21076,7 +21122,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/render_reset.cpp"
    }
   },
@@ -21721,32 +21767,32 @@
   {
    "name": "app/save_slot",
    "measures": {
-    "fuzzy_match_percent": 58.3268,
+    "fuzzy_match_percent": 100.0,
     "total_code": "3139",
-    "matched_code": "1211",
-    "matched_code_percent": 38.5792,
+    "matched_code": "3139",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 5,
-    "matched_functions": 3,
-    "matched_functions_percent": 60.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 5,
+    "matched_functions_percent": 100.0,
+    "complete_code": "3139",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "1211",
-    "matched_rules_code_percent": 38.5792,
-    "matched_rules_functions": 3,
-    "matched_rules_functions_percent": 60.0
+    "complete_units": 1,
+    "matched_rules_code": "3139",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 5,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "3139",
-     "fuzzy_match_percent": 58.3268
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
@@ -21756,14 +21802,6 @@
      "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268677728"
-     }
-    },
-    {
-     "name": "?FUN_10011240@@YAHPBDPAX@Z",
-     "size": "605",
-     "fuzzy_match_percent": 39.8026,
-     "metadata": {
-      "virtual_address": "268505664"
      }
     },
     {
@@ -21777,7 +21815,7 @@
     {
      "name": "?FUN_10010d10@@YAHPBDPAH1PAD1@Z",
      "size": "1323",
-     "fuzzy_match_percent": 28.6526,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268504336"
      }
@@ -21789,10 +21827,18 @@
      "metadata": {
       "virtual_address": "268815808"
      }
+    },
+    {
+     "name": "?FUN_10011240@@YAHPBDPAX@Z",
+     "size": "605",
+     "fuzzy_match_percent": 100.0,
+     "metadata": {
+      "virtual_address": "268505664"
+     }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/save_slot.cpp"
    }
   },

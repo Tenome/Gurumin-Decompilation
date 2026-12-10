@@ -98,8 +98,8 @@ extern "C" void *DAT_10f1fd08;                            // the four-tap blur p
 extern "C" void *DAT_10f1fd0c;                            // the crossfade pixel shader
 extern "C" IUnknownLike *DAT_10f1fd28[2];                // textures of the two swap targets
 extern "C" IUnknownLike *DAT_10f1fd2c;                   // = DAT_10f1fd28[1], released on its own by Render_OnLostDevice
-extern "C" D3DVIEWPORT9_ DAT_10f1fd30;                    // the full-screen viewport
-extern "C" D3DVIEWPORT9_ DAT_10f1fd48;                    // the off-screen viewport
+// The viewports, one after the other: [0] the full-screen one, [1] the off-screen one (0x10f1fd48).
+extern "C" D3DVIEWPORT9_ DAT_10f1fd30[2];
 extern "C" int DAT_10f1fd90[0x200];
 extern "C" char DAT_10f60690[0x5a0];
 extern "C" int DAT_10f655c0;                              // nonzero: new mesh buffers are marked in DAT_10f60690

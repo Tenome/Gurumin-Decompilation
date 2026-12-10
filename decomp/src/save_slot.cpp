@@ -9,6 +9,7 @@
 #include "game_file.h"
 
 #include "vec4.h"
+#include "char_slot.h"
 
 #include "char_vars.h"
 #include "game_vars.h"
@@ -52,12 +53,12 @@ extern "C" int FUN_1003b260(const char *name)
 int FUN_10011240(const char *name, void *thumbnail)
 {
     GameFile file;
-    char path[0x278];
+    char path[0x100];
     sprintf(path, "%s%s", DAT_10f60590, name);
     file.Open(path, "rb");
     if (file.handle != 0)
     {
-        Vec4 unused;
+        CharSlot record;
         int header;
         file.Read(&header, 1, 4);
         if (header == 9999)
@@ -82,23 +83,26 @@ int FUN_10011240(const char *name, void *thumbnail)
             baseName[2] += key[0];
             baseName[4] += key[0];
             baseName[6] += key[0];
-            if (FUN_101615d0(body, size, baseName, sum, check) != 0)
+            if (FUN_101615d0(body, size, baseName, sum, check) == 0)
             {
-                offset += 0x30000;
-                memcpy(thumbnail, body, 0x30000);
                 free(body);
-                return 1;
+                return 0;
             }
+            memcpy(thumbnail, body, 0x30000);
+            offset += 0x30000;
             free(body);
         }
-        else if (header == 0x36b1)
+        else
         {
+            if (header != 0x36b1)
+            {
+                file.Close();
+                return 0;
+            }
             file.Read(thumbnail, 1, 0x30000);
             file.Close();
-            return 1;
         }
-        else
-            file.Close();
+        return 1;
     }
     return 0;
 }
@@ -225,19 +229,18 @@ int FUN_10010d10(const char *name, int *map, int *playTime, char *playerName, in
     playerName[0] = 0;
     int popon = 0;
     GameFile file;
-    char path[0x104];
+    char path[0x100];
     sprintf(path, "%s%s", DAT_10f60590, name);
     file.Open(path, "rb");
     if (file.handle != 0)
     {
-        Vec4 unused;
+        CharSlot record;
         int header;
         int mapNumber;
         int x;
         int y;
         int z;
         int w;
-        char record[0x188];
         file.Read(&header, 1, 4);
         if (header == 9999)
         {
@@ -261,43 +264,68 @@ int FUN_10010d10(const char *name, int *map, int *playTime, char *playerName, in
             baseName[2] += key[0];
             baseName[4] += key[0];
             baseName[6] += key[0];
-            if (FUN_101615d0(body, size, baseName, sum, check) != 0)
+            if (FUN_101615d0(body, size, baseName, sum, check) == 0)
             {
-                mapNumber = *(int *)(body + 0x30000);
-                x = *(int *)(body + 0x30004);
-                y = *(int *)(body + 0x30008);
-                z = *(int *)(body + 0x3000c);
-                w = *(int *)(body + 0x30010);
-                memcpy(record, body + 0x3016c, 0x188);
-                offset += 0x302f4;
-                int *flags = (int *)operator new(0x4000);
-                memcpy(flags, body + 0x302f4, 0x4000);
-                offset += 0x4000;
-                int look = flags[0x1c7];
-                int difficulty = flags[0xf79];
-                if (flags[0x9c5] == 6)
-                    popon = 1;
-                free(flags);
-                *playTime = *(int *)(body + 0x34374);
-                if (costume != 0)
-                {
-                    *costume = look;
-                    if (difficulty == 1)
-                        *costume = 3;
-                    else if (difficulty == 2)
-                        *costume = 5;
-                }
-                offset += 0x88;
-                *map = mapNumber;
-                if (mapNumber == 1000)
-                    *costume = 4;
                 free(body);
-                goto copyName;
+                return 0;
             }
+            // the state behind the thumbnail, read with a cursor (`offset` follows it)
+            unsigned char *p = body + 0x30000;
+            offset += 0x30000;
+            mapNumber = *(int *)p;
+            p += 4;
+            offset += 4;
+            x = *(int *)p;
+            p += 4;
+            offset += 4;
+            y = *(int *)p;
+            p += 4;
+            offset += 4;
+            z = *(int *)p;
+            p += 4;
+            offset += 4;
+            w = *(int *)p;
+            p += 0x15c;
+            offset += 0x15c;
+            memcpy(&record, p, sizeof(CharSlot));
+            p += 0x188;
+            offset += 0x188;
+            int *flags = (int *)operator new(0x4000);
+            memcpy(flags, p, 0x4000);
+            p += 0x4000;
+            offset += 0x4000;
+            int look = flags[0x1c7];
+            int difficulty = flags[0xf79];
+            if (flags[0x9c5] == 6)
+                popon = 1;
+            free(flags);
+            p += 0x80;
+            offset += 0x80;
+            *playTime = *(int *)p;
+            p += 4;
+            offset += 4;
+            if (costume != 0)
+            {
+                *costume = look;
+                if (difficulty == 1)
+                    *costume = 3;
+                else if (difficulty == 2)
+                    *costume = 5;
+            }
+            p += 4;
+            offset += 4;
+            *map = mapNumber;
+            if (mapNumber == 1000)
+                *costume = 4;
             free(body);
         }
-        else if (header == 0x36b1)
+        else
         {
+            if (header != 0x36b1)
+            {
+                file.Close();
+                return 0;
+            }
             file.Seek(0x30000, 1);
             file.Read(&mapNumber, 1, 4);
             file.Read(&x, 1, 4);
@@ -307,7 +335,7 @@ int FUN_10010d10(const char *name, int *map, int *playTime, char *playerName, in
             file.Seek(4, 1);
             file.Seek(0x140, 1);
             file.Seek(0x14, 1);
-            file.Read(record, 1, 0x188);
+            file.Read(&record, 1, sizeof(CharSlot));
             int *flags = (int *)operator new(0x4000);
             file.Read(flags, 1, 0x4000);
             int look = flags[0x1c7];
@@ -329,13 +357,8 @@ int FUN_10010d10(const char *name, int *map, int *playTime, char *playerName, in
             file.Read(&unusedValue, 1, 4);
             *map = mapNumber;
             file.Close();
-            goto copyName;
         }
-        else
-            file.Close();
-        return 0;
-    copyName:
-        strcpy(playerName, &record[0x145]);
+        strcpy(playerName, record.name);
         if (popon != 0)
             strcpy(playerName, POPON_NAME);
         return 1;

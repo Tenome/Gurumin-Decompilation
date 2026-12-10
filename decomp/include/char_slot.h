@@ -40,13 +40,15 @@ enum CharParam
     PARAM_MODEL = 3           // 0xfc: model definition of the character (index into DAT_10b314c8)
 };
 
-// Four floats with a copy assignment of its own (0x101acc20, the same code as Vec4::Copy).
+// Four floats with a zeroing constructor (0x101ac990, the same code as Vec4::Vec4) and a copy assignment
+// (0x101acc20, the same code as Vec4::Copy) of its own: the save readers construct a CharSlot local through it.
 struct ParamVector
 {
     float x;
     float y;
     float z;
     float w;
+    ParamVector();                                     // 0x101ac990 (Vec4::Vec4): zero
     ParamVector &operator=(const ParamVector &other);  // 0x101acc20 (Vec4::Copy)
 };
 

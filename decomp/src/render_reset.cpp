@@ -27,8 +27,8 @@ extern "C" void FUN_1014b390(void)
     {
         DAT_10f1fcf0->SetRenderTarget(0, DAT_10f60d30);
         DAT_10f1fcf0->SetDepthStencilSurface(DAT_10f0d540);
-        memset(&DAT_10f1fd30, 0, sizeof(DAT_10f1fd30));
-        DAT_10f1fd30 = DAT_10f0ece0;
+        memset(&DAT_10f1fd30[0], 0, sizeof(DAT_10f1fd30[0]));
+        DAT_10f1fd30[0] = DAT_10f0ece0;
         DAT_10202b34 = DAT_10f65470;
         DAT_10202b38 = DAT_10f65474;
         DAT_10f1fcf0->SetViewport(&DAT_10f0ece0);
@@ -98,39 +98,39 @@ extern "C" void FUN_101439e0(void)
     DAT_10f1fcf0->SetDepthStencilSurface(DAT_10f1a864);
     int width = DAT_10202b24;
     int height = DAT_10202b28;
-    memset(&DAT_10f1fd30, 0, sizeof(DAT_10f1fd30));
-    DAT_10f1fd30.X = 0;
-    DAT_10f1fd30.Y = 0;
-    DAT_10f1fd30.Width = width;
-    DAT_10f1fd30.Height = height;
+    memset(&DAT_10f1fd30[0], 0, sizeof(DAT_10f1fd30[0]));
+    DAT_10f1fd30[0].X = 0;
+    DAT_10f1fd30[0].Y = 0;
+    DAT_10f1fd30[0].Width = width;
+    DAT_10f1fd30[0].Height = height;
     if (DAT_10f65480 == 0)
     {
-        DAT_10f1fd30.X = 0;
-        DAT_10f1fd30.Width = width;
+        DAT_10f1fd30[0].X = 0;
+        DAT_10f1fd30[0].Width = width;
     }
     else if (DAT_10f65480 == 1)
     {
-        DAT_10f1fd30.X = 0;
-        DAT_10f1fd30.Width = width / 2;
+        DAT_10f1fd30[0].X = 0;
+        DAT_10f1fd30[0].Width = width / 2;
     }
     else if (DAT_10f65480 == 2)
     {
-        DAT_10f1fd30.X = width / 2;
-        DAT_10f1fd30.Width = width / 2;
+        DAT_10f1fd30[0].X = width / 2;
+        DAT_10f1fd30[0].Width = width / 2;
     }
-    DAT_10f1fd30.MinZ = 0;
-    DAT_10f1fd30.MaxZ = 1.0f;
+    DAT_10f1fd30[0].MinZ = 0;
+    DAT_10f1fd30[0].MaxZ = 1.0f;
     DAT_10202b34 = width;
     DAT_10202b38 = height;
     if (DAT_10f65478 == 0)
     {
         DAT_10f0d540 = DAT_10f1a864;
         DAT_10f60d30 = DAT_10f141dc;
-        DAT_10f0ece0 = DAT_10f1fd30;
+        DAT_10f0ece0 = DAT_10f1fd30[0];
         DAT_10f65470 = width;
         DAT_10f65474 = height;
     }
-    DAT_10f1fcf0->SetViewport(&DAT_10f1fd30);
+    DAT_10f1fcf0->SetViewport(&DAT_10f1fd30[0]);
 }
 
 // windows.h-style min (vec4.cpp): each argument is evaluated twice.
@@ -151,37 +151,37 @@ extern "C" void FUN_1014b480(void)
     FUN_10143b50();
     DAT_10f1fcf0->SetRenderTarget(0, DAT_10f1fcfc[DAT_10f65490]);
     DAT_10f1fcf0->SetDepthStencilSurface(DAT_10f08d38);
-    memset(&DAT_10f1fd30, 0, sizeof(DAT_10f1fd30));
-    DAT_10f1fd30.Y = 0;
+    memset(&DAT_10f1fd30[0], 0, sizeof(DAT_10f1fd30[0]));
+    DAT_10f1fd30[0].Y = 0;
     int width = (int)MIN(DAT_10202b18, (float)DAT_10202b24);
     int height = (int)MIN(DAT_10202b18, (float)DAT_10202b28);
     if (DAT_10f65480 == 0)
     {
-        DAT_10f1fd30.X = 0;
-        DAT_10f1fd30.Width = width;
+        DAT_10f1fd30[0].X = 0;
+        DAT_10f1fd30[0].Width = width;
     }
     else if (DAT_10f65480 == 1)
     {
-        DAT_10f1fd30.X = 0;
-        DAT_10f1fd30.Width = width / 2;
+        DAT_10f1fd30[0].X = 0;
+        DAT_10f1fd30[0].Width = width / 2;
     }
     else if (DAT_10f65480 == 2)
     {
-        DAT_10f1fd30.X = width / 2;
-        DAT_10f1fd30.Width = width / 2;
+        DAT_10f1fd30[0].X = width / 2;
+        DAT_10f1fd30[0].Width = width / 2;
     }
-    DAT_10f1fd30.Height = height;
-    DAT_10f1fd30.MinZ = 0;
-    DAT_10f1fd30.MaxZ = 1.0f;
+    DAT_10f1fd30[0].Height = height;
+    DAT_10f1fd30[0].MinZ = 0;
+    DAT_10f1fd30[0].MaxZ = 1.0f;
     if (DAT_10f65478 == 0)
     {
         DAT_10f60d30 = DAT_10f1fcfc[DAT_10f65490];
         DAT_10f0d540 = DAT_10f08d38;
-        DAT_10f0ece0 = DAT_10f1fd30;
+        DAT_10f0ece0 = DAT_10f1fd30[0];
         DAT_10f65470 = width;
         DAT_10f65474 = height;
     }
     DAT_10202b34 = width;
     DAT_10202b38 = height;
-    DAT_10f1fcf0->SetViewport(&DAT_10f1fd30);
+    DAT_10f1fcf0->SetViewport(&DAT_10f1fd30[0]);
 }

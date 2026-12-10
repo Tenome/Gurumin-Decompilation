@@ -1625,3 +1625,26 @@ from the compiler. Seven scratch matches applied:
   index check as three separate ifs (the pushes now follow the checks as in the original); the shared exit still
   sits after the first test. V7 (dead z subtract): no site.
 - Retire V1/V2/V4/V5/V7/V8 as levers for the current open set.
+## Fable round 5 (batch 494)
+- Eight matches from scratchpad/fable/ready5 (IDEAS5.md section 2), merged directly:
+  - Game::DrawWindowMarks (game_panels.cpp): `m_011c[w]` held in one local used by the bound test, the label index
+    and both y positions.
+  - FUN_1014b390 (render_reset.cpp): the viewports at 0x10f1fd30 and 0x10f1fd48 are one array `DAT_10f1fd30[2]`
+    (render_vars.h, render_on_reset.cpp, texture_bind.cpp).
+  - Enemy_IsBusy (enemy_busy.cpp): `DAT_10c66cd8 = 0` before the state is cleared word by word, `atan2f` in both
+    talk arms.
+  - Map_ResetOnEnter (map_enter_reset.cpp): the seasonal block works out an event code (SeasonalEvent's codes)
+    and sets the two flags from it.
+  - EffectModel::DrawKeyed (mesh_slots.cpp): one `visible != 0 && frame >= start` test, then `frame++` while
+    visible; the `elapsed` local is gone.
+  - Save_ReadThumbnail and Save_ReadSlotInfo (save_slot.cpp): the "unused Vec4" was an unused `CharSlot record;`
+    (the original constructs its `position` with 0x101ac990 at that frame offset), path buffers of 0x100, early
+    returns, and a read cursor in Save_ReadSlotInfo.
+  - FUN_10038010 (new unit menu_overlay.cpp): a function missing from the inventory, inside the range given to
+    DrawKeyed. inventory_fixes.tsv adds it; DrawKeyed is 0x4d0 bytes. The total is now 1515 functions.
+- `ParamVector` (char_slot.h) has a declared default constructor, an alias row of Vec4::Vec4 0x101ac990 like its
+  copy assignment. Making `CharSlot::position` a Vec4 instead would lose CharSlot's implicit copy assignment
+  0x100357a0 and FUN_1003e710 (they call 0x101acc20, which Vec4 only has as `Copy`), so the full Vec4/ParamVector
+  merge waits until Vec4's copy is modelled as its `operator=`.
+- Not merged: ready5/crt/*.diff and map_place_characters (partial). Judge what-ifs with work/rerank5.py, not the
+  byte diff (IDEAS5 section 4).

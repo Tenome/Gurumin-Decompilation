@@ -233,13 +233,15 @@ int Game::DrawWindowMarks(int frame)
                 else
                     textRenderer->DrawText(m_00b0[w] + 0x20, m_00bc[w], MARK_UP, 0xffefcf, 0, 1.0f, 0.9f);
             }
-            if (m_011c[w] < 0x80 && m_069c[w][m_0134[w] + m_011c[w] + 1][0] != 0)
+            // The index of the last visible row: the bound, the label index and the row of the mark.
+            int lastRow = m_011c[w];
+            if (lastRow < 0x80 && m_069c[w][m_0134[w] + lastRow + 1][0] != 0)
             {
                 if (frame > 5)
-                    textRenderer->DrawText(m_00b0[w] + 0x20, m_0128[w] * m_011c[w] + 0x2c + m_00bc[w], MARK_DOWN_OUTLINE,
+                    textRenderer->DrawText(m_00b0[w] + 0x20, m_0128[w] * lastRow + 0x2c + m_00bc[w], MARK_DOWN_OUTLINE,
                                      0xffefcf, 0, 1.0f, 0.9f);
                 else
-                    textRenderer->DrawText(m_00b0[w] + 0x20, m_0128[w] * m_011c[w] + 0x2c + m_00bc[w], MARK_DOWN, 0xffefcf,
+                    textRenderer->DrawText(m_00b0[w] + 0x20, m_0128[w] * lastRow + 0x2c + m_00bc[w], MARK_DOWN, 0xffefcf,
                                      0, 1.0f, 0.9f);
             }
             if (m_0088 == w && m_0110[w] != 0)

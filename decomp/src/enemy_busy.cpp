@@ -48,13 +48,13 @@ int Enemy_IsBusy(int index)
         if (DAT_1020b430[index].wait == 0)
         {
             DAT_10db6ee8[index].PlayMotion(2, 0, 5, 1.0f);
-            DAT_10db6ee8[index].targetHeading = (float)atan2((double)toPlayer.x, (double)toPlayer.y) + PI_APPROX;
+            DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + PI_APPROX;
         }
         else
         {
             DAT_1020b430[index].talk = 0;
             DAT_1020b430[index].wait = 0;
-            DAT_10db6ee8[index].targetHeading = (float)atan2((double)toPlayer.x, (double)toPlayer.y) + PI_APPROX;
+            DAT_10db6ee8[index].targetHeading = atan2f(toPlayer.x, toPlayer.y) + PI_APPROX;
         }
         return 1;
     }
@@ -107,8 +107,9 @@ int Enemy_IsBusy(int index)
     if (DAT_10c66cd8 == index && DAT_10c66cf4 != DAT_10c66cd8 && DAT_10c66cf0 != DAT_10c66cd8 &&
         DAT_10c66cec != DAT_10c66cd8 && DAT_10c66ce8 != DAT_10c66cd8)
     {
-        memset(&DAT_1020b430[index], 0, sizeof(CharState));
         DAT_10c66cd8 = 0;
+        for (int word = 0; word < 16; word++)
+            DAT_1020b430[index].words[word] = 0;
         DAT_1020b430[index].fadeOut = 1;
     }
     if (DAT_10db6ee8[index].matrix._41 <= PARKED_LIMIT_X)
