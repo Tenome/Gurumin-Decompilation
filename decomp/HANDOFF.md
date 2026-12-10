@@ -37,8 +37,8 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
   equals `git diff --ignore-cr-at-eol --stat`.
 
 ## Current state (batch 495)
-- Last batch: 495 (see `git log -1`); batch 494 = 188cea8 (Fable round 5, +8).
-- `progress/jp/report.json`: 1286 of 1515 functions, 31.22% of code (1285 / 31.19% under the rules), fuzzy 56.98%.
+- Last batch: 495 = 7553616 (round BC and Fable round 6 linkage, +1); batch 494 = 188cea8 (Fable round 5, +8).
+- `progress/jp/report.json`: 1287 of 1515 functions, 31.33% of code (1286 / 31.30% under the rules), fuzzy 56.95%.
   The total became 1515 in batch 494: FUN_10038010 (menu_overlay.cpp) was missing from the inventory
   (`decomp/inventory_fixes.tsv`).
 - Packs / SoundArc / sound3d: 38 of 51 / 11 of 11 / 148 of 159.
