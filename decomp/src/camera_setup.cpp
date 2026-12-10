@@ -5,7 +5,6 @@
 
 #include "matrix4.h"
 
-Matrix4 ScaleMatrix(float x, float y, float z);                              // 0x101b13c0
 Matrix4 PerspectiveMatrix(float nearPlane, float farPlane, float fov);       // 0x101b0c10
 #include "matrix_build.h"
 
@@ -16,7 +15,7 @@ int Camera_SetMatrices(const Vec4 *eye, const Vec4 *target, Matrix4 *view, Matri
 {
     Vec4 up;
     up.Set(0, 1.0f, 0, 0);
-    *projection = PerspectiveMatrix(20.0f, 10000.0f, 0.785375f) * ScaleMatrix(1.0f, 1.333f, 1.0f);
+    *projection = PerspectiveMatrix(20.0f, 10000.0f, 0.785375f) * Scaling(1.0f, 1.333f, 1.0f);
     *view = LookAt(*eye, *target, &up, roll);
     return 1;
 }

@@ -40,8 +40,8 @@ struct KeyTrack : KeyInterpolator
     int Insert(int frame, float x, float y, float z, float w);     // 0x101adbb0: adds or replaces the key at `frame`
     int LastFrame();                                               // 0x101adc90: frame of the last key
     int HasFrame(int frame);                                       // 0x101adcb0: 1 when a key sits at `frame`
-    int Set(int frame, float x, float y, float z, float w);        // 0x101adcf0
-    int AddKey(int frame, float x, float y, float z, float w);     // appends a key (used by CopyFrom)
+    int Set(int frame, float x, float y, float z, float w);        // 0x101adcf0: sets the key at `frame` (CopyFrom and KeyBank::CopyTo add every key through it)
+    int AddKey(int frame, float x, float y, float z, float w);     // has no definition and no caller: CopyFrom and KeyBank::CopyTo add through Set
     int CopyFrom(const KeyTrack *source);                          // 0x101ade10: makes this track a copy of `source`
     // 0x101afe00: the value at `frame` (with `rotation` set, a quaternion interpolated as a rotation).
     int Sample(int frame, float *x, float *y, float *z, float *w, int rotation);

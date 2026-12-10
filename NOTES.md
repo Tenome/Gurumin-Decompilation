@@ -1595,3 +1595,22 @@ from the compiler. Seven scratch matches applied:
   ParamVector::operator=/Vec4::Copy, KeyTrack::AddKey/Set, SlotList::Clear/KeyTrack::Free, ScaleMatrix/Scaling,
   AnimModel::SetDropCollider Node struct/class, Vec4::Transform/RotateZ, Texture::Write16/TextureObject::Write16,
   __security_check_cookie/ListBank::ReportError, _atan2/TextureObject::DrawTinted). Nine rows stay ambiguous.
+
+## Round BA: referent clashes (batch 492)
+- The 13 name/address clashes of batch 491, decided from the original's call sites:
+  - Merged duplicates: ZeroVec into Vec4; the local ScaleMatrix declarations into Scaling (matrix4.h); surface_copy.h's
+    own Texture struct into TextureObject (VideoSurface::CopyTo calls TextureObject::Write16 and the 32-bit writer
+    0x1014ef20, declared as TextureObject::M_1014ef20); SlotList/SlotLists into NodeExtra (0x10169620 is
+    NodeExtra::Clear, MATCH); the SetDropCollider body defined under AnimModel::SetDropCollider instead of
+    ModelObject::M_10163e70.
+  - Wrong calls: KeyTrack::CopyFrom and KeyBank::CopyTo call KeyTrack::Set (AddKey had no definition);
+    TransformPoint is RotatedZ(point, angle) calling Vec4::RotateZ (its caller passes a float angle).
+  - Linker-folded functions with identical code (alias rows in obj_symbols.tsv): ~Resource with ~Matrix4 (1013eda0,
+    a bare ret), ParamVector::operator= with Vec4::Copy, MovieFile's ctor/dtor/Close/Read/Seek with KeyTrack's
+    ctor and GameFile's (MovieFile is 0x24 bytes, GameFile 0x28).
+  - Wrong pairings by the check: the /GS cookie check and _atan2 had no obj_symbols rows (added: 101b2a1a,
+    101b2b50); CompileStatement and FUN_1000fd50 differ in call counts only by the known layout walls.
+- Removing the dead KeyTrack::AddKey declaration from key_track.h breaks char_equipment.cpp FUN_100615f0 (a
+  declaration that changes code elsewhere); it stays, with a comment. vec4.h keeps a dead Vec4::Transform
+  declaration for the same caution.
+- work/call_refs.py writes work/call_refs.tsv even for a partial run: set LOG for partial runs.

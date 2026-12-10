@@ -6,7 +6,6 @@
 
 #include "matrix4.h"
 
-Matrix4 ScaleMatrix(float x, float y, float z);         // 0x101b13c0
 Matrix4 RotationMatrix(const Vec4 &quaternion);         // 0x101b08c0
 Matrix4 TranslationMatrix(float x, float y, float z);   // 0x101b1360
 
@@ -24,7 +23,7 @@ Matrix4 NodeExtra::AnimatedMatrix(int frame)
         scaleOverride->Sample(frame, &value.x, &value.y, &value.z, &value.w, 0);
     else
         tracks[NODE_TRACK_SCALE].Sample(frame, &value.x, &value.y, &value.z, &value.w, 0);
-    result = ScaleMatrix(value.x, value.y, value.z);
+    result = Scaling(value.x, value.y, value.z);
     if (rotationOverride != 0)
         rotationOverride->Sample(frame, &value.x, &value.y, &value.z, &value.w, 1);
     else

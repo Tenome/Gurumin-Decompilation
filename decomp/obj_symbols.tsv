@@ -39,7 +39,7 @@
 ?SetIdentity@Matrix4@@QAEXXZ	101ae7a0
 ?SetRotationTransposed@Matrix4@@QAEXABU1@@Z	101ae7e0
 ??0KeyBank@@QAE@XZ	101af420
-?TransformPoint@@YA?AUVec4@@ABU1@ABUMatrix4@@@Z	101ae250
+?RotatedZ@@YA?AUVec4@@ABU1@M@Z	101ae250
 ??1Panel@@QAE@XZ	10007e10
 ?ResetMeshSlots@@YAHXZ	1000d950
 ?SeasonalEvent@@YAHXZ	1001d850
@@ -47,6 +47,7 @@
 ??0Object@@QAE@XZ	1013ed90
 ??1Object@@QAE@XZ	1013eda0
 ??0GameFile@@QAE@XZ	101ad9e0
+??0MovieFile@@QAE@XZ	101ad9e0
 ?Shutdown@Input@@QAEHXZ	101437f0
 ?Release@FontSet@@QAEHXZ	10145970
 ?GetResultString@ImeContext@@QAEHPAD@Z	1015d2e0
@@ -71,6 +72,7 @@
 ?ReportCursor@Obj@@QAEHXZ	100014b0
 ??0Matrix4@@QAE@XZ	101ae770
 ??1Matrix4@@QAE@XZ	1013eda0
+??1Resource@@QAE@XZ	1013eda0
 ?Query@CollisionWorld@@QAEHPAUMatrix4@@PAUVec4@@H1PAHHH@Z	101a1640
 ?Collision_ProbePoint@@YAHMMMM@Z	1000ff80
 ?AdvanceFrame@WorldRenderer@@QAEHXZ	10189080
@@ -84,6 +86,7 @@
 ??0Node@@QAE@XZ	1019ebc0
 ?UpdateVisibleCells@Node@@QAEHXZ	10199be0
 ?Copy@Vec4@@QAEXABU1@@Z	101acc20
+??4ParamVector@@QAEAAU0@ABU0@@Z	101acc20
 ?InBox@Vec4@@QAEHPBUBox2@@@Z	101ac6e0
 ?CopyFrom@VertexPack@@QAEHPBU1@@Z	101ad040
 ?Insert@KeyBank@@QAEHHMMMM@Z	101ad760
@@ -109,8 +112,11 @@ _acosf	10001f60
 _atan2f	10001f80
 ?Open@GameFile@@QAEHPBD0@Z	101b2310
 ?Read@GameFile@@QAEHPAXHH@Z	101b23a0
+?Read@MovieFile@@QAEHPAXHH@Z	101b23a0
 ?Close@GameFile@@QAEXXZ	101b22f0
+?Close@MovieFile@@QAEXXZ	101b22f0
 ??1GameFile@@QAE@XZ	101b2570
+??1MovieFile@@QAE@XZ	101b2570
 ?Init@Node@@QAEXXZ	10191500
 ?Release@Node@@QAEXXZ	1019e9a0
 ?Load@Node@@QAEHPBDHHH@Z	101ac010
@@ -166,7 +172,7 @@ _Vec3_Length	101ae890
 ?RotateY@Vec4@@QAEXM@Z	101ac3a0
 ?RotateX@Vec4@@QAEXM@Z	101ac440
 ?Pitch@@YA?AUVec4@@ABU1@M@Z	101ae1c0
-?CopyTo@VideoSurface@@QAEXPAUTexture@@@Z	1015c6a0
+?CopyTo@VideoSurface@@QAEXPAUTextureObject@@@Z	1015c6a0
 ?Normalize@Vec4@@QAEXXZ	101ac260
 ?FaceAwayFrom@AnimModel@@QAEHPAU1@@Z	10162e00
 ?TextWidth@FontRenderer@@QAEHPBDM@Z	1014fd30
@@ -191,6 +197,7 @@ _Vec3_Length	101ae890
 ??KVec4@@QBE?AU0@ABH@Z	101acbc0
 ?ClearSpecialPassOnLinks@Node@@QAEHXZ	1019d6a0
 ?Init@NodeExtra@@QAEXXZ	10169660
+?Clear@NodeExtra@@QAEXXZ	10169620
 ?IsClear@AnimModel@@QAEHPBUVec4@@@Z	10163e90
 ?IsClearAny@AnimModel@@QAEHPBUVec4@@@Z	101640b0
 ?IsClearFlagged@AnimModel@@QAEHPBUVec4@@@Z	10163f90
@@ -557,6 +564,7 @@ _Enemy_IsBusy	100e1c40
 ?ReadPacked@GameFile@@QAEHPAXHH@Z	101b2450
 ?AtEnd@GameFile@@QAEHXZ	101b2360
 ?Seek@GameFile@@QAEHHH@Z	101b2380
+?Seek@MovieFile@@QAEHHH@Z	101b2380
 ?DrawDebugBox@MeshData@@QAEHPAUMatrix4@@PBU2@PBUVec4@@@Z	10146db0
 ?ItemDictionary_Update@@YAHXZ	10115cd0
 ?UpdateWindows@Game@@QAEHXZ	1000a0b0
@@ -598,7 +606,7 @@ _Enemy_IsBusy	100e1c40
 ?ReadPackedImage@GameFile@@QAEHPAXHH@Z	101b24e0
 ?Menu_DrawScene@@YAHXZ	10022830
 ?FUN_1000f7f0@@YAXPAHH@Z	1000f7f0
-?SetDropCollider@AnimModel@@QAEHPAVNode@@@Z	10163e70
+?SetDropCollider@AnimModel@@QAEHPAUNode@@@Z	10163e70
 ?DrawLightKind7@EffectManager@@QAEHHABUMatrix4@@PBU2@@Z	101713f0
 ?DrawLightKind23@EffectManager@@QAEHHABUMatrix4@@PBU2@@Z	10170580
 ?UpdateFrame@AnimModel@@QAEHPAUMatrix4@@HHH0@Z	1017a010
@@ -739,3 +747,5 @@ _GuruMain	1013dfb0
 ?RegisterEvent@Game@@QAEHH@Z	100020d0
 ?ResetFrameTimer@TextureManager@@QAEHXZ	1013eee0
 ?SetRange@MeshData@@QAEHHH@Z	10146d90
+@__security_check_cookie@4	101b2a1a
+_atan2	101b2b50

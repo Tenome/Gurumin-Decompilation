@@ -48,6 +48,7 @@ struct TextureObject : TextureHandle
     int BindStage0();
     int BindStage1();
     int Write16(int x, int y, int rowPixels, int rows, int pitch, const void *bits);
+    int M_1014ef20(int x, int y, int rowPixels, int rows, int pitch, const void *bits);  // 0x1014ef20: the 32-bit pixel writer (like Write16)
     int Release();
     int CaptureRgb24(unsigned char *out);
     int CaptureRgbRows(unsigned char *out);

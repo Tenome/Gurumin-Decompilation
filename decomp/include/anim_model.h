@@ -384,7 +384,7 @@ struct AnimModel
     // heading and refreshes its node tree under `view`; see the definition.
     int UpdateFrame(Matrix4 *view, int withView, int force, int frame, Matrix4 *reference);
     int MoveWithCollisions(float x, float y, float z, int wantHitOther, int unused);  // 0x10175f20 (anim_move.cpp): moves by (x, y, z) against the collisions
-    int SetDropCollider(Node *collider);                           // 0x10163e70: sets dropCollider (the same code as ModelObject::M_10163e70)
+    int SetDropCollider(Node *collider);                           // 0x10163e70 (model_misc.cpp): sets dropCollider
 };
 
 // The character models (one per character slot; slot 0 is the player).

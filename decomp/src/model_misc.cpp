@@ -5,6 +5,8 @@
 #include "model_misc.h"
 #include "world_renderer.h"
 #include "mesh.h"
+#include "node.h"
+#include "anim_model.h"
 
 
 
@@ -27,10 +29,10 @@ int ModelObject::M_10162f20(int value)
     return 0;
 }
 
-// Sets m_231c. Returns 1.
-int ModelObject::M_10163e70(int value)
+// Sets the collision the model's dropped pieces bounce on (called when characters are placed and when scenes load). Returns 1.
+int AnimModel::SetDropCollider(Node *collider)
 {
-    m_231c = value;
+    dropCollider = collider;
     return 1;
 }
 
@@ -72,19 +74,6 @@ int CharacterBank::M_10166910(int slot, int character, int value)
     return 1;
 }
 
-// Clears the five index lists and their counters.
-void SlotLists::M_10169620()
-{
-    lists[0].Clear();
-    lists[1].Clear();
-    lists[2].Clear();
-    lists[3].Clear();
-    lists[4].Clear();
-    m_0064 = 0;
-    m_0068 = 0;
-    m_006c = 0;
-}
-
 // Clears the shared model name table (0xc80 names) and its reference counts. Not byte-identical yet.
 extern "C" int FUN_10169720(void)
 {
@@ -115,6 +104,20 @@ extern "C" int FUN_10169970(const MeshData *mesh)
 #include "key_track.h"
 
 #include "node_data.h"
+
+// 0x10169620. Frees the arrays of the five tracks and drops the track overrides. Called by Node::Release before the
+// block is freed.
+void NodeExtra::Clear()
+{
+    tracks[NODE_TRACK_TRANSLATION].Free();
+    tracks[NODE_TRACK_ROTATION].Free();
+    tracks[NODE_TRACK_SCALE].Free();
+    tracks[NODE_TRACK_COLOUR].Free();
+    tracks[NODE_TRACK_EXTRA].Free();
+    translationOverride = 0;
+    rotationOverride = 0;
+    scaleOverride = 0;
+}
 
 // Empties the five tracks and gives each its default key at frame 0: track 0 = (0, 0, 0, 0), track 1 =
 // (0, 0, 0, 1), track 2 = (1, 1, 1, 0), track 3 = (1, 1, 1, 1), track 4 = (0, 0, 0, 0).

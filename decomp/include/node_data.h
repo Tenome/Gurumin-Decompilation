@@ -33,7 +33,7 @@ struct NodeExtra
     int m_0070[4];                      // 0x70: copied with the tracks, cleared by Init
 
     Matrix4 AnimatedMatrix(int frame);  // 0x101693f0 (node_extra.cpp): scale, rotation, translation at `frame`
-    void Clear();                       // 0x10169620 (SlotLists::Clear): frees the tracks' lists
+    void Clear();                       // 0x10169620 (model_misc.cpp): frees the five tracks' arrays, drops the overrides
     void Init();                        // 0x10169660 (model_misc.cpp): empty tracks with their default keys
 };
 

@@ -187,12 +187,12 @@ void Matrix4::SetRotationTransposed(const Matrix4 &source)
     m[10] = source.m[10];
 }
 
-// Returns `point` transformed by `matrix`.
-Vec4 TransformPoint(const Vec4 &point, const Matrix4 &matrix)
+// Returns `point` turned by `angle` radians about the z axis.
+Vec4 RotatedZ(const Vec4 &point, float angle)
 {
     Vec4 result;
     result.Copy(point);
-    result.Transform(matrix);
+    result.RotateZ(angle);
     return result;
 }
 // Makes this track a copy of `source` (keys, values and flags). Returns 1.
@@ -202,7 +202,7 @@ int KeyTrack::CopyFrom(const KeyTrack *source)
     Init();
     for (int i = 0; i < source->count; i++)
     {
-        AddKey(source->frames[i], source->values[i].x, source->values[i].y, source->values[i].z, source->values[i].w);
+        Set(source->frames[i], source->values[i].x, source->values[i].y, source->values[i].z, source->values[i].w);
         flags[i] = source->flags[i];
     }
     return 1;
@@ -215,7 +215,7 @@ int KeyBank::CopyTo(KeyTrack *target)
     target->Init();
     for (int i = 0; i < count; i++)
     {
-        target->AddKey(frames[i], values[i].x, values[i].y, values[i].z, values[i].w);
+        target->Set(frames[i], values[i].x, values[i].y, values[i].z, values[i].w);
         target->flags[i] = flags[i];
     }
     return 0;

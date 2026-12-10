@@ -3,12 +3,13 @@
 
 #include "ddraw_min.h"
 
+#include "texture_object.h"
 #include "surface_copy.h"
 
 
 // Locks the surface (DDLOCK_WAIT | DDLOCK_NOSYSLOCK) and copies its pixels into `texture`; the pixel size
 // (pitch / width) picks the 16-bit or 32-bit writer. Other sizes are not copied.
-void VideoSurface::CopyTo(Texture *texture)
+void VideoSurface::CopyTo(TextureObject *texture)
 {
     if (surface != 0)
     {

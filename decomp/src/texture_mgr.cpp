@@ -214,8 +214,8 @@ int AnimModel::LoadModel(const char *path)
     if (loadCount < 3)
         loadCount++;
     root->Find("Bip01", 0);
-    ZeroVec unused1;
-    ZeroVec unused2;
+    Vec4 unused1;
+    Vec4 unused2;
     m_2494 = 0;
     if (motion != 0)
         motion->BindModel(this);

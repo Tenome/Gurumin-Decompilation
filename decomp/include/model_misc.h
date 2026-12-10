@@ -1,4 +1,4 @@
-// Collider, ModelObject, ViewLimits, SlotList, SlotLists, CharacterInfo, CharacterBank: declared here once (first used by src/model_misc.cpp).
+// Collider, ModelObject, ViewLimits, CharacterInfo, CharacterBank: declared here once (first used by src/model_misc.cpp).
 #ifndef GURUMIN_MODEL_MISC_H
 #define GURUMIN_MODEL_MISC_H
 
@@ -19,7 +19,6 @@ struct ModelObject
     int pad_3870;
 
     int M_10162f20(int value);
-    int M_10163e70(int value);
     int M_10164090(int a, int b);
 };
 struct ViewLimits
@@ -33,19 +32,6 @@ struct ViewLimits
     char pad_0094[0x24];
     int m_00b8;
     void M_10166870();
-};
-struct SlotList
-{
-    char data[0x14];
-    void Clear();
-};
-struct SlotLists
-{
-    SlotList lists[5];
-    int m_0064;
-    int m_0068;
-    int m_006c;
-    void M_10169620();
 };
 struct CharacterInfo
 {

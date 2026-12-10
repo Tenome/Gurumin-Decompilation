@@ -9,7 +9,6 @@
 #include "render_vars.h"
 #include "texture_object.h"
 
-Matrix4 ScaleMatrix(float x, float y, float z);                              // 0x101b13c0
 Matrix4 PerspectiveMatrix(float nearPlane, float farPlane, float fov);       // 0x101b0c10
 #include "matrix_build.h"
 
@@ -70,14 +69,14 @@ int Node::RenderShadowTexture(const Matrix4 *parent, const Matrix4 *sceneView, i
     view = LookAt(camera, caster, &up, 0);
 
     projection = PerspectiveMatrix(SHADOW_NEAR_PLANE, SHADOW_FAR_PLANE, SHADOW_FIELD_OF_VIEW) *
-                 ScaleMatrix(1.0f, SHADOW_ASPECT, 1.0f);
+                 Scaling(1.0f, SHADOW_ASPECT, 1.0f);
     if (casterSize > SHADOW_SMALL_CASTER_SIZE) {
         float frame = SHADOW_FRAME_NUMERATOR / (casterSize - SHADOW_FRAME_OFFSET);
-        projection = projection * ScaleMatrix(frame * 4.666655f, frame * -3.5f, 1.0f);
+        projection = projection * Scaling(frame * 4.666655f, frame * -3.5f, 1.0f);
     } else {
-        projection = projection * ScaleMatrix(1.1666664f, -0.875f, 1.0f);
+        projection = projection * Scaling(1.1666664f, -0.875f, 1.0f);
     }
-    projection = projection * ScaleMatrix(SHADOW_IMAGE_ZOOM, SHADOW_IMAGE_ZOOM, 1.0f);
+    projection = projection * Scaling(SHADOW_IMAGE_ZOOM, SHADOW_IMAGE_ZOOM, 1.0f);
     viewProjection = view * projection;
 
     FUN_1013f070(RENDER_BLEND_MODE, BLEND_BLACK, 0);
@@ -150,14 +149,14 @@ int Node::DrawShadow(const Matrix4 *parent, const Matrix4 *view, int a3, const V
     camera = LookAt(eye, caster, &up, 0);
 
     projection = PerspectiveMatrix(SHADOW_NEAR_PLANE, SHADOW_FAR_PLANE, SHADOW_FIELD_OF_VIEW) *
-                 ScaleMatrix(1.0f, SHADOW_ASPECT, 1.0f);
+                 Scaling(1.0f, SHADOW_ASPECT, 1.0f);
     if (casterSize > SHADOW_SMALL_CASTER_SIZE) {
         float frame = SHADOW_FRAME_NUMERATOR / (casterSize - SHADOW_LARGE_FRAME_OFFSET) * SHADOW_LARGE_FRAME_GAIN;
-        projection = projection * ScaleMatrix(frame, frame, 1.0f);
+        projection = projection * Scaling(frame, frame, 1.0f);
     } else {
-        projection = projection * ScaleMatrix(SHADOW_SMALL_CASTER_FRAME, SHADOW_SMALL_CASTER_FRAME, 1.0f);
+        projection = projection * Scaling(SHADOW_SMALL_CASTER_FRAME, SHADOW_SMALL_CASTER_FRAME, 1.0f);
     }
-    projection = projection * ScaleMatrix(SHADOW_IMAGE_ZOOM, SHADOW_IMAGE_ZOOM, 1.0f);
+    projection = projection * Scaling(SHADOW_IMAGE_ZOOM, SHADOW_IMAGE_ZOOM, 1.0f);
     projector = camera * projection;
     projector = projector * TranslationMatrix(SHADOW_TEXTURE_CENTRE, SHADOW_TEXTURE_CENTRE, 0);
 
