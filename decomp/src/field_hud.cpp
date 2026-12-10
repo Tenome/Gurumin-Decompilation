@@ -250,11 +250,13 @@ int FieldHud_Draw(void)
     if (DAT_104bfe1c != 0 && DAT_104bfe6c == 0)
     {
         FUN_1013f070(RENDER_BLEND_MODE, BLEND_ADD, 0);
+        // The height of the bar being drawn, shared by both rows.
+        float height = 0.0f;
         float scale = 1.0f;
         int barX = 0x104;
         for (int bar = 0; bar < BAR_COUNT; bar++)
         {
-            float height = DAT_104bff24[bar];
+            height = DAT_104bff24[bar];
             height = scale * height * 0.2f;
             // Clamp to 0..64 pixels (written as "not below zero", so a NaN falls into the upper test).
             if (!(height < 0.0f))
@@ -277,7 +279,7 @@ int FieldHud_Draw(void)
         barX = 0xe4;
         for (int bar = 0; bar < BAR_COUNT; bar++)
         {
-            float height = DAT_104bffa4[bar];
+            height = DAT_104bffa4[bar];
             height = scale * height * 0.2f;
             // Clamp to 0..64 pixels (written as "not below zero", so a NaN falls into the upper test).
             if (!(height < 0.0f))

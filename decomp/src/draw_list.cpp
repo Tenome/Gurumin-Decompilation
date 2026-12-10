@@ -23,7 +23,7 @@
 extern "C" int FUN_101999a0(const Matrix4 *world, const Matrix4 *view, Vec4 *lights, unsigned int pass)
 {
     Vec4 savedColour = DAT_10f66948;
-    int saved = DAT_10f655c4;
+    TintBits saved = DAT_10f655c4;
     for (int i = 0; i < DAT_11b044d0; i++)
     {
         if (DAT_11b00030[i] != pass)
@@ -44,7 +44,7 @@ extern "C" int FUN_101999a0(const Matrix4 *world, const Matrix4 *view, Vec4 *lig
         if (DAT_11b00070[i]->flags & 0x800000)
             FUN_1013f070(9, 0, 0);
         DAT_10f66948.Copy(DAT_11b07128[i]);
-        DAT_10f655c4 = DAT_11b00170[i];
+        DAT_10f655c4.bits = DAT_11b00170[i];
         int mode = DAT_11b00070[i]->drawMode;
         if (mode == 2)
         {

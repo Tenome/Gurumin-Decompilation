@@ -155,7 +155,7 @@ int Enemy_RoamAndSpit(int index)
             move.Normalized3();
             DAT_10db6ee8[index].targetHeading = atan2f(move.x, move.y) + ROAM_PI;
             move.Copy(move * ROAM_PATH_SPEED);
-            float next = move.z + self.z;
+            float next = self.z + move.z;
             if (trail.z > next)
             {
                 int lift = (int)(trail.z - self.z - move.z);

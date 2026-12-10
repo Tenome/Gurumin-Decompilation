@@ -57,7 +57,7 @@
 #define VIEW_AHEAD_DISTANCE 800.0f
 #define FACING_LIMIT 0.9f
 #define AREA_COLOUR_SCALE 0.00055
-#define AREA_COLOUR_VALUE (*(const float *)&DAT_10f655c4)   // DAT_10f655c4 is read as a float by the shader constants
+#define AREA_COLOUR_VALUE (DAT_10f655c4.value)   // the shader constants read the area colour as a float
 #define RAINBOW_WOBBLE_SCALE 0.3f
 #define RAINBOW_WOBBLE_OFFSET 0.7f
 #define FIRST_TEXTURE_OBJECT_VALUE 10   // DAT_10f6550c below this is none/unknown (TEXTURE_BINDING_UNKNOWN)

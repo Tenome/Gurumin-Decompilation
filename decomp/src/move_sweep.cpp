@@ -31,6 +31,7 @@ int FUN_10034210(const Vec4 *start, Vec4 *step, float unusedRadius, Vec4 *normal
     int arrived = 0;
     float penetration;
     float nodeDepth;
+    float limit;   // scratch for each map-limit test below: the limit, then how far past it the sphere is
     matrix.SetIdentity();
     position.Copy(*start);
     while ((position - *start).Length() < step->Length())
@@ -88,7 +89,7 @@ int FUN_10034210(const Vec4 *start, Vec4 *step, float unusedRadius, Vec4 *normal
         int outside = 0;
         {
             float low = position.x - SWEEP_RADIUS;
-            float limit = (float)DAT_10210ff0;
+            limit = (float)DAT_10210ff0;
             if (low < limit)
             {
                 contactNormal.x = 1.0f;
@@ -98,7 +99,7 @@ int FUN_10034210(const Vec4 *start, Vec4 *step, float unusedRadius, Vec4 *normal
         }
         {
             float high = position.x + SWEEP_RADIUS;
-            float limit = (float)DAT_10210ff4;
+            limit = (float)DAT_10210ff4;
             if (high > limit)
             {
                 contactNormal.x = -1.0f;
@@ -110,7 +111,7 @@ int FUN_10034210(const Vec4 *start, Vec4 *step, float unusedRadius, Vec4 *normal
         }
         {
             float low = position.y - SWEEP_RADIUS;
-            float limit = (float)DAT_10210ffc;
+            limit = (float)DAT_10210ffc;
             if (low < limit)
             {
                 contactNormal.y = 1.0f;
@@ -122,7 +123,7 @@ int FUN_10034210(const Vec4 *start, Vec4 *step, float unusedRadius, Vec4 *normal
         }
         {
             float high = position.y + SWEEP_RADIUS;
-            float limit = (float)DAT_10210ff8;
+            limit = (float)DAT_10210ff8;
             if (high > limit)
             {
                 contactNormal.y = -1.0f;
@@ -144,7 +145,7 @@ int FUN_10034210(const Vec4 *start, Vec4 *step, float unusedRadius, Vec4 *normal
         if (position.z + SWEEP_RADIUS > SWEEP_CEILING)
         {
             contactNormal.z = -1.0f;
-            float limit = SWEEP_CEILING - (position.y + SWEEP_RADIUS);
+            limit = SWEEP_CEILING - (position.y + SWEEP_RADIUS);
             if (penetration < limit)
                 penetration = limit;
             outside = 1;

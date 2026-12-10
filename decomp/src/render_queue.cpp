@@ -26,7 +26,7 @@ extern "C" int FUN_10199880(Node *node, const void *extra, const Matrix4 *matrix
     DAT_11b04518[DAT_11b044d0].Copy(*a);
     DAT_11b04918[DAT_11b044d0].Copy(*b);
     DAT_11b07128[DAT_11b044d0].Copy(DAT_10f66948);
-    DAT_11b00170[DAT_11b044d0] = DAT_10f655c4;
+    DAT_11b00170[DAT_11b044d0] = DAT_10f655c4.bits;
     if (extra != 0)
     {
         DAT_11b07530(DAT_11b04d18[DAT_11b044dc], extra, sizeof(DAT_11b04d18[0]));

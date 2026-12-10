@@ -53,15 +53,15 @@ int FUN_1000c720(Matrix4 *view, const Matrix4 &projection, Vec4 *defaultLight)
             {
                 DAT_10f66948.Copy(DAT_10f08080[slot] + position);
                 if (slot >= FIRST_AREA_COLOUR_SLOT)
-                    DAT_10f655c4 = DAT_10447bd0[slot].bits;
+                    DAT_10f655c4 = DAT_10447bd0[slot];
                 if (DAT_1020d438[slot] != 0)
-                    DAT_10f655c4 = 0;
+                    DAT_10f655c4.bits = 0;
                 if (slot < FIRST_UNLIT_SLOT)
                     DAT_10db6ee8[slot].Draw(&viewProjection,
                                             DAT_10804bf8.LightDirection(&DAT_10db6ee8[slot], &DAT_118e69e8, &DAT_118e6cb8), 0);
                 else
                     DAT_10db6ee8[slot].Draw(&viewProjection, defaultLight, 0);
-                DAT_10f655c4 = 0;
+                DAT_10f655c4.bits = 0;
             }
         }
     }
@@ -75,9 +75,9 @@ int FUN_1000c720(Matrix4 *view, const Matrix4 &projection, Vec4 *defaultLight)
                 Vec4 position = DAT_10db6ee8[slot].matrix.GetTranslation();
                 DAT_10f66948.Copy(DAT_10f08080[slot] + position);
                 if (slot >= FIRST_AREA_COLOUR_SLOT)
-                    DAT_10f655c4 = DAT_10447bd0[slot].bits;
+                    DAT_10f655c4 = DAT_10447bd0[slot];
                 if (DAT_1020d438[slot] != 0)
-                    DAT_10f655c4 = 0;
+                    DAT_10f655c4.bits = 0;
                 if (slot < FIRST_UNLIT_SLOT)
                     DAT_10db6ee8[slot].Draw(&viewProjection,
                                             DAT_10804bf8.LightDirection(&DAT_10db6ee8[slot], &DAT_118e69e8, &DAT_118e6cb8), 0);
@@ -101,7 +101,7 @@ int FUN_1000c720(Matrix4 *view, const Matrix4 &projection, Vec4 *defaultLight)
                     FUN_1013f070(RENDER_DEPTH_TEST, 1, 0);
                     FUN_1013f070(RENDER_DEPTH_WRITE, 1, 0);
                 }
-                DAT_10f655c4 = 0;
+                DAT_10f655c4.bits = 0;
             }
         }
     }

@@ -1528,7 +1528,7 @@ from the compiler. Seven scratch matches applied:
 - FieldHud_Draw 0x100bb5e0 matched in scratch: the x87 operand order of `scale * height` follows the symbols' first
   reference (named-symbol hash = id * 32, ids in order of first reference), not the declaration order. A shared
   `float height = 0.0f;` before `float scale = 1.0f;` gives it, but the initializer is dead; a bare `float height;`
-  changes nothing. Held back pending a ruling (patch in the session scratchpad, field_hud_W1.patch).
+  changes nothing. Kept in batch 487 (ruling: an initializer where the block's locals are declared is ordinary).
 - TestDat_Load 0x1000beb0 already matched; its stale open row is removed. Flames_Update: whatkey still needs the
   offset temporary ranked below the timer pointer; reusing `variant` or hoisting the AnimModel reference is worse.
 - The private flag-test copies (include/script_flag.h, clear_markers.cpp, helmet_face.cpp) are gone; seven units call
@@ -1539,3 +1539,17 @@ from the compiler. Seven scratch matches applied:
   DAT_10b314c0); duplicate types overlaying Game members (MapPlacement/MapCharPos, BgmTrack/MapBgmEntry,
   ItemText/MapAbilityEntry, MapCharacterStats/MapStatusEntry.values); game.h's front half (menu fields) seems to
   describe the other object at DAT_104b7200, 0x3bd648 below.
+
+## Round AX: operand order, shared scratch variables, typed floats (batch 487)
+- FieldHud_Draw 0x100bb5e0 matches (round AW's scratch result, kept by ruling): `float height = 0.0f;` with the
+  block's other locals is the first reference of `height`, which puts `fld scale` first in `scale * height`.
+- First-reference scan over the open rows: only 9 true swapped fld/fop pairs, most of them stack-slot swaps.
+  Enemy_RoamAndSpit 145 -> 143 aligned lines (`self.z + move.z`); no lever for Player_WalkAlongPath, Enemy_PodLobber,
+  Enemy_WispCaster, NeoGalaxy_Update (`step.x` referenced first does not flip it), Map18_UpdateFootballGame.
+- Slot lever: whatslot AUTO over the 75 closest rows: only 100af1b0 and 100b9150 reach 0 on one move (no source
+  found); 101643c0 24 -> 8, 10020560 503 -> 106, 100460d0 1633 -> 1339 by the tool, no source. Move_SweepToWorld
+  52 -> 47 differing bytes with one `limit` scratch float for the five map-limit tests (312 groupings tried).
+  Sharing unrelated values (Char_SpiritUpdate's route state and random slot) gained 1 byte and was dropped.
+- DAT_10f655c4 is the TintBits union (render_vars.h), like DAT_10447bd0: the int copies use `.bits`, DrawLit reads
+  `.value`; byte-identical. Remaining raw-bit casts: AnimModel::MoveTowards (matched; an honest member needs an
+  anim_model.h edit), Char_SpiritUpdate `(int *)&fade` (a separate int local is 913 vs 72 diffs).

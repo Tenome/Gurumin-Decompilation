@@ -502,9 +502,9 @@ passesDone:
             Vec4 position = DAT_10db6ee8[character].matrix.GetTranslation();
             DAT_10f66948.Copy(DAT_10f08080[character] + position);
             if (character >= CHARACTER_AREA_COLOUR_FIRST)
-                DAT_10f655c4 = DAT_10447bd0[character].bits;
+                DAT_10f655c4 = DAT_10447bd0[character];
             if (DAT_1020d438[character] != 0)
-                DAT_10f655c4 = 0;
+                DAT_10f655c4.bits = 0;
             if (character < CHARACTER_OWN_LIGHT_COUNT)
                 DAT_10db6ee8[character].Draw(
                     &DAT_108392d8,
@@ -512,7 +512,7 @@ passesDone:
             else
                 DAT_10db6ee8[character].Draw(
                     &DAT_108392d8, DAT_10804bf8.LightDirection(&DAT_10db6ee8[0], &DAT_118e69e8, &DAT_118e6cb8), 0);
-            DAT_10f655c4 = 0;
+            DAT_10f655c4.bits = 0;
         }
     }
     DAT_10daaa80.Draw(DAT_108392d8, &DAT_10836330, 2);
