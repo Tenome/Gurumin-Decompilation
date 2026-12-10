@@ -14,6 +14,7 @@
 #include "game_frame.h"
 #include "game_main.h"
 #include "name_entry.h"
+#include "key_prompt.h"
 
 
 // Animates the message window: opening (state 1) counts 0 -> 15, closing (state 2) counts back to 0, after
@@ -35,20 +36,7 @@ extern "C" int FUN_1000cbe0(void)
     return 0;
 }
 
-// Shows key prompt `key` over character `index` for `frames` frames (only refreshes the timer when the same
-// prompt is already shown).
-extern "C" int FUN_1000d620(int index, int key, int frames)
-{
-    if (DAT_104bf8f8[index] != 0 && DAT_1021d138[index] == key)
-    {
-        DAT_1021f740[index] = frames;
-        return 0;
-    }
-    DAT_1021f740[index] = frames;
-    DAT_104bf8f8[index] = 1;
-    DAT_1021d138[index] = key;
-    return 0;
-}
+// FUN_1000d620 (KeyPrompt_Show) is the inline function in key_prompt.h.
 
 // Counts down the key prompt timers of all characters and hides expired prompts.
 extern "C" int FUN_1000d670(void)

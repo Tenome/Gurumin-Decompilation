@@ -25,6 +25,7 @@
 #include "enemy_chase_hop.h"
 #include "char_hikari.h"
 #include "npc_route_walk.h"
+#include "key_prompt.h"
 
 // Sight check of the watching variant (behaviour 4), as in Npc_PatrolRoute.
 #define WALK_SIGHT_RANGE 750.0f
@@ -110,12 +111,7 @@ extern "C" int FUN_100b2900(int index, int watchesPlayer)
         DAT_1020b430[index].state = WALK_STATE_TURN_TO_PLAYER;
         DAT_1020b430[index].wait = 0;
         FUN_1001b670(index, WALK_WAKE_RANGE, WALK_WAKE_EXCEPTIONS, behaviour, 2);
-        if (DAT_104bf8f8[index] == 0 || DAT_1021d138[index] != WALK_ALERT_PROMPT)
-        {
-            DAT_104bf8f8[index] = 1;
-            DAT_1021d138[index] = WALK_ALERT_PROMPT;
-        }
-        DAT_1021f740[index] = WALK_ALERT_PROMPT_FRAMES;
+        FUN_1000d620(index, WALK_ALERT_PROMPT, WALK_ALERT_PROMPT_FRAMES);
         float squaredDistance = (DAT_10db6ee8[index].matrix.GetTranslation() - DAT_118e6cb8).LengthSquared3();
         if (squaredDistance < WALK_ALERT_HEARING_RANGE_SQUARED || index < WALK_FIRST_ENEMY_SLOT)
         {

@@ -41,6 +41,7 @@
 #include "texture_object.h"
 #include "ui_vars.h"
 #include "vec4.h"
+#include "key_prompt.h"
 
 // The texture slots of the HUD sheets, all fields of the Game object.
 #define HUD_TEXTURE(field) DAT_118d0ba8[DAT_104b7200.field]
@@ -509,12 +510,7 @@ int Hud_DrawFrame(void)
         {
             if (DAT_104bfe1c == 0)
             {
-                if (DAT_104bf8f8[0] == 0 || DAT_1021d138[0] != 8)
-                {
-                    DAT_104bf8f8[0] = 1;
-                    DAT_1021d138[0] = 8;
-                }
-                DAT_1021f740[0] = 0x1e;
+                FUN_1000d620(0, 8, 0x1e);
             }
             DAT_104bfe7c = 0x1e;
         }
@@ -534,12 +530,7 @@ int Hud_DrawFrame(void)
             {
                 if (DAT_104bfe1c == 0)
                 {
-                    if (DAT_104bf8f8[0] == 0 || DAT_1021d138[0] != 0xb)
-                    {
-                        DAT_104bf8f8[0] = 1;
-                        DAT_1021d138[0] = 0xb;
-                    }
-                    DAT_1021f740[0] = 0x1e;
+                    FUN_1000d620(0, 0xb, 0x1e);
                 }
                 DAT_104bfe7c = 0x1e;
             }

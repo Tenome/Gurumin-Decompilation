@@ -166,6 +166,7 @@
 #include "item_dictionary.h"
 extern "C" int FUN_1008fea0(void);                          // 0x1008fea0 (drill_claws.cpp)
 #include "field_item_menu.h"
+#include "key_prompt.h"
 
 // Game mode of this update.
 #define FIELD_SLOT_COUNT 3                 // menu windows the game can have open at once
@@ -256,12 +257,7 @@ static __forceinline void CloseWindowIfOpen(int id)
 // Shows the key prompt over the player: cell `cell` of the prompt sheet for PROMPT_FRAMES frames.
 static __forceinline void ShowPlayerPrompt(int cell)
 {
-    if (DAT_104bf8f8[0] == 0 || DAT_1021d138[0] != cell)
-    {
-        DAT_104bf8f8[0] = 1;
-        DAT_1021d138[0] = cell;
-    }
-    DAT_1021f740[0] = PROMPT_FRAMES;
+    FUN_1000d620(0, cell, PROMPT_FRAMES);
 }
 
 // The held item is drawn at the player's left hand while the scene state DAT_104c00d0 is in the debris range, and

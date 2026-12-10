@@ -29,6 +29,7 @@
 #include "field_item_menu.h"
 #include "field_item_menu_draw.h"
 #include "app_calls_1003.h"
+#include "key_prompt.h"
 
 
 #define MAP_END_MENU_PAGE 1        // DAT_104c02bc: the system menu
@@ -566,12 +567,7 @@ int FieldItemMenu_Draw()
                 {
                     if (DAT_104bfe1c == 0)
                     {
-                        if (DAT_104bf8f8[0] == 0 || DAT_1021d138[0] != sheet + PROMPT_TALK)
-                        {
-                            DAT_104bf8f8[0] = 1;
-                            DAT_1021d138[0] = sheet + PROMPT_TALK;
-                        }
-                        DAT_1021f740[0] = PROMPT_FRAMES;
+                        FUN_1000d620(0, sheet + PROMPT_TALK, PROMPT_FRAMES);
                     }
                     if (DAT_104bfe8c != 4)
                         FUN_1003ad20(SOUND_PROMPT, 0, 1.0f);
@@ -582,12 +578,7 @@ int FieldItemMenu_Draw()
                 {
                     if (DAT_104bfe1c == 0)
                     {
-                        if (DAT_104bf8f8[0] == 0 || DAT_1021d138[0] != sheet + PROMPT_NAMED)
-                        {
-                            DAT_104bf8f8[0] = 1;
-                            DAT_1021d138[0] = sheet + PROMPT_NAMED;
-                        }
-                        DAT_1021f740[0] = PROMPT_FRAMES;
+                        FUN_1000d620(0, sheet + PROMPT_NAMED, PROMPT_FRAMES);
                     }
                     if (DAT_104bfe8c != 5)
                         FUN_1003ad20(SOUND_PROMPT, 0, 1.0f);

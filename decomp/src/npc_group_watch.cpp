@@ -23,6 +23,7 @@ typedef char check_walker[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "char_tables.h"
 #include "char_vars.h"
 #include "doppler_loops.h"
+#include "key_prompt.h"
 
 #define GROUP_FIRST_SLOT 0x3a
 #define GROUP_SLOT_LIMIT 0x5c
@@ -194,12 +195,7 @@ extern "C" int FUN_100b1800(int index)
                           GROUP_SIGHT_NEAR, 1)) != 0 ||
             DAT_10210b30[index] != 0)
         {
-            if (DAT_104bf8f8[index] == 0 || DAT_1021d138[index] != GROUP_ALARM_PROMPT)
-            {
-                DAT_104bf8f8[index] = 1;
-                DAT_1021d138[index] = GROUP_ALARM_PROMPT;
-            }
-            DAT_1021f740[index] = GROUP_ALARM_PROMPT_FRAMES;
+            FUN_1000d620(index, GROUP_ALARM_PROMPT, GROUP_ALARM_PROMPT_FRAMES);
             float distanceSquared = (DAT_10db6ee8[index].matrix.GetTranslation() - DAT_118e6cb8).LengthSquared3();
             if (distanceSquared < GROUP_FAR_SQUARED || index < GROUP_PLAYER_SLOTS)
             {

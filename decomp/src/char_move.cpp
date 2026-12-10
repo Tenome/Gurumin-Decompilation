@@ -53,6 +53,7 @@ extern "C" int FUN_100241e0(int index, float x, float y, float z)
 #include "char_hikari.h"
 #include "hikari_button.h"
 #include "field_item_menu.h"
+#include "key_prompt.h"
 #include "npc_route_walk.h"
 #include "partner_follow.h"
 #include "doppler_loops.h"
@@ -408,12 +409,7 @@ extern "C" int FUN_100b5550(int index)
                          DAT_10db6ee8[index].matrix.m[14], 0);
             FUN_1003ad20(0x20c, &position, 1.0f);
         }
-        if (DAT_104bf8f8[index] == 0 || DAT_1021d138[index] != 15)
-        {
-            DAT_104bf8f8[index] = 1;
-            DAT_1021d138[index] = 15;
-        }
-        DAT_1021f740[index] = 60;
+        FUN_1000d620(index, 15, 60);
     }
     if (DAT_1020b430[index].state == 0)
     {
@@ -841,12 +837,7 @@ int FUN_100b4f00(int index)
         DAT_10210b30[index] = 0;
         DAT_1020b430[index].state = 3;
         DAT_1020b430[index].wait = 0;
-        if (DAT_104bf8f8[index] == 0 || DAT_1021d138[index] != 15)
-        {
-            DAT_104bf8f8[index] = 1;
-            DAT_1021d138[index] = 15;
-        }
-        DAT_1021f740[index] = 60;
+        FUN_1000d620(index, 15, 60);
         DAT_10db6ee8[index].mode = 1;
     }
     if (DAT_1020b430[index].state == 0)

@@ -25,6 +25,7 @@ typedef char check_charrecord[sizeof(AnimModel) == 0x249c ? 1 : -1];
 #include "char_tables.h"
 
 #include "char_vars.h"
+#include "key_prompt.h"
 
 
 // 0x10047440 (Npc_PushCart). Finds the cart's wheel node ("EEQ_25" or "EEQ_25b"; with neither its state is
@@ -118,12 +119,7 @@ int FUN_10047440(int index)
     {
         float saved = DAT_10255160[index][0];
         float *angle = &DAT_10255160[index][0];
-        if (DAT_104bf8f8[index] == 0 || DAT_1021d138[index] != 15)
-        {
-            DAT_104bf8f8[index] = 1;
-            DAT_1021d138[index] = 15;
-        }
-        DAT_1021f740[index] = 60;
+        FUN_1000d620(index, 15, 60);
         DAT_10db6ee8[index].targetHeading = atan2f(player.x - self.x, player.y - self.y) + 3.1415f;
         FUN_10043cc0(index);
         int kind = DAT_10daaae8[index].kind;

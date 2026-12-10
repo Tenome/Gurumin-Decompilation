@@ -1577,3 +1577,11 @@ from the compiler. Seven scratch matches applied:
   original); FUN_10038520 draws everything after the IME label with DrawOutlined.
 - Npc_GreetWhenNear (FUN_1000d620 as an inline function) is left for round AZ: the inline body needs one shared
   definition with app_0008.cpp's out-of-line copy. Ideas: scratchpad/fable/IDEAS4.md.
+
+## Round AZ: FUN_1000d620 as one inline function (batch 490)
+- key_prompt.h holds the one definition of FUN_1000d620 (KeyPrompt_Show), inline; app_0008.cpp includes it and still
+  emits the out-of-line copy (MATCH). Npc_GreetWhenNear 0x100b5550 matches with its two prompt blocks as calls:
+  the constant-key calls expand in place, the computed-key ones stay calls, as in the original.
+- The written-out copies of the prompt block in field_item_menu_draw, field_update, hud_frame, npc_group_watch,
+  npc_route_walk, npc_sleep and npc_wheel are calls again (work/inlsweep.py): byte-neutral, Hud_DrawFrame 9341 ->
+  9327, FieldItemMenu_Draw 5936 -> 5933. npc_greet.cpp declares the prompt arrays with other bounds and was left.
