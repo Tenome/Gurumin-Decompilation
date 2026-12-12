@@ -94,6 +94,14 @@ ones, a space becomes a 5-pixel gap, and a red line marks the width of the longe
 characters the font does not have. *Export TSV* / *Import TSV* move all text to and from one spreadsheet-friendly
 file for translators. Details: [`TEXT.md`](TEXT.md).
 
+**Language packs.** Tick *Save as a language pack*, type a language name (letters, digits, space, `-`, `_`; "English"
+is the game's own language and reserved) and press *Load*. *Save* then writes the whole script as UTF-8 with a BOM to
+`<game>\languages\<Language>\text\bin\map.itm.txt` and `...\text\3ddata\<name>.itm.txt` (no `.itm`, no mod folder
+needed; the mod encodes the text itself). Any character of the Basic Multilingual Plane is accepted (á ñ ¿, Chinese,
+Korean); emoji are refused. The game font lacks most of them, so the preview shows a box and the warning says the
+mod draws them with a Windows font. Pick the language in the Enhanced Rendering launcher (More settings, Language,
+Text language). *Load* reads each script from the pack's `.itm.txt`, else its `.itm`, else the game's file.
+
 ## The file-type tabs
 Each type has its own tab for single files and whole folders, also outside a mod.
 

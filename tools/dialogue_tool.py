@@ -45,6 +45,11 @@ DIALOGUE_SPACE = "_____"
 HALF_TO_FONT = {"'": "’", '"': "”"}
 SCENE_TEXT = b",ZIM,"
 LINE_BREAK = b"\\n"     # written as backslash + n inside cutscene captions
+GAME_ENCODING = "cp932"
+LANGUAGE_ENCODING = "utf-8"     # in memory; language pack files on disk carry a BOM (utf-8-sig)
+RESERVED_LANGUAGES = ("english",)
+LANGUAGE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _-]*")
+MISSING_GLYPH_CHARACTER = "□"
 
 
 def game_name(path):
@@ -93,7 +98,7 @@ def string_spans(line, start, end):
         i = b + 1
 
 
-def char_table(plain):
+def char_table(plain, encoding=GAME_ENCODING):
     """speaker number -> (model base, Japanese name) from #CharTable."""
     rows, inside = {}, False
     for raw in plain.split(b"\n"):
@@ -103,7 +108,7 @@ def char_table(plain):
         elif line.startswith(b"#EndCharTable"):
             break
         elif inside and line[:1].isdigit():
-            parts = line.decode("cp932", "replace").split()
+            parts = line.decode(encoding, "replace").split()
             for i in range(2, len(parts) - 5):
                 if re.fullmatch(r"-?\d{4}", parts[i + 1]) and re.fullmatch(r"\d{6}", parts[i + 5]):
                     rows.setdefault(int(parts[0]), (parts[i].lower(), " ".join(parts[1:i])))
@@ -124,7 +129,7 @@ def speaker_names(plain):
     return names
 
 
-def parse(plain):
+def parse(plain, encoding=GAME_ENCODING):
     """Entries: dict(id, script, kind, speaker, spans=[(start, end) in plain], texts=[str])."""
     entries, script, section, offset = [], "", b"", 0
     for number, line in enumerate(plain.split(b"\n"), 1):
@@ -144,7 +149,7 @@ def parse(plain):
             continue
         end = code_part(line)
         if section in TABLE_SECTIONS:
-            entries += table_entries(line, start, end, section, number)
+            entries += table_entries(line, start, end, section, number, encoding)
             continue
         if section or b'"' not in line[:end]:
             continue
@@ -157,15 +162,15 @@ def parse(plain):
         speaker = ""
         if call.group(1) == b"Message":
             arg = re.match(rb"\s*([^,]*),", line[call.end():end])
-            speaker = arg.group(1).strip().decode("cp932", "replace") if arg else ""
+            speaker = arg.group(1).strip().decode(encoding, "replace") if arg else ""
         entries.append(dict(id="%s@%d" % (call.group(1).decode(), number), script=script,
                             kind=call.group(1).decode(), speaker=speaker,
-                            spans=[(start + a, start + b) for a, b in spans],
-                            texts=[line[a:b].decode("cp932", "replace") for a, b in spans]))
+                            spans=[(start + a, start + b) for a, b in spans], encoding=encoding,
+                            texts=[line[a:b].decode(encoding, "replace") for a, b in spans]))
     return entries
 
 
-def table_entries(line, start, end, section, number):
+def table_entries(line, start, end, section, number, encoding=GAME_ENCODING):
     tokens = [(m.start(), m.end()) for m in re.finditer(rb"[^ \t\r]+", line[:end])]
     if len(tokens) < 2 or not line[tokens[0][0]:tokens[0][1]].isdigit():
         return []
@@ -180,11 +185,11 @@ def table_entries(line, start, end, section, number):
     for (a, b), what in found:
         out.append(dict(id="%s.%s@%d" % (kind, what, number), script=line[tokens[0][0]:tokens[0][1]].decode(),
                         kind="%s %s" % (kind, what), speaker="", spans=[(start + a, start + b)],
-                        texts=[line[a:b].decode("cp932", "replace")], table=True))
+                        texts=[line[a:b].decode(encoding, "replace")], table=True, encoding=encoding))
     return out
 
 
-def parse_scene(plain, name):
+def parse_scene(plain, name, encoding=GAME_ENCODING):
     """Cutscene captions in a 3ddata\\*.itm scene script: '##frame,ZIM,text,seconds,-1,x,y' (\\n = next line)."""
     entries, offset = [], 0
     stem = os.path.splitext(name)[0]
@@ -197,11 +202,11 @@ def parse_scene(plain, name):
             continue
         a = len(fields[0]) + len(fields[1]) + 2
         b = len(body) - sum(len(f) + 1 for f in fields[-4:])
-        texts = [t.decode("cp932", "replace") for t in body[a:b].split(LINE_BREAK)]
+        texts = [t.decode(encoding, "replace") for t in body[a:b].split(LINE_BREAK)]
         speaker = re.match(r"(.+?)「", texts[0])
         entries.append(dict(id="ZIM@%d" % number, script="%s %s" % (stem, fields[0][2:].decode("ascii", "replace")),
                             kind="Subtitle", speaker=speaker.group(1) if speaker else "",
-                            spans=[(start + a, start + b)], texts=texts, joined=True, max_lines=3))
+                            spans=[(start + a, start + b)], texts=texts, joined=True, max_lines=3, encoding=encoding))
     return entries
 
 
@@ -209,9 +214,9 @@ def is_scene(plain):
     return plain.startswith(b"##") and SCENE_TEXT in plain
 
 
-def parse_file(plain, name):
+def parse_file(plain, name, encoding=GAME_ENCODING):
     """Entries of map.itm or of a cutscene script, each tagged with its file name."""
-    entries = parse(plain) if name.lower() == "map.itm" else parse_scene(plain, name)
+    entries = parse(plain, encoding) if name.lower() == "map.itm" else parse_scene(plain, name, encoding)
     for entry in entries:
         entry["file"] = name
     return entries
@@ -251,15 +256,22 @@ def game_text(text, table=False):
     return "".join(out)
 
 
-def encode_text(text, table=False):
-    """Bytes for the script; raises ValueError naming the characters Shift-JIS (and the font) does not have."""
+def encode_text(text, table=False, encoding=GAME_ENCODING):
+    """Bytes for the script. Game encoding: raises ValueError naming the characters Shift-JIS does not have.
+    Language pack (UTF-8): any character of the Basic Multilingual Plane; the mod draws what the game font lacks."""
     text = game_text(text, table)
     if "\n" in text or "\r" in text or (table and ("\t" in text)):
         raise ValueError("line breaks are not allowed inside one line")
-    bad = sorted({c for c in text if not can_encode(c)})
-    if bad:
-        raise ValueError("not in the game's character set: " + " ".join(bad))
-    return text.encode("cp932")
+    if encoding == GAME_ENCODING:
+        bad = sorted({c for c in text if not can_encode(c)})
+        if bad:
+            raise ValueError("not in the game's character set: " + " ".join(bad))
+    else:
+        outside_plane = sorted({c for c in text if ord(c) > 0xFFFF})
+        if outside_plane:
+            raise ValueError("characters outside the Basic Multilingual Plane (such as emoji) are not supported: "
+                             + " ".join(outside_plane))
+    return text.encode(encoding)
 
 
 def can_encode(c):
@@ -274,27 +286,81 @@ def apply(plain, changes):
     """changes: [(entry, [new texts])] -> new plain bytes. Checks the original text is still there."""
     edits = []
     for entry, texts in changes:
+        encoding = entry.get("encoding", GAME_ENCODING)
         if entry.get("joined"):
             (a, b), = entry["spans"]
-            if plain[a:b] != LINE_BREAK.join(t.encode("cp932", "replace") for t in entry["texts"]):
+            if plain[a:b] != LINE_BREAK.join(t.encode(encoding, "replace") for t in entry["texts"]):
                 raise ValueError("%s: the script changed since it was read" % entry["id"])
             lines = list(texts)
             while len(lines) > 1 and not lines[-1]:
                 lines.pop()
             if lines != entry["texts"]:
-                edits.append((a, b, LINE_BREAK.join(encode_text(t) for t in lines)))
+                edits.append((a, b, LINE_BREAK.join(encode_text(t, False, encoding) for t in lines)))
             continue
         for (a, b), old, new in zip(entry["spans"], entry["texts"], texts):
-            if plain[a:b].decode("cp932", "replace") != old:
+            if plain[a:b].decode(encoding, "replace") != old:
                 raise ValueError("%s: the script changed since it was read" % entry["id"])
             if new != old:
-                edits.append((a, b, encode_text(new, entry.get("table", False))))
+                edits.append((a, b, encode_text(new, entry.get("table", False), encoding)))
     out, last = [], 0
     for a, b, data in sorted(edits):
         out += [plain[last:a], data]
         last = b
     out.append(plain[last:])
     return b"".join(out)
+
+
+# ---- language packs ----------------------------------------------------------------------------------------
+
+def check_language_name(name):
+    """The name as typed, or ValueError when it cannot be a folder name of a language pack."""
+    name = name.strip()
+    if not LANGUAGE_NAME.fullmatch(name):
+        raise ValueError("The language name may contain only letters, digits, spaces, '-' and '_'.")
+    if name.lower() in RESERVED_LANGUAGES:
+        raise ValueError("'%s' is the game's own language; choose another name." % name)
+    return name
+
+
+def language_text_root(game_dir, language):
+    return os.path.join(game_dir, "languages", check_language_name(language), "text")
+
+
+def language_text_path(game_dir, language, rel):
+    """<game>\\languages\\<Language>\\text\\<sub folder>\\<game file name>.txt for a game file's relative path."""
+    return os.path.join(language_text_root(game_dir, language), rel + ".txt")
+
+
+def utf8_plain_from_game(plain):
+    """A game script (Shift-JIS bytes) as UTF-8 bytes of the same text."""
+    return plain.decode(GAME_ENCODING, "replace").encode(LANGUAGE_ENCODING)
+
+
+def utf8_plain_from_file(data):
+    """Text of a translator's file as UTF-8 bytes: UTF-8 (with or without BOM) or else Shift-JIS."""
+    try:
+        return data.decode("utf-8-sig").encode(LANGUAGE_ENCODING)
+    except UnicodeDecodeError:
+        return utf8_plain_from_game(data)
+
+
+def load_language_plain(game_dir, language, rel):
+    """(UTF-8 plain script, where it came from): the pack's .itm.txt, else its .itm, else the game's file."""
+    text_path = language_text_path(game_dir, language, rel)
+    if os.path.isfile(text_path):
+        return utf8_plain_from_file(open(text_path, "rb").read()), text_path
+    packed_path = text_path[:-len(".txt")]
+    if os.path.isfile(packed_path):
+        return utf8_plain_from_game(load_plain(packed_path)), packed_path
+    game_path = os.path.join(game_dir, rel)
+    return utf8_plain_from_game(load_plain(game_path)), game_path
+
+
+def save_language_plain(plain, path):
+    """Write a UTF-8 script as a language pack text file (UTF-8 with BOM)."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(plain.decode(LANGUAGE_ENCODING).encode("utf-8-sig"))
 
 
 # ---- font and layout ---------------------------------------------------------------------------------------
@@ -326,7 +392,7 @@ class Font:
 
 def layout(text, font):
     """[(x, code)] glyph positions and the line width in pixels, following the game's formatter."""
-    data = game_text(text).encode("cp932", "replace")
+    data = "".join(c if can_encode(c) else MISSING_GLYPH_CHARACTER for c in game_text(text)).encode(GAME_ENCODING)
     glyphs, x, i = [], 0, 0
     while i < len(data):
         c = chr(data[i]) if data[i] < 0x80 else ""
@@ -351,8 +417,11 @@ def layout(text, font):
 
 
 def missing_glyphs(text, font):
-    return sorted({bytes([code >> 8, code & 0xFF]).decode("cp932", "replace")
-                   for _x, code in layout(text, font)[0] if not font.has(code)})
+    """Characters the game font cannot draw (a language pack's mod draws those with a Windows font)."""
+    not_in_shift_jis = {c for c in game_text(text) if not can_encode(c)}
+    lacking = {bytes([code >> 8, code & 0xFF]).decode(GAME_ENCODING, "replace")
+               for _x, code in layout(text, font)[0] if not font.has(code)}
+    return sorted(not_in_shift_jis | (lacking - {MISSING_GLYPH_CHARACTER}))
 
 
 def longest_line(entries, font, kind="Message"):
@@ -388,7 +457,7 @@ def speaker_label(entry, names):
     return names.get(int(speaker), "") if re.fullmatch(r"-?\d+", speaker) else ""
 
 
-def export_tsv(sources, path):
+def export_tsv(sources, path, encoding=GAME_ENCODING):
     names = {}
     for name, _rel, plain in sources:
         if name.lower() == "map.itm":
@@ -397,7 +466,7 @@ def export_tsv(sources, path):
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("\t".join(HEADER) + "\n")
         for name, _rel, plain in sources:
-            for e in parse_file(plain, name):
+            for e in parse_file(plain, name, encoding):
                 texts = (e["texts"] + [""] * 4)[:4]
                 f.write("\t".join([name, e["id"], e["script"], e["kind"], e["speaker"], speaker_label(e, names)]
                                   + [tsv_cell(t) for t in texts]) + "\n")
@@ -405,9 +474,9 @@ def export_tsv(sources, path):
     return count
 
 
-def import_tsv(sources, path):
+def import_tsv(sources, path, encoding=GAME_ENCODING):
     """{game name: (new plain, changed entries)} for the files whose text changed."""
-    entries = {(name, e["id"]): e for name, _rel, plain in sources for e in parse_file(plain, name)}
+    entries = {(name, e["id"]): e for name, _rel, plain in sources for e in parse_file(plain, name, encoding)}
     changes = {}
     with open(path, encoding="utf-8-sig") as f:
         header = f.readline().rstrip("\n").split("\t")

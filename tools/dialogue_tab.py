@@ -2,7 +2,9 @@
 
 Covers bin\\map.itm (dialogue boxes, messages, menu choices, names) and the cutscene subtitles in 3ddata\\*.itm.
 Edits go to the mod's editable copies (edit\\...\\<file>.itm.txt, the files the Mod tab exports), so the Mod tab's
-status and repackaging work as for any other file. The preview draws each line with the game's own font
+status and repackaging work as for any other file. In language-pack mode they go to
+<game>\\languages\\<Language>\\text\\<sub folder>\\<file>.itm.txt instead, as UTF-8 with a BOM and with any
+character of the Basic Multilingual Plane (the mod draws what the game font lacks). The preview draws each line with the game's own font
 (ddfont8.dat) and the game's text rules, at 2x.
 """
 import os
@@ -19,6 +21,8 @@ TEXT_RGB = (255, 255, 255)
 LIMIT_RGB = (220, 60, 60)
 PAD = 6
 LIMIT_KINDS = ("Message", "Subtitle")
+LANGUAGE_HELP = ("Saves into <game>\\languages\\<Language>\\text. Pick the language in the Enhanced Rendering launcher "
+                 "(More settings, Language, Text language). Letters beyond Shift-JIS are fine.")
 
 
 def fold(text):
@@ -39,6 +43,7 @@ class DialogueTab:
         self.font = None
         self.limits = {}
         self.current = None
+        self.pack_language = None   # language pack name while loaded in language-pack mode, else None
         self._build()
 
     # ---- layout ------------------------------------------------------------------------------------------
@@ -55,11 +60,22 @@ class DialogueTab:
         top.pack(fill="x", padx=8)
         ttk.Button(top, text="Load", command=self.load).pack(side="left", padx=3)
         ttk.Button(top, text="Save", command=lambda: self.save(False)).pack(side="left", padx=3)
-        ttk.Button(top, text="Save and repackage", command=lambda: self.save(True)).pack(side="left", padx=3)
+        self.repackage_button = ttk.Button(top, text="Save and repackage", command=lambda: self.save(True))
+        self.repackage_button.pack(side="left", padx=3)
         ttk.Button(top, text="Export TSV...", command=self.export_tsv).pack(side="left", padx=3)
         ttk.Button(top, text="Import TSV...", command=self.import_tsv).pack(side="left", padx=3)
         self.status = ttk.Label(top, text="Press Load (needs the game folder and a mod folder).")
         self.status.pack(side="left", padx=8)
+
+        target = ttk.Frame(tab)
+        target.pack(fill="x", padx=8, pady=(4, 0))
+        self.language_mode = tk.BooleanVar(value=False)
+        ttk.Checkbutton(target, text="Save as a language pack", variable=self.language_mode,
+                        command=self._language_mode_changed).pack(side="left")
+        ttk.Label(target, text="Language").pack(side="left", padx=(8, 2))
+        self.language_name = tk.StringVar(value="")
+        ttk.Entry(target, textvariable=self.language_name, width=18).pack(side="left")
+        ttk.Label(target, text=LANGUAGE_HELP, wraplength=620, justify="left").pack(side="left", padx=8)
 
         filters = ttk.Frame(tab)
         filters.pack(fill="x", padx=8, pady=4)
@@ -122,27 +138,57 @@ class DialogueTab:
 
     # ---- loading and saving ------------------------------------------------------------------------------
 
+    def _language_mode_changed(self):
+        if self.sources:
+            self.status.config(text="Press Load to switch between a mod folder and a language pack.")
+        self.repackage_button.state(["disabled"] if self.language_mode.get() else ["!disabled"])
+
+    def _language_to_load(self):
+        """The language pack name when language-pack mode is chosen (None otherwise); ValueError when it is invalid."""
+        if not self.language_mode.get():
+            return None
+        return dialogue_tool.check_language_name(self.language_name.get())
+
+    @property
+    def encoding(self):
+        return dialogue_tool.LANGUAGE_ENCODING if self.pack_language else dialogue_tool.GAME_ENCODING
+
     def load(self):
         app = self.app
-        if not app._mod_ready():
+        try:
+            language = self._language_to_load()
+        except ValueError as exc:
+            messagebox.showwarning("Dialogue", str(exc))
+            return
+        if language:
+            if not app.require(("game folder", app.game_dir())):
+                return
+        elif not app._mod_ready():
             return
         game = app.game_dir()
         if not os.path.isfile(os.path.join(game, "bin", "map.itm")):
             messagebox.showwarning("Dialogue", "bin\\map.itm not found in the game folder.")
             return
+        self.pack_language = language
         self.sources, self.original, self.pending = {}, {}, {}
         originals = []
         for name, rel in dialogue_tool.text_files(game):
             game_path = os.path.join(game, rel)
-            edit_file = app.edit_path_for(game_path, self.kind)
-            original = dialogue_tool.load_plain(game_path)
-            plain = open(edit_file, "rb").read() if os.path.isfile(edit_file) else original
+            game_plain = dialogue_tool.load_plain(game_path)
+            if language:
+                original = dialogue_tool.utf8_plain_from_game(game_plain)
+                edit_file = dialogue_tool.language_text_path(game, language, rel)
+                plain = dialogue_tool.load_language_plain(game, language, rel)[0]
+            else:
+                original = game_plain
+                edit_file = app.edit_path_for(game_path, self.kind)
+                plain = open(edit_file, "rb").read() if os.path.isfile(edit_file) else original
             self.sources[name] = dict(rel=rel, game_path=game_path, edit_file=edit_file, plain=plain)
-            for e in dialogue_tool.parse_file(original, name):
+            for e in dialogue_tool.parse_file(original, name, self.encoding):
                 self.original[self.key(e)] = e["texts"]
                 originals.append(e)
             if name.lower() == "map.itm":
-                self.names = dialogue_tool.speaker_names(original)
+                self.names = dialogue_tool.speaker_names(game_plain)
         self.font = self._load_font()
         self.limits = {k: dialogue_tool.longest_line(originals, self.font, k) for k in LIMIT_KINDS} if self.font else {}
         self._parse_all()
@@ -153,9 +199,9 @@ class DialogueTab:
         self.fill()
 
     def _load_font(self):
-        for path in (os.path.join(self.app.mod_dir(), "out", "3ddata", "ddfont8.dat"),
-                     os.path.join(self.app.game_dir(), "3ddata", "ddfont8.dat")):
-            if os.path.isfile(path):
+        mod_font = os.path.join(self.app.mod_dir(), "out", "3ddata", "ddfont8.dat") if self.app.mod_dir() else ""
+        for path in (mod_font, os.path.join(self.app.game_dir(), "3ddata", "ddfont8.dat")):
+            if path and os.path.isfile(path):
                 return dialogue_tool.Font(path)
         return None
 
@@ -166,7 +212,7 @@ class DialogueTab:
     def _parse_all(self):
         self.entries = []
         for name, source in self.sources.items():
-            self.entries += dialogue_tool.parse_file(source["plain"], name)
+            self.entries += dialogue_tool.parse_file(source["plain"], name, self.encoding)
         self.by_key = {self.key(e): e for e in self.entries}
         changed = sum(1 for e in self.entries if self.original.get(self.key(e)) != e["texts"])
         self.status.config(text="%d entries in %d files, %d changed from the game." % (
@@ -176,6 +222,10 @@ class DialogueTab:
         """Write a file's edited text into the mod's edit folder (exporting the original first if needed)."""
         source = self.sources[name]
         edit_file = source["edit_file"]
+        if self.pack_language:
+            dialogue_tool.save_language_plain(plain, edit_file)
+            source["plain"] = plain
+            return
         if not os.path.isfile(edit_file):
             os.makedirs(os.path.dirname(edit_file), exist_ok=True)
             with open(edit_file, "wb") as f:
@@ -206,14 +256,15 @@ class DialogueTab:
         self.pending = {}
         self._parse_all()
         self.fill()
-        if repackage:
+        if repackage and not self.pack_language:
             for name, source in self.sources.items():
                 if os.path.isfile(source["edit_file"]):
                     out = self.app.out_path_for(source["edit_file"], self.kind)
                     os.makedirs(os.path.dirname(out), exist_ok=True)
                     dialogue_tool.save_plain(source["plain"], out, name)
                     self.app.log("repackaged %s -> %s\n" % (source["edit_file"], out))
-        self.app.refresh_mod_list()
+        if not self.pack_language:
+            self.app.refresh_mod_list()
 
     def _source_list(self):
         return [(name, s["rel"], s["plain"]) for name, s in self.sources.items()]
@@ -224,7 +275,7 @@ class DialogueTab:
         path = filedialog.asksaveasfilename(defaultextension=".tsv", initialfile="gurumin_text.tsv",
                                             filetypes=[("Tab-separated text", "*.tsv")])
         if path:
-            count = dialogue_tool.export_tsv(self._source_list(), path)
+            count = dialogue_tool.export_tsv(self._source_list(), path, self.encoding)
             self.app.log("%d entries -> %s\n" % (count, path))
 
     def import_tsv(self):
@@ -234,7 +285,7 @@ class DialogueTab:
         if not path:
             return
         try:
-            changed = dialogue_tool.import_tsv(self._source_list(), path)
+            changed = dialogue_tool.import_tsv(self._source_list(), path, self.encoding)
         except ValueError as exc:
             messagebox.showwarning("Dialogue", str(exc))
             return
@@ -322,7 +373,7 @@ class DialogueTab:
             return
         try:
             for text in texts:
-                dialogue_tool.encode_text(text, entry.get("table", False))
+                dialogue_tool.encode_text(text, entry.get("table", False), self.encoding)
         except ValueError as exc:
             if not quiet:
                 messagebox.showwarning("Dialogue", str(exc))
@@ -387,13 +438,14 @@ class DialogueTab:
                 notes.append("line %d is %d px wide; the longest %s line in the game is %d px"
                              % (n, w, entry["kind"].lower(), limit))
             try:
-                dialogue_tool.encode_text(text, table)
+                dialogue_tool.encode_text(text, table, self.encoding)
             except ValueError as exc:
                 notes.append("line %d: %s" % (n, exc))
                 continue
             missing = dialogue_tool.missing_glyphs(text, self.font)
             if missing:
-                notes.append("line %d: the font has no glyph for %s" % (n, " ".join(missing)))
+                suffix = "; in game the mod draws it with a Windows font" if self.pack_language else ""
+                notes.append("line %d: the font has no glyph for %s%s" % (n, " ".join(missing), suffix))
         if limit:
             notes.append("Red line: the longest %s line in the game (%d px)." % (entry["kind"].lower(), limit))
         self.info.config(text="\n".join(notes))

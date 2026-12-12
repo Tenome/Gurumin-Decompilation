@@ -60,3 +60,9 @@ python tools/mod_install.py install my_translation "C:\Games\Gurumin" my_transla
 ```
 The TSV (UTF-8) has one row per entry: file, id, script, kind, speaker, speaker name, text1 to text4. Change only the
 text columns. `import` writes only the files whose text changed, in the game's layout (`bin\`, `3ddata\`).
+
+## Language packs (GUI Dialogue tab)
+The tab's language-pack mode saves each changed script whole as UTF-8 with BOM to
+`<game>\languages\<Language>\text\<bin|3ddata>\<game file name>.txt` and accepts any BMP character. The game's
+text rules (full-width forms, `_____` for a space, control codes) still apply to ASCII. Test:
+`python tools/test_dialogue_language.py <game folder>` (works on a temporary copy).
