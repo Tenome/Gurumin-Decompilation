@@ -256,10 +256,34 @@ def game_text(text, table=False):
     return "".join(out)
 
 
-def encode_text(text, table=False, encoding=GAME_ENCODING):
+# ASCII the English game's text drawing (game.exe 0x7a2790) reads as one byte; any other byte starts a two-byte
+# character (Gurumin Enhanced Rendering, menu_text_rules.hpp singleByteGameCharacter).
+ENGLISH_SINGLE_BYTE = set("abcdefghijklmnopqrstuvwxyz" "ABCDEFGHIJKLMNOPQRSTUVWXYZ" "0123456789" " -.:!?<>()|^'_[")
+
+
+def english_game_text(text, subtitle=False):
+    """Text as the English game's scripts write it (language packs). Dialogue and tables: a space is the
+    full-width space and a comma '，' (as in the English map.itm). Subtitles: the space stays and a comma is '^'
+    (their fields are separated by commas). Other ASCII the game would read as two bytes becomes full-width."""
+    out = []
+    for c in text:
+        if c == ",":
+            c = "^" if subtitle else "，"
+        elif c == " ":
+            c = " " if subtitle else "　"
+        elif c == '"':
+            c = HALF_TO_FONT[c]  # a straight quote would end the script string
+        elif "!" <= c <= "~" and c not in ENGLISH_SINGLE_BYTE:
+            c = chr(ord(c) + 0xFEE0)
+        out.append(c)
+    return "".join(out)
+
+
+def encode_text(text, table=False, encoding=GAME_ENCODING, subtitle=False):
     """Bytes for the script. Game encoding: raises ValueError naming the characters Shift-JIS does not have.
-    Language pack (UTF-8): any character of the Basic Multilingual Plane; the mod draws what the game font lacks."""
-    text = game_text(text, table)
+    Language pack (UTF-8, the English game): any character of the Basic Multilingual Plane, written with the
+    English game's text rules; the mod draws what the game font lacks."""
+    text = english_game_text(text, subtitle) if encoding == LANGUAGE_ENCODING else game_text(text, table)
     if "\n" in text or "\r" in text or (table and ("\t" in text)):
         raise ValueError("line breaks are not allowed inside one line")
     if encoding == GAME_ENCODING:
@@ -295,7 +319,7 @@ def apply(plain, changes):
             while len(lines) > 1 and not lines[-1]:
                 lines.pop()
             if lines != entry["texts"]:
-                edits.append((a, b, LINE_BREAK.join(encode_text(t, False, encoding) for t in lines)))
+                edits.append((a, b, LINE_BREAK.join(encode_text(t, False, encoding, subtitle=True) for t in lines)))
             continue
         for (a, b), old, new in zip(entry["spans"], entry["texts"], texts):
             if plain[a:b].decode(encoding, "replace") != old:

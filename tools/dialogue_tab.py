@@ -373,7 +373,8 @@ class DialogueTab:
             return
         try:
             for text in texts:
-                dialogue_tool.encode_text(text, entry.get("table", False), self.encoding)
+                dialogue_tool.encode_text(text, entry.get("table", False), self.encoding,
+                                          subtitle=entry["kind"] == "Subtitle")
         except ValueError as exc:
             if not quiet:
                 messagebox.showwarning("Dialogue", str(exc))
@@ -438,7 +439,7 @@ class DialogueTab:
                 notes.append("line %d is %d px wide; the longest %s line in the game is %d px"
                              % (n, w, entry["kind"].lower(), limit))
             try:
-                dialogue_tool.encode_text(text, table, self.encoding)
+                dialogue_tool.encode_text(text, table, self.encoding, subtitle=entry["kind"] == "Subtitle")
             except ValueError as exc:
                 notes.append("line %d: %s" % (n, exc))
                 continue

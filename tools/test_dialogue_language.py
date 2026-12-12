@@ -77,7 +77,11 @@ def run(scratch):
         assert "¿" in str(exc) and "Ñ" in str(exc), exc
     else:
         raise SystemExit("mod mode accepted characters Shift-JIS lacks")
-    assert dt.encode_text(SPANISH_LINE, False, "utf-8").decode("utf-8") == dt.game_text(SPANISH_LINE)
+    # The English game's rules: dialogue spaces and commas full-width, subtitle commas '^' (fields are comma
+    # separated), letters and the punctuation the game reads as one byte unchanged.
+    assert dt.encode_text(SPANISH_LINE, False, "utf-8").decode("utf-8") == "¿Qué\u3000tal，\u3000Parin?\u3000¡Ñandú!"
+    assert dt.encode_text(SPANISH_LINE, False, "utf-8", subtitle=True).decode("utf-8") == "¿Qué tal^ Parin? ¡Ñandú!"
+    assert dt.encode_text('Say "hi"; it\'s 1-2.', False, "utf-8").decode("utf-8") == "Say\u3000”hi”；\u3000it's\u30001-2."
     for refused in ("emoji \U0001F600", "two\nlines"):
         try:
             dt.encode_text(refused, False, "utf-8")
@@ -101,7 +105,8 @@ def run(scratch):
         assert len(entries_before) == len(entries_after)
         different = [(b, a) for b, a in zip(entries_before, entries_after) if b["texts"] != a["texts"]]
         assert len(different) == 1, (name, len(different))
-        assert different[0][1]["texts"][0] == dt.game_text(SPANISH_LINE)
+        subtitle = different[0][1]["kind"] == "Subtitle"
+        assert different[0][1]["texts"][0] == dt.english_game_text(SPANISH_LINE, subtitle)
         assert before.count(b"\n") == after.count(b"\n")
         game_plain = dt.load_plain(os.path.join(scratch, rel))
         assert unchanged_lines_match_game(after, game_plain, different[0][1]), name
