@@ -15,6 +15,6 @@ int Enemy_WanderHopAndSpit(int index);
 
 extern "C" int FUN_10015860(Vec4 pos);
 extern "C" int FUN_100242c0(int index, Vec4 *ground, float depth, int fromHead, int testOnly, const Vec4 *offset);   // Char_ProbeAhead
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner, int value, int frame, const Matrix4 *matrix, const EffectOptions *options);
+int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner, int value, int frame, const Matrix4 *matrix, const EffectOptions *options);
 
 #endif

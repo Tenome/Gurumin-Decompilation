@@ -248,9 +248,8 @@ extern "C" int FUN_1005def0(void)
         DAT_10daaae8[slot].stats[STAT_HEALTH] = health;
         DAT_10daaae8[slot].stats[STAT_EFFECT_PARAM] = DAT_10daaae8[slot].stats[STAT_EFFECT_PARAM] * percentStat3 / PERCENT;
         DAT_10daaae8[slot].stats[STAT_VALUE_4] = DAT_10daaae8[slot].stats[STAT_VALUE_4] * percentStat4 / PERCENT;
-        DAT_10daaae8[slot].stats[STAT_SCRIPT_CODE] = scriptCode;
         DAT_10daaae8[slot].coins = DAT_10daaae8[slot].coins * percentCoins / PERCENT;
-        memset(&DAT_1020b430[slot], 0, sizeof(CharState));
+        DAT_10daaae8[slot].stats[STAT_SCRIPT_CODE] = scriptCode;
         DAT_10210d30[slot] = 0;
         DAT_104686b0[slot] = 0;
         DAT_1020d4c0[slot] = 0;
@@ -259,6 +258,7 @@ extern "C" int FUN_1005def0(void)
         DAT_103153b0[slot] = 0;
         DAT_10218fc0[slot] = 0;
         DAT_10210b30[slot] = 0;
+        memset(&DAT_1020b430[slot], 0, sizeof(CharState));
         float zeroPosition = 0;
         DAT_10daaae8[slot].stats[STAT_VARIANT] = variant;
         DAT_10467ba0[slot] = 0;
@@ -374,7 +374,8 @@ extern "C" int FUN_1005def0(void)
         DAT_10db6ee8[record.slot].root->M_10194630(0, NODE_MASK_SHADOW);
         DAT_10db6ee8[record.slot].root->M_101946b0(NODE_VALUE_FF, NODE_MASK_ALL);
         DAT_10db6ee8[record.slot].root->M_10194730(NODE_VALUE_ACTOR, NODE_MASK_ALL);
-        memset(&DAT_1020b430[record.slot], 0, sizeof(CharState));
+        for (int word = 0; word < 0x10; word++)
+            DAT_1020b430[record.slot].words[word] = 0;
         DAT_10210b30[record.slot] = 0;
         DAT_10254090[record.slot] = 1;
     }

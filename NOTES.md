@@ -1667,3 +1667,19 @@ from the compiler. Seven scratch matches applied:
 - Fable round 6 (scratchpad/fable/ready6/linkage): FUN_1001b670 declared and defined without `extern "C"` matches
   Npc_GestureWithNeighbour 0x100b9150 (27 bytes off before): under /GX a C++ callee may throw, which changes the
   caller's stack slots. IDEAS6 has the tree-wide what-if (all FUN_ functions as C++).
+## Round BD: linkage of single callees, Fable round 5 leads (batch 496)
+- IDEAS6 all-C++ what-if rerun on a quiet tree (Fable baseline of 2026-12-16, TAG _jp): 1036 declarations, 0
+  matches gained or lost beyond batch 495's; not merged tree-wide. Three open functions moved, each by one callee
+  (bisected with `ONLY=... TAG=... work/linkage.py`); those callees are now C++ functions:
+  FUN_1001d8b0 (hop_spit_enemy.h, char_effects.cpp) for Enemy_PounceAndBreathe (struct 47 -> 43),
+  FUN_10043cc0 (npc_route_walk.h, char_reset.cpp) for FUN_100460d0 (1644 -> 1339 bytes), FUN_1013f8f0
+  (game_main.h, engine_1013e.cpp) for Game_Main; Script_SceneCommand also moves (struct 1834 -> 1828).
+- Script_SceneCommand case 0x7558 tests the wave-entry position DAT_104c4438[i].x (a wrong member before), which
+  also fixes the loop base of IDEAS5 2j.1.
+- Field_Update's 2j.1 base: the original clears 0x1020c2b0..0x1020c370 as one table of 16-word rows in a loop
+  (stores at -0x40/0/+0x40); the tree has three declarations over that block (dodge_game.h int, soccer_ai.h int[8],
+  ui_vars.h DAT_1020c330), so it needs a header round first.
+- Map_PlaceCharacters: struct 12 -> 5, aligned 88 -> 40 lines (the CharState memset after the eight zero stores,
+  coins before the script code store, the actor clear as a word loop); left: loop-local slots and two byte stores.
+- Enemy_StalkAndDashSlash: the slot order follows the order in which each local's reference count reaches 4;
+  `delta` reaches it first at the scale block; no honest source moves it (open.tsv D4).

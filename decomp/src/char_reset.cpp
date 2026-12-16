@@ -25,7 +25,7 @@
 // the screen to white over 15 frames. The AI state, the start vectors and the pose entry are cleared, a few flags
 // are reset, the group timer is set to 16 and the character is marked in play. Then FUN_100404e0 is called with the
 // four fields of its packed value (BB, CC, DD, AA) and FUN_1001b0a0 with zeros. Returns 0.
-extern "C" int FUN_10043cc0(int index)
+int FUN_10043cc0(int index)
 {
     if (DAT_10daaae8[index].kind == 0x62 && (DAT_1020b430[index].behaviour == 11 || DAT_1020b430[index].behaviour == 12))
         FUN_1000ec70(15, 1.0f, 1.0f, 1.0f, 1.0f);

@@ -10,7 +10,7 @@
 extern "C" int FUN_100b2900(int index, int watchesPlayer);
 
 // 0x10043cc0 (Char_ResetState): puts the character back to its initial behaviour state.
-extern "C" int FUN_10043cc0(int index);
+int FUN_10043cc0(int index);
 
 // 0x10043e20 (Char_CanSee): 1 when `eye` lies within `range` of `target` and inside the view cone of `angleRange`
 // around `heading` (or within `nearRange`), with no wall between when `checkWalls` is set.

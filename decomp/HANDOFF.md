@@ -87,13 +87,15 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
   it: normalise to LF, replace, write back with the file's own ending).
 
 ## Open leads (in the order I would take them)
-0. **IDEAS6 linkage lead (Fable round 6):** under /GX an `extern "C"` callee counts as never throwing, so a callee's
+0. **IDEAS6 linkage lead (Fable round 6; tree-wide what-if rerun in round BD: no gain, not merged):** under /GX an `extern "C"` callee counts as never throwing, so a callee's
    linkage changes the caller's stack slots. Batch 495 merged one case: FUN_1001b670 (npc_route_walk.h,
    char_proximity.cpp) declared as C++ gave Npc_GestureWithNeighbour 0x100b9150 its match (Npc_PerformTricks moved 6
    bytes). IDEAS6's what-if declaring all 1038 `FUN_` functions as C++ gave one match and no losses, but its
    baseline predates 14 edits of batches 494-495: rerun it on a quiet tree (no lanes running) before any tree-wide
    change, and apply only the declarations whose callers the what-if shows moving.
-1. **Map_PlaceCharacters 0x1005def0** (map_place_characters.cpp): 458 byte diffs, 88 aligned lines (was 852 / 201).
+1. **Map_PlaceCharacters 0x1005def0** (map_place_characters.cpp): struct 5, 40 aligned lines after round BD (NOTES
+   "Round BD"; left: loop-local stack slots, two byte zero stores via al). Older notes below.
+   Before round BD: 458 byte diffs, 88 aligned lines (was 852 / 201).
    ready5 patch applied (record reference bound after the map and condition tests, strcpy, floor as a
    conditional) and the coin scaling moved before the CharState memset (round BC lane C1). Left: stack slots of the
    loop locals, and the zero stores after the memset (original uses eax; ours promotes `xor edi,edi` and pushes edi
@@ -120,7 +122,8 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
    `work/va_bisect.py` finds the callee that matters.
 7. **Inline helpers still written out:** `work/census.py`, `work/census_open.out`; npc_greet.cpp's own prompt
    arrays (it declares them with other bounds than key_prompt.h).
-8. **Game header round:** W3 blockers in NOTES "Round AW" (pad regions, duplicate types, the DAT_104b7200 half).
+8. **Game header round** (also the block 0x1020c2b0..0x1020c370 as one table of 16-word rows for Field_Update,
+   NOTES "Round BD"): W3 blockers in NOTES "Round AW" (pad regions, duplicate types, the DAT_104b7200 half).
 9. **Vec4/ParamVector:** 0x101acc20 is Vec4's copy assignment (we call it `Vec4::Copy`, void). `ParamVector`
    (char_slot.h, CharSlot::position) exists because CharSlot's implicit copy calls it; it has a declared default
    constructor (alias row of 0x101ac990) since batch 494. Merging it into Vec4 needs Vec4's copy modelled as

@@ -76,7 +76,7 @@ extern "C" HICON DAT_10f657c0;  // the window icon
 #include "engine_library.h"
 extern "C" int FUN_1013dfc0(char *path, const char *userName, const char *suffix, const char *appDllPath);
 extern "C" int FUN_1013e0c0(const char *path);                  // Path_CreateDirectories
-extern "C" void FUN_1013f8f0(const char *text, int index);      // SetStringSlot
+void FUN_1013f8f0(const char *text, int index);      // SetStringSlot
 extern "C" void FUN_1013f950(const char *dir);                  // SetDataDir
 extern "C" int FUN_1000beb0(void);                              // TestDat_Load
 extern "C" int FUN_1013eeb0(void);                              // TextureManager: FrameTimer_Reset (`this` unused)

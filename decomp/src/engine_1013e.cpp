@@ -80,7 +80,7 @@ extern "C" int FUN_1013ef00(void)
 }
 
 // Sets the name of data folder `index` (used by FUN_1013f8a0 to build paths).
-extern "C" void FUN_1013f8f0(const char *text, int index)
+void FUN_1013f8f0(const char *text, int index)
 {
     strcpy(DAT_10202b40[index], text);
 }

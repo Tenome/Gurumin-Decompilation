@@ -19,7 +19,7 @@
 #include "hop_spit_enemy.h"
 
 // Starts effect `effect` at `position` for character slot `index` and records its handle in that slot.
-extern "C" int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner, int value, int frame, const Matrix4 *matrix, const EffectOptions *options)
+int FUN_1001d8b0(int index, int effect, Vec4 position, int parent, int unused, const Matrix4 *owner, int value, int frame, const Matrix4 *matrix, const EffectOptions *options)
 {
     DAT_10daaa80.Start(effect, position, parent, unused, owner, value, frame, matrix, options, &DAT_10219770[index]);
     return 0;

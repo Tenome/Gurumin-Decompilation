@@ -679,7 +679,7 @@ int Script_SceneCommand(int id, int value)
     {
         for (int i = SLOT_FIRST_PEOPLE; i < SLOT_END_PEOPLE; i++)
         {
-            if (DAT_1021f3c0[i] == 3 && DAT_10db6ee8[i].root != 0 && DAT_10db6ee8[i].matrix.translation.x > -50000.0f &&
+            if (DAT_1021f3c0[i] == 3 && DAT_10db6ee8[i].root != 0 && DAT_104c4438[i].x > -50000.0f &&
                 DAT_10210d30[i] == 0 && DAT_10daaae8[i].kind != 0xe && DAT_10daaae8[i].kind != 0xf &&
                 DAT_10daaae8[i].kind != 5)
             {
