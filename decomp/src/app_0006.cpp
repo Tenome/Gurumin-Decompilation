@@ -46,7 +46,13 @@ int Game::CloseWindow(int id)
 // are cleared (with their result pointers). Returns `id`.
 int Game::OpenWindow(int id, int x, int y, int width, int height)
 {
-    int slot = FindSlot(id);
+    // The same search as FindSlot, written out: both loops of this function count in the one `slot` variable.
+    int slot;
+    for (slot = 0; slot < 3; slot++)
+    {
+        if (m_0110[slot] != 0 && m_00a4[slot] == id)
+            break;
+    }
     if (slot == 3)
     {
         for (slot = 0; slot < 3; slot++)
@@ -60,15 +66,15 @@ int Game::OpenWindow(int id, int x, int y, int width, int height)
         m_0098[slot] = 1;
     }
     m_068c[slot] = 0;
-    m_00bc[slot] = y;
     m_00b0[slot] = x;
-    m_00d4[slot] = height;
+    m_00bc[slot] = y;
     m_0110[slot] = 1;
     m_01b8[slot] = 0;
     m_0134[slot] = 0;
     m_7654[slot] = 0;
     m_00a4[slot] = id;
     m_00c8[slot] = width;
+    m_00d4[slot] = height;
     m_00ec[slot] = 0;
     m_0164[slot] = 0;
     m_0158[slot] = 0;

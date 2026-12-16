@@ -297,7 +297,11 @@ testChildren:
             {
                 result = node->Query(matrix, point, radius, normal, depth, name, excludeName);
                 if (result != 0)
-                    goto childHit;
+                {
+                    if (visibilityCells != 0)
+                        DAT_11b04514 = 0;
+                    return result;
+                }
             }
         }
     }
@@ -307,16 +311,16 @@ testChildren:
         {
             result = children[child]->Query(matrix, point, radius, normal, depth, name, excludeName);
             if (result != 0)
-                goto childHit;
+            {
+                if (visibilityCells != 0)
+                    DAT_11b04514 = 0;
+                return result;
+            }
         }
     }
     if (visibilityCells != 0)
         DAT_11b04514 = 0;
     return 0;
-childHit:
-    if (visibilityCells != 0)
-        DAT_11b04514 = 0;
-    return result;
 insideHit:
     *depth = distance * distance;
     normal->x = plane.a;

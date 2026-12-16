@@ -828,17 +828,18 @@ int Hud_DrawFrame(void)
         int left = (640 - DAT_10836eb8) / 2;
         int top = (480 - DAT_10836ebc) / 2;
         DAT_118d0ba8[DAT_10202478].DrawTinted(left, top, DAT_10836eb8 + left, top + DAT_10836ebc,
-                                              0.00048828125f, 0.0009765625f, ((float)DAT_10836eb8 - 0.5f) / 1024.0f,
-                                              ((float)DAT_10836ebc - 0.5f) / 512.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+                                              0.00048828125f, 0.0009765625f, (DAT_10836eb8 - 0.5) / 1024.0,
+                                              (DAT_10836ebc - 0.5) / 512.0, 0.0f, 1.0f, 0.0f, 0.0f);
     }
     else if (DAT_104bfe6c == 2)
     {
+        // The same centred picture, drawn upside down: v runs from the bottom row up to the top row.
         FUN_1013f070(RENDER_BLEND_MODE, BLEND_ALPHA, 0);
         int left = (640 - DAT_11b1bb58) / 2;
         int top = (480 - DAT_11b1bb64) / 2;
         DAT_118d0ba8[DAT_10202478].DrawTinted(left, top, DAT_11b1bb58 + left, top + DAT_11b1bb64,
-                                              0.00048828125f, 0.0009765625f, ((float)DAT_11b1bb58 - 0.5f) / 1024.0f,
-                                              ((float)DAT_11b1bb64 - 0.5f) / 512.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+                                              0.00048828125f, (DAT_11b1bb64 - 0.5) / 512.0,
+                                              (DAT_11b1bb58 - 0.5) / 1024.0, 0.0009765625f, 0.0f, 1.0f, 0.0f, 0.0f);
     }
     else if (DAT_104bfe70 != 0 && DAT_10f08afb != 0)
     {

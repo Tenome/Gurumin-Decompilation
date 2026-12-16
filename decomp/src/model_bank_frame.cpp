@@ -169,50 +169,7 @@ int ModelBank::PrepareFrame(const Matrix4 *world, const Matrix4 *view, int a3, i
                 keys[nearCount - 1] = (distance + distance) / range;
             }
         }
-        if (nearCount == 0)
-        {
-            Vec4 unusedTint(1.0f, 1.0f, 1.0f, 0.0f);
-            Vec4 *entryLights = &lighting[entry * LIGHT_VECTORS];
-            m_0484[casterCount].Copy(position);
-            m_0c84[casterCount].Copy(position);
-            casterSize[casterCount] = DEFAULT_CASTER_SIZE;
-            m_0c84[casterCount].z += DEFAULT_LIGHT_RAISE;
-            m_0c84[casterCount].x += DEFAULT_LIGHT_SIDE;
-            m_0c84[casterCount].y -= DEFAULT_LIGHT_BACK;
-            casters[casterCount] = entry;
-            Vec4 direction;
-            direction.Copy(m_0c84[casterCount] - m_0484[casterCount]);
-            float strength = DEFAULT_LIGHT_STRENGTH;
-            entryLights[0].Copy(Vec3_Normalized(&direction) * strength);
-            entryLights[1].Set(1.0f, 1.0f, 1.0f, 1.0f);
-            entryLights[2].Set(0, 0, 0, 0);
-            entryLights[3].Set(0, 0, 0, 0);
-            entryLights[4].Set(0, 0, 0, 0);
-            entryLights[5].Set(0, 0, 0, 0);
-            entryLights[8].Set(0, 0, 0, 0);
-            entryLights[9].Set(0, 0, 0, 0);
-            entryLights[10].Set(0, 0, 0, 0);
-            entryLights[11].Set(0, 0, 0, 0);
-            entryLights[12].Set(0, 0, 0, 0);
-            entryLights[13].Set(0, 0, 0, 0);
-            entryLights[14].Set(0, 0, 0, 0);
-            entryLights[15].Set(0, 0, 0, 0);
-            entryLights[16].Set(0, 0, 0, 0);
-            entryLights[17].Set(0, 0, 0, 0);
-            entryLights[18].Set(0, 0, 0, 0);
-            entryLights[19].Set(0, 0, 0, 0);
-            if (entry != LIGHT_SPARE_ENTRY && litModels[entry]->m_17e8 != MODEL_NO_SHADOW &&
-                (litModels[entry]->m_17e8 != MODEL_TARGET_SHADOW || DAT_10203434 != 0))
-            {
-                if (renderShadowTextures != 0 && casterCount < SHADOW_CASTER_LIMIT && DAT_10203434 != 0)
-                    litModels[entry]->root->RenderShadowTexture(&litModels[entry]->matrix, view, a3 / 2,
-                                                                &m_0484[casterCount], &m_0c84[casterCount],
-                                                                shadows[casterCount], litModels[entry]->loadedRoot->bounds.w,
-                                                                tileX[casterCount], tileY[casterCount]);
-                casterCount++;
-            }
-        }
-        else
+        if (nearCount != 0)
         {
             FUN_10165020(keys, distances, ranges, nearLights, nearCount);
             Vec4 *entryLights = &lighting[entry * LIGHT_VECTORS];
@@ -269,6 +226,49 @@ int ModelBank::PrepareFrame(const Matrix4 *world, const Matrix4 *view, int a3, i
                     entryLights[j * 2 + 1].Copy(lights[light]->fogColour);
                     entryLights[LIGHT_VECTOR_FADE + j * 2].w = ranges[j] * lights[light]->fogDensity / LIGHT_FADE_DIVISOR;
                 }
+            }
+        }
+        else
+        {
+            Vec4 unusedTint(1.0f, 1.0f, 1.0f, 0.0f);
+            Vec4 *entryLights = &lighting[entry * LIGHT_VECTORS];
+            m_0484[casterCount].Copy(position);
+            m_0c84[casterCount].Copy(position);
+            casterSize[casterCount] = DEFAULT_CASTER_SIZE;
+            m_0c84[casterCount].z += DEFAULT_LIGHT_RAISE;
+            m_0c84[casterCount].x += DEFAULT_LIGHT_SIDE;
+            m_0c84[casterCount].y -= DEFAULT_LIGHT_BACK;
+            casters[casterCount] = entry;
+            Vec4 direction;
+            direction.Copy(m_0c84[casterCount] - m_0484[casterCount]);
+            float strength = DEFAULT_LIGHT_STRENGTH;
+            entryLights[0].Copy(Vec3_Normalized(&direction) * strength);
+            entryLights[1].Set(1.0f, 1.0f, 1.0f, 1.0f);
+            entryLights[2].Set(0, 0, 0, 0);
+            entryLights[3].Set(0, 0, 0, 0);
+            entryLights[4].Set(0, 0, 0, 0);
+            entryLights[5].Set(0, 0, 0, 0);
+            entryLights[8].Set(0, 0, 0, 0);
+            entryLights[9].Set(0, 0, 0, 0);
+            entryLights[10].Set(0, 0, 0, 0);
+            entryLights[11].Set(0, 0, 0, 0);
+            entryLights[12].Set(0, 0, 0, 0);
+            entryLights[13].Set(0, 0, 0, 0);
+            entryLights[14].Set(0, 0, 0, 0);
+            entryLights[15].Set(0, 0, 0, 0);
+            entryLights[16].Set(0, 0, 0, 0);
+            entryLights[17].Set(0, 0, 0, 0);
+            entryLights[18].Set(0, 0, 0, 0);
+            entryLights[19].Set(0, 0, 0, 0);
+            if (entry != LIGHT_SPARE_ENTRY && litModels[entry]->m_17e8 != MODEL_NO_SHADOW &&
+                (litModels[entry]->m_17e8 != MODEL_TARGET_SHADOW || DAT_10203434 != 0))
+            {
+                if (renderShadowTextures != 0 && casterCount < SHADOW_CASTER_LIMIT && DAT_10203434 != 0)
+                    litModels[entry]->root->RenderShadowTexture(&litModels[entry]->matrix, view, a3 / 2,
+                                                                &m_0484[casterCount], &m_0c84[casterCount],
+                                                                shadows[casterCount], litModels[entry]->loadedRoot->bounds.w,
+                                                                tileX[casterCount], tileY[casterCount]);
+                casterCount++;
             }
         }
     }

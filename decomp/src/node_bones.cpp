@@ -19,33 +19,30 @@ struct Node;
 // `parent`. The bone's matrix is stored in `work` and returned; 0 when the subtree does not hold it.
 Matrix4 *Node::FindBone(int id, Matrix4 *parent, Matrix4 *work, int frame)
 {
-    Matrix4 matrix;
+    Matrix4 world;
     if (frame < 0)
     {
-        int index = -1 - frame;
-        if (index > 15)
-            index = 15;
-        matrix = frameMatrices[index] * *parent;
+        int back = -1 - frame;
+        int index = (back > 15) ? 15 : back;
+        world = frameMatrices[index] * *parent;
     }
     else if ((flags & 0x100000) && extra != 0)
-        matrix = extra->AnimatedMatrix(frame) * *parent;
+        world = extra->AnimatedMatrix(frame) * *parent;
     else if (frameMatrices != 0)
     {
-        int index = frame;
-        if (frameMatrixCount <= frame)
-            index = frameMatrixCount - 1;
-        matrix = frameMatrices[index] * *parent;
+        int index = (frameMatrixCount > frame) ? frame : frameMatrixCount - 1;
+        world = frameMatrices[index] * *parent;
     }
     else
-        matrix = matrix * *parent;
+        world = matrix * *parent;
     if (id == (int)this)
     {
-        *work = matrix;
+        *work = world;
         return work;
     }
     for (int i = 0; i < childCount; i++)
     {
-        Matrix4 *found = children[i]->FindBone(id, &matrix, work, frame);
+        Matrix4 *found = children[i]->FindBone(id, &world, work, frame);
         if (found != 0)
             return found;
     }

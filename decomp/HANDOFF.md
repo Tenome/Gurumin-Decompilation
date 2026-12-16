@@ -4,8 +4,8 @@ Read this first, then `AGENTS.md`, then the newest sections at the end of `NOTES
 own: a new session needs nothing else from earlier conversations. Rewrite it at the end of every session.
 
 ## Standing instructions (keep this section when rewriting the file)
-- **Paused (user via orchestrator, 2026-12-10):** JP matching is paused after batch 495. Resume only when the user
-  or the orchestrating session ("Gurumin decompilation project") says so.
+- **Resumed 2026-12-16** (user via orchestrator, same workflow). Batches 496-498 ran that day; the session stopped
+  at the 5-hour usage stop after batch 498 and continues after the reset.
 - **When running:** "Focus all tokens on JP. Work nonstop." Choose the next strategy yourself, run Sonnet lanes on
   disjoint files (smallest functions first), gate and push each batch, report each batch to the orchestrator in 1-2
   lines (count and %).
@@ -36,14 +36,15 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
   heredocs mangle backslashes in Python strings: write scripts with the Write tool. Check that `git diff --stat`
   equals `git diff --ignore-cr-at-eol --stat`.
 
-## Current state (batch 495)
-- Last batch: 495 = 7553616 (round BC and Fable round 6 linkage, +1); batch 494 = 188cea8 (Fable round 5, +8).
-- `progress/jp/report.json`: 1287 of 1515 functions, 31.33% of code (1286 / 31.30% under the rules), fuzzy 56.95%.
-  The total became 1515 in batch 494: FUN_10038010 (menu_overlay.cpp) was missing from the inventory
-  (`decomp/inventory_fixes.tsv`).
+## Current state (batch 498)
+- Last batches: 498 (round BF + Fable round 7 Game::OpenWindow, see `git log -1`), 497 = 8d42de6 (round BE + Fable
+  round 7, +3), 496 = 39208a4 (round BD), 495 = 7553616.
+- `progress/jp/report.json`: 1292 of 1515 functions, 31.54% of code (1291 / 31.51% under the rules), fuzzy
+  57.20%. The total became 1515 in batch 494: FUN_10038010 (menu_overlay.cpp) was missing from the
+  inventory (`decomp/inventory_fixes.tsv`).
 - Packs / SoundArc / sound3d: 38 of 51 / 11 of 11 / 148 of 159.
 - Rule check baseline: 2 of 480 files break rule 2 (npc_greet.cpp with 1 matched function, node_world.cpp).
-- Call check: clean after batch 495 (only `names` rows: Perspective/PerspectiveMatrix, GetTranslation,
+- Call check: clean after batch 496 (only `names` rows: Perspective/PerspectiveMatrix, GetTranslation,
   Player_WalkAlongPath, which are naming gaps, not wrong calls).
 - Every function has a source file. Remaining work is near-misses and large drafts (residue per `decomp/open.tsv`
   row; rows carry notes by round prefix).
@@ -93,8 +94,10 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
    bytes). IDEAS6's what-if declaring all 1038 `FUN_` functions as C++ gave one match and no losses, but its
    baseline predates 14 edits of batches 494-495: rerun it on a quiet tree (no lanes running) before any tree-wide
    change, and apply only the declarations whose callers the what-if shows moving.
-1. **Map_PlaceCharacters 0x1005def0** (map_place_characters.cpp): struct 5, 40 aligned lines after round BD (NOTES
-   "Round BD"; left: loop-local stack slots, two byte zero stores via al). Older notes below.
+1. **Map_PlaceCharacters 0x1005def0** (map_place_characters.cpp): 6 aligned lines after round BE (one counter for
+   the three loops fixed every slot). Left (round BF F2, no honest source found in ~25 orders): two byte zero stores
+   to DAT_10467ba0/DAT_102239d0 go through al because the scheduler puts them before `lea eax,[zeroPosition]`; the
+   strcpy operand order; one jmp of loop-head padding that follows from the store sizes. Older notes below.
    Before round BD: 458 byte diffs, 88 aligned lines (was 852 / 201).
    ready5 patch applied (record reference bound after the map and condition tests, strcpy, floor as a
    conditional) and the coin scaling moved before the CharState memset (round BC lane C1). Left: stack slots of the
@@ -122,13 +125,22 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
    `work/va_bisect.py` finds the callee that matters.
 7. **Inline helpers still written out:** `work/census.py`, `work/census_open.out`; npc_greet.cpp's own prompt
    arrays (it declares them with other bounds than key_prompt.h).
-8. **Game header round** (also the block 0x1020c2b0..0x1020c370 as one table of 16-word rows for Field_Update,
-   NOTES "Round BD"): W3 blockers in NOTES "Round AW" (pad regions, duplicate types, the DAT_104b7200 half).
+8. **Game header round** (the 0x1020c2b0 block is done: `MapWorkWords` in minigame_area.h, batch 497; still on their
+   own: FootballCelebration DAT_1020c368, DAT_1020c370, DAT_1020c3d4 overlapping the obstacle records): W3 blockers in NOTES "Round AW" (pad regions, duplicate types, the DAT_104b7200 half).
 9. **Vec4/ParamVector:** 0x101acc20 is Vec4's copy assignment (we call it `Vec4::Copy`, void). `ParamVector`
    (char_slot.h, CharSlot::position) exists because CharSlot's implicit copy calls it; it has a declared default
    constructor (alias row of 0x101ac990) since batch 494. Merging it into Vec4 needs Vec4's copy modelled as
    `operator=` without changing every Vec4 assignment in the tree.
-10. whatslot leads without source: LiftProbes, 100af1b0, 100b9150.
+10. whatslot leads without source: LiftProbes, 100af1b0 (round BD D4: the slot list order follows when each local's
+   reference count reaches 4; no honest source found), 100b9150 (matched in batch 495).
+11. **Layout levers from rounds BE/BF** (NOTES "Round BE and Fable round 7", "Round BF"): a `?:` condition written as
+   `&&`/`||` (Hud_DrawFrame), the loop- or call-heavy arm tested first with `!= 0` (ModelBank::PrepareFrame, 222
+   after-ret instructions -> 0), `goto` tails written as inline returns (Node::Query), sibling blocks whose tails
+   differ only in argument order. Session scratchpad `lane_f1/moved.py` listed about 30 more open functions with
+   moved blocks (mostly large); recreate the scan if the scratchpad is gone.
+12. **Fable round 7 shapes** (IDEAS7): a result variable in a callee-saved register next to early `return K;` in an
+   `if (x == K)` chain (Helmet_FaceSettings), per-arm tests (Playback::Play), a search written out once
+   (Game::OpenWindow). Fable was sweeping the open set for the first shape.
 
 ## Levers that matched before (try on any near-miss)
 Script flags through the inline `Game::TestScriptFlag` (game_script_flag.h); reads placed before stores in the

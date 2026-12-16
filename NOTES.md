@@ -1711,3 +1711,13 @@ from the compiler. Seven scratch matches applied:
   last ret, as in the original: a lever to try on other after-ret walls).
 - E3: Map_PlaceCharacters 40 -> 6 aligned lines with one counter for the three loops (all loop slots now equal);
   left: two byte zero stores through al, strcpy operand order, one extra jmp.
+## Round BF and Fable round 7 continued (batch 498)
+- Fable round 7: Game::OpenWindow 0x100084b0 (the slot search written out once with its own counter; the field
+  stores in source order) and Node::FindBone 0x10199380 (a local `Matrix4 matrix` hid the member Node::matrix: the
+  last arm now multiplies the member; both clamps written as conditional expressions).
+- F1, block layout: ModelBank::PrepareFrame (the light arm tested first, `if (nearCount != 0)`: 222 after-ret
+  instructions -> 0, aligned 662 -> 287), Node::Query (`goto childHit` written as inline returns: after-ret 42 -> 0),
+  Hud_DrawFrame (block 2 in the original's argument order and double arithmetic: the two tails merge as in the
+  original). AnimModel::MoveWithCollisions did not move.
+- F2: Map_PlaceCharacters' last walls (byte zero stores through al, strcpy operand order, one padding jmp) and
+  Enemy_PounceAndBreathe's zero-register web resisted every honest order tried.
