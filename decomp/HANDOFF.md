@@ -30,18 +30,26 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
   the root README, `decomp_en/`, `progress/en/`, `.github/`. No git stash, reset or branch switch. `git fetch` and
   `git merge --ff-only` before push. Kill processes only by PID; leave PID 13720 alone. Ask before installing.
   Commits end with "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>". Add one CRLF row to
-  `decomp/BATCHES.md` per batch (second column = round number; 67 at batch 495).
+  `decomp/BATCHES.md` per batch (second column = round number; 72 at batch 500).
 - **Line endings:** keep each file's own endings; never `sed -i` a CRLF file. Most sources are LF on disk; NOTES.md,
   BATCHES.md and HANDOFF.md are CRLF; char_move.cpp and obj_symbols.tsv are mixed. Process files as bytes. Bash
   heredocs mangle backslashes in Python strings: write scripts with the Write tool. Check that `git diff --stat`
   equals `git diff --ignore-cr-at-eol --stat`.
 
-## Current state (batch 498)
-- Last batches: 498 (round BF + Fable round 7 Game::OpenWindow, see `git log -1`), 497 = 8d42de6 (round BE + Fable
-  round 7, +3), 496 = 39208a4 (round BD), 495 = 7553616.
-- `progress/jp/report.json`: 1292 of 1515 functions, 31.54% of code (1291 / 31.51% under the rules), fuzzy
-  57.20%. The total became 1515 in batch 494: FUN_10038010 (menu_overlay.cpp) was missing from the
-  inventory (`decomp/inventory_fixes.tsv`).
+## Current state (batch 500)
+- Last batches: 500 = e40b912 (round BH + Fable round 8, +3: Enemy_StalkAndClaw, Enemy_StalkAndStrike,
+  FontRenderer::Init), 499 = 2a5def7 (round BG + Fable round 8 Map_SelectMovie, +1), 498 = f78bac4.
+- **Headline = count under the rules** (parent ruling 2026-12-16): 1295 of 1515, 32.29% (1296 / 32.32% by bytes),
+  fuzzy 57.53%. The gap is Npc_Greet (npc_greet.cpp, file-local Vec4/CharMatrix/Character views, rule 2).
+- C: is nearly full: set TMP and TEMP to `scratchpad\jp_tmp` (E:) before any build, gate or lane, and put that in
+  every lane brief. A C1088 "cannot flush" is that, not a lost match. Never delete anything on C:.
+- Fable owns (do not touch): node_world_ik.cpp, Game::DrawWindows, Enemy_PounceAndBreathe, Enemy_ChaseLungeAndSpit,
+  and the "statement sunk into both arms" sweep over all open functions.
+- BATCHES round number: 72 at batch 500.
+- Bs001_Update has a leftover empty `if (DAT_1020b430[index + 1].bs001Aux.m_0004 > 0) ;` (line ~519): find what
+  the original does there and write it out, or drop it if the original has no such test.
+- rerank5.measure is wrong for functions with jump tables (cuts at the first case label); use lane_h3/m2.py style
+  cutting (session scratchpad) when judging those.
 - Packs / SoundArc / sound3d: 38 of 51 / 11 of 11 / 148 of 159.
 - Rule check baseline: 2 of 480 files break rule 2 (npc_greet.cpp with 1 matched function, node_world.cpp).
 - Call check: clean after batch 496 (only `names` rows: Perspective/PerspectiveMatrix, GetTranslation,
