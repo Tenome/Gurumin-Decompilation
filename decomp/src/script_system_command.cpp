@@ -192,10 +192,10 @@ int Script_SystemCommand(int command, int argument)
             if (DAT_1021f3c0[slot] == (char)0xb0 && (DAT_10db6ee8[slot].m_0280 == 0 || DAT_10db6ee8[slot].m_0280 == 1))
             {
                 int bit = slot - ROOM_BITS_FIRST_SLOT;
-                if (slot <= ROOM_BITS_FIRST_SLOT + ROOM_BITS_BITS_PER_WORD - 1)
-                    lowWord |= 1 << bit;
-                else
+                if (slot > ROOM_BITS_FIRST_SLOT + ROOM_BITS_BITS_PER_WORD - 1)
                     highWord |= 1 << (bit - ROOM_BITS_BITS_PER_WORD);
+                else
+                    lowWord |= 1 << bit;
             }
         }
         STORE_FLAG(DAT_10c63ffc * 2 + ROOM_BITS_PAIR_FLAG_BASE, lowWord);
@@ -394,21 +394,21 @@ int Script_SystemCommand(int command, int argument)
             GimmickSlot &lever = DAT_10860cec[i];
             if (lever.type == 0xb && lever.id == argument)
             {
-                if (lever.targetFrame == 0xf)
-                {
-                    FUN_1003ad20(0x37e, &lever.node->worldMatrix.GetTranslation(), 1.0f);
-                    lever.targetFrame = 0;
-                    lever.frame = 0xe;
-                    if (lever.node != 0)
-                        lever.node->RestartColourPlugs(lever.motionOff, DAT_104bf8a4);
-                }
-                else
+                if (lever.targetFrame != 0xf)
                 {
                     FUN_1003ad20(0x37e, &lever.node->worldMatrix.GetTranslation(), 1.0f);
                     lever.targetFrame = 0xf;
                     lever.frame = 1;
                     if (lever.node != 0)
                         lever.node->RestartColourPlugs(lever.motionOn, DAT_104bf8a4);
+                }
+                else
+                {
+                    FUN_1003ad20(0x37e, &lever.node->worldMatrix.GetTranslation(), 1.0f);
+                    lever.targetFrame = 0;
+                    lever.frame = 0xe;
+                    if (lever.node != 0)
+                        lever.node->RestartColourPlugs(lever.motionOff, DAT_104bf8a4);
                 }
             }
         }

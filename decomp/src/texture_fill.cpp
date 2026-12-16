@@ -87,10 +87,10 @@ int TextureObject::DrawFill(int left, int top, int right, int bottom, float z, f
         vertices[i].y = (float)y * scaleY;
         vertices[i].u = (float)x / 64.0f;
         vertices[i].v = (float)y / 64.0f;
-        if (ring == 0)
-            vertices[i].colour = colours[shades[pair]];
-        else
+        if (ring != 0)
             vertices[i].colour = colours[shades[ring * FILL_SHADE_RING_STRIDE + pair]] | a << 24;
+        else
+            vertices[i].colour = colours[shades[pair]];
         vertices[i].specular = 0xff000000;
         vertices[i].z = z;
         vertices[i].rhw = 1.0f;

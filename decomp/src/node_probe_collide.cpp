@@ -277,7 +277,19 @@ int Node::CollideProbesWithMesh(unsigned int mask, Matrix4 *world, Node *node, f
                             *nearest = distance * distance;
                             if (node->group != GROUP_PLAIN)
                             {
-                                if (type == PROBE_KIND_COUNTED)
+                                if (type != PROBE_KIND_COUNTED)
+                                {
+                                    if (node->group != GROUP_OPEN)
+                                    {
+                                        if (type != 0)
+                                        {
+                                            if (ReportContact(node, type))
+                                                return PROBES_DONE;
+                                        }
+                                        break;
+                                    }
+                                }
+                                else
                                 {
                                     if (node->group != GROUP_COUNTED)
                                     {
@@ -289,15 +301,6 @@ int Node::CollideProbesWithMesh(unsigned int mask, Matrix4 *world, Node *node, f
                                         DAT_11b0450c++;
                                     if (DAT_11b0450c > COUNTED_TOUCH_LIMIT - 1)
                                         break;
-                                }
-                                else if (node->group != GROUP_OPEN)
-                                {
-                                    if (type != 0)
-                                    {
-                                        if (ReportContact(node, type))
-                                            return PROBES_DONE;
-                                    }
-                                    break;
                                 }
                             }
                             if (mapKind != 0 && node->group == GROUP_PLAIN)
@@ -346,7 +349,19 @@ int Node::CollideProbesWithMesh(unsigned int mask, Matrix4 *world, Node *node, f
                             *nearest = distance;
                             if (node->group != GROUP_PLAIN)
                             {
-                                if (type == PROBE_KIND_COUNTED)
+                                if (type != PROBE_KIND_COUNTED)
+                                {
+                                    if (node->group != GROUP_OPEN)
+                                    {
+                                        if (type != 0)
+                                        {
+                                            if (ReportContact(node, type))
+                                                return PROBES_DONE;
+                                        }
+                                        break;
+                                    }
+                                }
+                                else
                                 {
                                     if (node->group != GROUP_COUNTED)
                                     {
@@ -358,15 +373,6 @@ int Node::CollideProbesWithMesh(unsigned int mask, Matrix4 *world, Node *node, f
                                         DAT_11b0450c++;
                                     if (DAT_11b0450c > COUNTED_TOUCH_LIMIT - 1)
                                         break;
-                                }
-                                else if (node->group != GROUP_OPEN)
-                                {
-                                    if (type != 0)
-                                    {
-                                        if (ReportContact(node, type))
-                                            return PROBES_DONE;
-                                    }
-                                    break;
                                 }
                             }
                             if (mapKind != 0)
@@ -451,7 +457,19 @@ int Node::CollideProbesWithMesh(unsigned int mask, Matrix4 *world, Node *node, f
                             *nearest = distance * distance;
                             if (node->group != GROUP_PLAIN)
                             {
-                                if (type == PROBE_KIND_COUNTED)
+                                if (type != PROBE_KIND_COUNTED)
+                                {
+                                    if (node->group != GROUP_OPEN)
+                                    {
+                                        if (type != 0)
+                                        {
+                                            if (ReportContact(node, type))
+                                                return PROBES_DONE;
+                                        }
+                                        break;
+                                    }
+                                }
+                                else
                                 {
                                     if (node->group != GROUP_COUNTED)
                                     {
@@ -463,15 +481,6 @@ int Node::CollideProbesWithMesh(unsigned int mask, Matrix4 *world, Node *node, f
                                         DAT_11b0450c++;
                                     if (DAT_11b0450c > COUNTED_TOUCH_LIMIT - 1)
                                         break;
-                                }
-                                else if (node->group != GROUP_OPEN)
-                                {
-                                    if (type != 0)
-                                    {
-                                        if (ReportContact(node, type))
-                                            return PROBES_DONE;
-                                    }
-                                    break;
                                 }
                             }
                             if (mapKind != 0 && node->group == GROUP_PLAIN)
@@ -517,7 +526,19 @@ int Node::CollideProbesWithMesh(unsigned int mask, Matrix4 *world, Node *node, f
                             *nearest = distance;
                             if (node->group != GROUP_PLAIN)
                             {
-                                if (type == PROBE_KIND_COUNTED)
+                                if (type != PROBE_KIND_COUNTED)
+                                {
+                                    if (node->group != GROUP_OPEN)
+                                    {
+                                        if (type != 0)
+                                        {
+                                            if (ReportContact(node, type))
+                                                return PROBES_DONE;
+                                        }
+                                        break;
+                                    }
+                                }
+                                else
                                 {
                                     if (node->group != GROUP_COUNTED)
                                     {
@@ -529,15 +550,6 @@ int Node::CollideProbesWithMesh(unsigned int mask, Matrix4 *world, Node *node, f
                                         DAT_11b0450c++;
                                     if (DAT_11b0450c > COUNTED_TOUCH_LIMIT - 1)
                                         break;
-                                }
-                                else if (node->group != GROUP_OPEN)
-                                {
-                                    if (type != 0)
-                                    {
-                                        if (ReportContact(node, type))
-                                            return PROBES_DONE;
-                                    }
-                                    break;
                                 }
                             }
                             if (mapKind != 0)

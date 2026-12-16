@@ -232,48 +232,51 @@ int FieldItemMenu_Update()
                 int row = (mouse[1] - LIST_TOP) / ROW_HEIGHT;
                 if (row >= 0 && row < PAGE_ROWS)
                     DAT_10202464[0] = DAT_104485e8[row];
-                if (wheel > 0 && DAT_104c0048 > 0)
-                    DAT_104c0048--;
-                else if (wheel < 0 && DAT_104c0044 - DAT_104c0048 > 15 &&
+                // Scroll position (first visible entry) and entry count of the list, read once for the scroll tests.
+                int firstRow = DAT_104c0048;
+                int totalRows = DAT_104c0044;
+                if (wheel > 0 && firstRow > 0)
+                    DAT_104c0048 = --firstRow;
+                else if (wheel < 0 && totalRows - firstRow > 15 &&
                          DAT_104b7200.PointInRect(mouse[0], mouse[1], 0x1e4, -0x3c, 0x286, 0x1b6) != 0)
-                    DAT_104c0048++;
-                else if (row < 0 && DAT_104c0048 > 0)
+                    DAT_104c0048 = ++firstRow;
+                else if (row < 0 && firstRow > 0)
                 {
-                    if (wheel == 0)
-                        DAT_104bfe90 = 0;
-                    else
+                    if (wheel != 0)
                         DAT_104bfe90--;
-                    if (DAT_104c004c > 0)
-                        DAT_104c004c--;
                     else
+                        DAT_104bfe90 = 0;
+                    if (DAT_104c004c <= 0)
                     {
-                        DAT_104c0048--;
+                        DAT_104c0048 = --firstRow;
                         DAT_104c004c = 5 - DAT_104c0050;
                         if (DAT_104c0050 < 5)
                             DAT_104c0050++;
                         if (DAT_104c004c != 0)
                             DAT_104c004c--;
                     }
+                    else
+                        DAT_104c004c--;
                 }
-                else if (row > 15 && DAT_104c0044 - DAT_104c0048 > 15 &&
+                else if (row > 15 && totalRows - firstRow > 15 &&
                          DAT_104b7200.PointInRect(mouse[0], mouse[1], 0x1e4, -0x3c, 0x286, 0x1e0) != 0 &&
                          mouse[0] + mouse[1] < CORNER_SUM)
                 {
-                    if (wheel == 0)
-                        DAT_104bfe90 = PAGE_ROWS - 1;
-                    else
+                    if (wheel != 0)
                         DAT_104bfe90--;
-                    if (DAT_104c004c > 0)
-                        DAT_104c004c--;
                     else
+                        DAT_104bfe90 = PAGE_ROWS - 1;
+                    if (DAT_104c004c <= 0)
                     {
-                        DAT_104c0048++;
+                        DAT_104c0048 = ++firstRow;
                         DAT_104c004c = 5 - DAT_104c0050;
                         if (DAT_104c0050 < 5)
                             DAT_104c0050++;
                         if (DAT_104c004c != 0)
                             DAT_104c004c--;
                     }
+                    else
+                        DAT_104c004c--;
                 }
                 else
                 {
@@ -325,49 +328,46 @@ int FieldItemMenu_Update()
                     {
                         int clickX = mouse[0];
                         int clickY = mouse[1];
-                        if (DAT_104b7200.PointInRect(clickX, clickY, 0x1e4, 0x4f, 0x26e, 0x194) == 0)
+                        if (DAT_104b7200.PointInRect(clickX, clickY, 0x1e4, 0x4f, 0x26e, 0x194) != 0)
                         {
-                            if (clickX < 0x1e0 && clickY < 0x168)
+                            if (DAT_104c0028 == 0)
                             {
-                                CloseItemMenu();
-                                DAT_104bfd74 = 1;
-                                goto entry_done;
+                                int row;
+                                if (DAT_1020d9e0.M_10001440() != 0)
+                                    row = (mouse[1] - LIST_TOP) / ROW_HEIGHT;
+                                else
+                                    row = DAT_104bfe90;
+                                int entry = DAT_104485e8[row];
+                                if (entry != 0)
+                                {
+                                    DAT_104c0148 = 2;
+                                    PickEntry(entry, useItem, selected);
+                                }
+                            entry_done:
+                                if (DAT_104c03c8 != 0)
+                                    goto input_done;
                             }
                         }
-                        else if (DAT_104c0028 == 0)
+                        else if (clickX < 0x1e0 && clickY < 0x168)
                         {
-                            int row;
-                            if (DAT_1020d9e0.M_10001440() == 0)
-                                row = DAT_104bfe90;
-                            else
-                                row = (mouse[1] - LIST_TOP) / ROW_HEIGHT;
-                            int entry = DAT_104485e8[row];
-                            if (entry != 0)
-                            {
-                                DAT_104c0148 = 2;
-                                PickEntry(entry, useItem, selected);
-                            }
-                        entry_done:
-                            if (DAT_104c03c8 != 0)
-                                goto input_done;
+                            CloseItemMenu();
+                            DAT_104bfd74 = 1;
+                            goto entry_done;
                         }
                     }
                 }
                 if (DAT_104c0148 == 0 && DAT_104bfe1c != 0 && DAT_104c0099 >= MENU_ANIM_FRAMES && DAT_1032d69c != 0 &&
                     DAT_104b7200.IsAnyWindowBusy() == 0)
                 {
-                    if (DAT_1065cb30 == 0)
-                    {
-                        if (DAT_1065cb31 != 0 || right == BUTTON_PRESSED)
-                        {
-                            closedByRight = 1;
-                            CloseItemMenu();
-                            DAT_104bfd74 = 1;
-                            DAT_1065cb31 = 0;
-                        }
-                    }
-                    else
+                    if (DAT_1065cb30 != 0)
                         PickEntry(DAT_104485e8[DAT_104bfe90], useItem, selected);
+                    else if (DAT_1065cb31 != 0 || right == BUTTON_PRESSED)
+                    {
+                        closedByRight = 1;
+                        CloseItemMenu();
+                        DAT_104bfd74 = 1;
+                        DAT_1065cb31 = 0;
+                    }
                 }
             }
         }
@@ -424,7 +424,7 @@ int FieldItemMenu_Update()
                 DAT_1020c2b0.state = 0;
                 goto open_done;
             }
-            if (DAT_1032d69c != 0 && DAT_1020c2b0.nearCharacter != 0 && DAT_1065cb39 == 0 && DAT_1020c2b0.menuKeyFrames == 0)
+            if (DAT_1020c2b0.nearCharacter != 0 && DAT_1032d69c != 0 && DAT_1065cb39 == 0 && DAT_1020c2b0.menuKeyFrames == 0)
             {
                 DAT_104b7200.RegisterEvent(DAT_1020c2b0.nearCharacter + 20000);
                 goto open_done;
@@ -520,13 +520,10 @@ int FieldItemMenu_Update()
                     DAT_104bfe98 = 0;
                     if (DAT_104bfe94 != 0 && DAT_104bfe90 + DAT_104c0048 != 0)
                         FUN_1003ad20(SOUND_MENU_SCROLL, 0, VOLUME_FULL);
-                    if (DAT_104bfe90 < 1)
-                    {
-                        if (0 < DAT_104c0048)
-                            DAT_104c0048--;
-                    }
-                    else
+                    if (DAT_104bfe90 > 0)
                         DAT_104bfe90--;
+                    else if (DAT_104c0048 > 0)
+                        DAT_104c0048--;
                     DAT_1020d9e0.M_100014a0();
                 }
                 if (stickY > STICK_MENU_THRESHOLD)
@@ -556,7 +553,7 @@ int FieldItemMenu_Update()
                 refusal = TEXT_CANNOT_USE_HERE;
             else if (info.drillFullFlag != 0 && DAT_10874848.TestScriptFlag(info.drillFullFlag) != 0)
                 refusal = TEXT_DRILL_FULL;
-            else if (info.type == 1 && DAT_10c655f0 == COSTUME_TOO_SMALL)
+            else if (DAT_10c655f0 == COSTUME_TOO_SMALL && info.type == 1)
                 refusal = TEXT_TOO_SMALL;
             else if (info.type == 1 && (DAT_10c655f0 == COSTUME_UNSUITED_A || DAT_10c655f0 == COSTUME_UNSUITED_B ||
                                         DAT_10c655f0 == COSTUME_UNSUITED_C))
@@ -599,7 +596,15 @@ int FieldItemMenu_Update()
         }
         else if (DAT_104c0099 < MENU_ANIM_FRAMES)
             DAT_104c0099++;
-        if (DAT_104bfe1c == 0)
+        if (DAT_104bfe1c != 0)
+        {
+            if (DAT_104bfe18 < FADE_STEPS)
+                DAT_104bfe18++;
+            DAT_10f654b4 = -(DAT_10202b24 * DAT_104bfe18 / FADE_DIVISOR);
+            DAT_10f654b8 = -(DAT_10202b28 * DAT_104bfe18 / FADE_DIVISOR);
+            FUN_1000d620(0, 0, 10);
+        }
+        else
         {
             if (DAT_104bfe18 > 0)
                 DAT_104bfe18--;
@@ -611,14 +616,6 @@ int FieldItemMenu_Update()
                 DAT_104c0099 = 0;
                 return 0;
             }
-        }
-        else
-        {
-            if (DAT_104bfe18 < FADE_STEPS)
-                DAT_104bfe18++;
-            DAT_10f654b4 = -(DAT_10202b24 * DAT_104bfe18 / FADE_DIVISOR);
-            DAT_10f654b8 = -(DAT_10202b28 * DAT_104bfe18 / FADE_DIVISOR);
-            FUN_1000d620(0, 0, 10);
         }
         DAT_104c009a = 1;
         return 0;

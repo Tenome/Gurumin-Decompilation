@@ -75,7 +75,7 @@ extern "C" int FUN_101008e0(GameTrigger *trigger);                            //
 // Sets `cost` to what the next level of a helmet that is at level `level` costs.
 #define LEVEL_COST(level, cost) \
     cost = 0x18696; \
-    if ((level) < 1) \
+    if ((level) <= 0) \
         cost = 10; \
     if ((level) == 1) \
         cost = 0x32; \
@@ -83,7 +83,7 @@ extern "C" int FUN_101008e0(GameTrigger *trigger);                            //
         cost = 0xfa; \
     else if ((level) == 3) \
         cost = 999; \
-    else if ((level) > 3) \
+    else if ((level) >= 4) \
         cost = 0;
 
 // Spawns one piece of the kusa firework of type `type` over `position`.
@@ -811,7 +811,7 @@ void Script_GameBuiltin(int id, ScriptArgument *args, ListBank *bank)
             int cost;
             LEVEL_COST(level, cost)
             level++;
-            if (level > 3)
+            if (level >= 4)
                 level = GAME_BUILTIN_MAX_LEVEL;
             DAT_10874848.SetScriptFlag(flag, level);
             DAT_10c6670c -= cost;
@@ -891,7 +891,7 @@ void Script_GameBuiltin(int id, ScriptArgument *args, ListBank *bank)
             if (model != -1)
             {
                 int last = DAT_10edbe08[model].end - 1;
-                if (last < 2)
+                if (last <= 1)
                     last = 1;
                 DAT_10467718[number] = (short)last;
             }

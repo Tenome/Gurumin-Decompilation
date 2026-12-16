@@ -43,27 +43,30 @@ int Map_SelectMovie()
         }
     }
     if (nearest == -1 || best > 10000.0f)
-        nearest = 0x5c;
-    DAT_1020c2b0.cameraPoint = nearest;
-    int movie = DAT_10210fc0[nearest].camera.movie;
+        DAT_1020c2b0.cameraPoint = 0x5c;
+    else
+        DAT_1020c2b0.cameraPoint = nearest;
+    // The chosen point's movie number comes from its map record.
     int framesDecoded = DAT_104bfe70;
-    if (movie != DAT_1020c2b0.movie)
+    if (DAT_10210fc0[DAT_1020c2b0.cameraPoint].camera.movie != DAT_1020c2b0.movie)
     {
         if (framesDecoded != 0 && framesDecoded < 0x30)
         {
+            // The old movie is in its first half: decode the rest of that half and take over the new movie's
+            // number. The test below then fails, so this call does not open the new movie.
             for (int frame = framesDecoded; frame < 0x2f; frame += 2)
                 DAT_10f08ab0.M_10161050();
-            movie = DAT_10210fc0[DAT_1020c2b0.cameraPoint].camera.movie;
             DAT_104bfe70 = 0x30;
-            DAT_1020c2b0.movie = movie;
+            DAT_1020c2b0.movie = DAT_10210fc0[DAT_1020c2b0.cameraPoint].camera.movie;
         }
-        int shown = DAT_104bfe70;
-        if (movie != DAT_1020c2b0.movie)
+        if (DAT_10210fc0[DAT_1020c2b0.cameraPoint].camera.movie != DAT_1020c2b0.movie)
         {
-            DAT_1020c2b0.movie = movie;
-            if (movie >= 0 && movie < 0x40)
+            DAT_1020c2b0.movie = DAT_10210fc0[DAT_1020c2b0.cameraPoint].camera.movie;
+            if (DAT_1020c2b0.movie >= 0 && DAT_1020c2b0.movie < 0x40)
             {
-                FUN_10016580(DAT_10875e48[movie]);
+                // The new movie continues from the frame the old one had reached.
+                int shown = DAT_104bfe70;
+                FUN_10016580(DAT_10875e48[DAT_1020c2b0.movie]);
                 DAT_1020b228 = FUN_1001e240();
                 if (shown != 0)
                     DAT_104bfe70 = shown;

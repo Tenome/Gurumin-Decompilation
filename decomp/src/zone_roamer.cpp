@@ -366,7 +366,7 @@ int Npc_RoamZones(int index)
             other.Copy(DAT_10db6ee8[i].matrix.GetTranslation());
             if ((other - position).Length() < ROAM_OBSTACLE_NEAR)
             {
-                if (i < index)
+                if (index > i)
                 {
                     DAT_10db6ee8[index].move.Fill(0.0f);
                     blocker = 1;
@@ -578,9 +578,9 @@ int Npc_RoamZones(int index)
             DAT_1020b430[index].state = ROAM_STATE_DOOR;
             return 0;
         }
-        if (++DAT_1020b430[index].zoneStepFrames < 0x1f)
+        if (++DAT_1020b430[index].zoneStepFrames <= 0x1e)
             return 0;
-        if (FUN_1013f880() % 10000 > 0x4f)
+        if (FUN_1013f880() % 10000 >= 0x50)
             return 0;
         int oldZone = DAT_1020b430[index].currentZone;
         int tries = 0;
@@ -590,8 +590,8 @@ int Npc_RoamZones(int index)
         for (;;)
         {
             int pick = DAT_1020b430[index].nextZone;
-            if (pick != 0 && (oldZone != pick || tries > 0x31) &&
-                (DAT_1020b430[index].previousZone != pick || tries > 0x31))
+            if (pick != 0 && (oldZone != pick || tries >= 0x32) &&
+                (DAT_1020b430[index].previousZone != pick || tries >= 0x32))
             {
                 if (index != ROAM_SLOT_F)
                     break;
@@ -676,7 +676,7 @@ int Npc_RoamZones(int index)
             else
             {
                 float distance = (DAT_10db6ee8[index].matrix.GetTranslation() - spot).Length2D();
-                if ((float)to.radius < distance)
+                if (distance > (float)to.radius)
                 {
                     DAT_10db6ee8[index].targetHeading += ROAM_TURN_NUDGE;
                     step.Fill(0.0f);
@@ -739,7 +739,7 @@ int Npc_RoamZones(int index)
                 }
                 int roll = FUN_1013f880() % ROAM_NEIGHBOURS;
                 int candidate = DAT_101d6350[DAT_1020b430[index].nextZone][roll];
-                if (DAT_1020b430[index].currentZone != candidate && candidate != 0 && FUN_1013f880() % 1000 > 99 &&
+                if (DAT_1020b430[index].currentZone != candidate && candidate != 0 && FUN_1013f880() % 1000 >= 100 &&
                     DAT_1020b430[index].previousZone != candidate)
                 {
                     DAT_1020b430[index].walkMode = 0;
@@ -833,7 +833,7 @@ int Npc_RoamZones(int index)
             step.y = ROAM_STEP;
             step.RotateZ(-DAT_10db6ee8[index].heading);
             crowded = DAT_10db6ee8[index].IsClearAny(&step) == 0;
-            if (DAT_1020b430[index].zoneStepFrames < 0x5b && !crowded &&
+            if (DAT_1020b430[index].zoneStepFrames <= 0x5a && !crowded &&
                 (DAT_10db6ee8[index].IsClearOfMapLimited(&step) != 0 || DAT_1020b430[index].blockedLast != 0) &&
                 FUN_10034cc0(index, step, ROAM_PARTY_RANGE) == 0)
                 DAT_1020b430[index].blockedLast = 0;
@@ -841,7 +841,7 @@ int Npc_RoamZones(int index)
             {
                 DAT_1020b430[index].walkMode = 0;
                 float away = (DAT_10db6ee8[index].matrix.GetTranslation() - spot).Length2D();
-                if ((float)to.radius < away)
+                if (away > (float)to.radius)
                 {
                     DAT_10db6ee8[index].targetHeading += ROAM_TURN_NUDGE_REST;
                     step.Fill(0.0f);
@@ -977,12 +977,7 @@ int Npc_RoamZones(int index)
             DAT_10db6ee8[index].targetHeading =
                 (float)(FUN_1013f880() % 360 - 180) / ROAM_DEGREES * ROAM_PI + DAT_10db6ee8[index].targetHeading;
         }
-        else if (DAT_1020b430[index].walkMode != 1)
-        {
-            if (FUN_1013f880() % 10000 < 0x5a)
-                DAT_1020b430[index].talkWait = -1;
-        }
-        else
+        else if (DAT_1020b430[index].walkMode == 1)
         {
             PlayRoamMotion(index, blocker);
             step.y = ROAM_STEP;
@@ -995,7 +990,7 @@ int Npc_RoamZones(int index)
             spot.x = (float)to.x;
             spot.y = (float)to.y;
             float distance = (DAT_10db6ee8[index].matrix.GetTranslation() - spot).Length2D();
-            if ((float)to.radius < distance || DAT_10db6ee8[index].IsClearOfMapLimited(&step) == 0 || crowded)
+            if (distance > (float)to.radius || DAT_10db6ee8[index].IsClearOfMapLimited(&step) == 0 || crowded)
             {
                 if (blocker == 2)
                     DAT_1020b430[index].walkMode = 1;
@@ -1005,6 +1000,11 @@ int Npc_RoamZones(int index)
                     DAT_10db6ee8[index].PlayMotion(2, 0, 5, 1.0f);
                 }
             }
+        }
+        else
+        {
+            if (FUN_1013f880() % 10000 < 0x5a)
+                DAT_1020b430[index].talkWait = -1;
         }
         int sameGoal = 0;
         for (int i = 0; i < 5; i++)
@@ -1164,7 +1164,7 @@ int Npc_RoamZones(int index)
                 }
                 int roll = FUN_1013f880() % ROAM_NEIGHBOURS;
                 int candidate = DAT_101d6350[DAT_1020b430[index].nextZone][roll];
-                if (DAT_1020b430[index].currentZone != candidate && candidate != 0 && FUN_1013f880() % 1000 > 99 &&
+                if (DAT_1020b430[index].currentZone != candidate && candidate != 0 && FUN_1013f880() % 1000 >= 100 &&
                     DAT_1020b430[index].previousZone != candidate)
                 {
                     DAT_1020b430[index].walkMode = 0;
@@ -1193,7 +1193,15 @@ int Npc_RoamZones(int index)
         }
     }
 
-    if (crowded == 0)
+    if (crowded != 0)
+    {
+        if (++DAT_1020b430[index].crowdFrames == ROAM_CROWD_ALERT)
+        {
+            DAT_10db6ee8[index].root->M_10194730(0x2d, 0x400);
+            DAT_10db6ee8[index].root->M_10194730(0x2d, 0x200);
+        }
+    }
+    else
     {
         int partyNear = FUN_10034e80(index, 0, ROAM_PARTY_NEAR);
         if (DAT_1020b430[index].crowdFrames > 10)
@@ -1208,11 +1216,6 @@ int Npc_RoamZones(int index)
         }
         if (partyNear == 0)
             DAT_1020b430[index].crowdFrames = 0;
-    }
-    else if (++DAT_1020b430[index].crowdFrames == ROAM_CROWD_ALERT)
-    {
-        DAT_10db6ee8[index].root->M_10194730(0x2d, 0x400);
-        DAT_10db6ee8[index].root->M_10194730(0x2d, 0x200);
     }
     DAT_10802bf8[index].position.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
     return 0;

@@ -107,13 +107,7 @@ static __forceinline void LoadMaterialTextures(Node *node, int index)
             character = *source++;
             *target++ = character;
         } while (character != 0);
-        if (DAT_11b044e4 == 0)
-        {
-            DAT_1101d840 = quality;
-            if (memcmp(texturePath, SKIPPED_TEXTURE, sizeof(SKIPPED_TEXTURE)) != 0)
-                FUN_10174ce0(texturePath, 0, 0);
-        }
-        else
+        if (DAT_11b044e4 != 0)
         {
             DAT_1101d840 = 0;
             if (FUN_10174ce0(texturePath, 1, 0) == -1)
@@ -123,6 +117,12 @@ static __forceinline void LoadMaterialTextures(Node *node, int index)
                 FUN_10175a90(furName, &DAT_118d0b70, 1);
             }
             DAT_1101d840 = quality;
+        }
+        else
+        {
+            DAT_1101d840 = quality;
+            if (memcmp(texturePath, SKIPPED_TEXTURE, sizeof(SKIPPED_TEXTURE)) != 0)
+                FUN_10174ce0(texturePath, 0, 0);
         }
     }
 }
@@ -591,7 +591,7 @@ int Node::ParseChunks(GameFile *file, int a, int b, int keySum, unsigned int key
                         file->Read(&node->indexLists[i].count, 1, 4);
                         if (node->indexLists[i].count != 0)
                         {
-                            if (node->indexLists[i].count < 1)
+                            if (node->indexLists[i].count <= 0)
                                 node->indexLists[i].count = 0;
                             else
                             {
@@ -649,7 +649,7 @@ int Node::ParseChunks(GameFile *file, int a, int b, int keySum, unsigned int key
                         file->Read(&node->indexLists[i].count, 1, 4);
                         if (node->indexLists[i].count != 0)
                         {
-                            if (node->indexLists[i].count < 1)
+                            if (node->indexLists[i].count <= 0)
                                 node->indexLists[i].count = 0;
                             else
                             {

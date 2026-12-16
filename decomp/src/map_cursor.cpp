@@ -62,8 +62,7 @@ extern "C" int FUN_10051190(int index, int step, int *outStep, float *x, float *
         held = 1;
         *hold = *hold - 1;
     }
-    CharSlot &slot = DAT_10daaae8[index];
-    if (slot.m_0141 != 0 && held != 0)
+    if (DAT_10daaae8[index].m_0141 != 0 && held != 0)
         DAT_10db6ee8[index].speedScale = DAT_10db6ee8[index].speedScale + DAT_10db6ee8[index].speedScale;
     if (kind != 0 && previousStep != 0 && *hold > 0)
     {
@@ -85,44 +84,44 @@ extern "C" int FUN_10051190(int index, int step, int *outStep, float *x, float *
         *wasRidden = landed;
         DAT_10c63520 = landed != 0;
     }
-    float nodeX = (float)DAT_10210fc0[slot.routeRecord].points[step].x;
-    float nodeY = (float)DAT_10210fc0[slot.routeRecord].points[step].y;
+    float nodeX = (float)DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].x;
+    float nodeY = (float)DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].y;
     if (nodeX - NODE_RANGE < *x && nodeX + NODE_RANGE > *x && nodeY - NODE_RANGE < *y && nodeY + NODE_RANGE > *y)
     {
         if (previousStep != 0)
             *previousStep = step;
         if (kind != 0)
-            *kind = DAT_10210fc0[slot.routeRecord].points[step].z;
-        if (mode == CURSOR_MODE_JUMP)
+            *kind = DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].z;
+        switch (mode)
         {
+        case CURSOR_MODE_JUMP:
             if (target != -1)
                 step = target;
-            else if (DAT_10210fc0[slot.routeRecord].points[step].z == NODE_JUMP &&
-                     DAT_10210fc0[slot.routeRecord].points[step].code > -1)
-                step = DAT_10210fc0[slot.routeRecord].points[step].code;
-        }
-        else if (mode == CURSOR_MODE_ENTRY)
-        {
+            else if (DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].z == NODE_JUMP &&
+                     DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].code > -1)
+                step = DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].code;
+            break;
+        case CURSOR_MODE_ENTRY:
             if (target != -1)
                 step = target;
-            else if (DAT_10210fc0[slot.routeRecord].points[step].z == NODE_ENTRY)
+            else if (DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].z == NODE_ENTRY)
             {
-                int entry = DAT_10210fc0[slot.routeRecord].points[step].code;
-                step = entry < 0 ? 0 : entry;
+                int entry = DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].code;
+                step = entry > -1 ? entry : 0;
             }
-        }
-        else
+            break;
+        default:
         {
-            int nodeKind = DAT_10210fc0[slot.routeRecord].points[step].z;
+            int nodeKind = DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].z;
             if (nodeKind == NODE_ENTRY)
             {
-                int entry = DAT_10210fc0[slot.routeRecord].points[step].code;
-                step = entry < 0 ? 0 : entry;
+                int entry = DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].code;
+                step = entry > -1 ? entry : 0;
             }
             else if (nodeKind == NODE_RIDER_STOP)
             {
-                slot.m_0141 = 1;
-                slot.stats[2] = -1;
+                DAT_10daaae8[index].m_0141 = 1;
+                DAT_10daaae8[index].stats[2] = -1;
                 DAT_10255f10[index] = -1;
                 if (held != 0 && *hold > RIDER_SPEED_HOLD)
                 {
@@ -139,30 +138,32 @@ extern "C" int FUN_10051190(int index, int step, int *outStep, float *x, float *
                 step = step - 1;
             else if (nodeKind != NODE_PORTAL_FORWARD)
                 step = step + 1;
+            break;
         }
-        int landedKind = DAT_10210fc0[slot.routeRecord].points[step].z;
+        }
+        int landedKind = DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].z;
         if (landedKind == NODE_PORTAL)
         {
-            int link = DAT_10210fc0[slot.routeRecord].points[step].code;
+            int link = DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].code;
             step = FUN_100286b0(link % 10000);
-            slot.routeRecord = FUN_100286b0(link / 10000);
+            DAT_10daaae8[index].routeRecord = FUN_100286b0(link / 10000);
             if (previousStep != 0)
                 *previousStep = step - 1;
             if (kind != 0)
-                *kind = DAT_10210fc0[slot.routeRecord].points[step].z;
+                *kind = DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].z;
         }
         else if (landedKind == NODE_PORTAL_FORWARD)
         {
-            int link = DAT_10210fc0[slot.routeRecord].points[step].code;
+            int link = DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].code;
             step = FUN_100286b0(link % 10000);
-            slot.routeRecord = FUN_100286b0(link / 10000);
+            DAT_10daaae8[index].routeRecord = FUN_100286b0(link / 10000);
             if (previousStep != 0)
                 *previousStep = step + 1;
             if (kind != 0)
-                *kind = DAT_10210fc0[slot.routeRecord].points[step].z;
+                *kind = DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].z;
         }
-        nodeX = (float)DAT_10210fc0[slot.routeRecord].points[step].x;
-        nodeY = (float)DAT_10210fc0[slot.routeRecord].points[step].y;
+        nodeX = (float)DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].x;
+        nodeY = (float)DAT_10210fc0[DAT_10daaae8[index].routeRecord].points[step].y;
     }
     *outStep = step;
     *x = nodeX;

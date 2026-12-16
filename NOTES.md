@@ -1721,3 +1721,18 @@ from the compiler. Seven scratch matches applied:
   original). AnimModel::MoveWithCollisions did not move.
 - F2: Map_PlaceCharacters' last walls (byte zero stores through al, strcpy operand order, one padding jmp) and
   Enemy_PounceAndBreathe's zero-register web resisted every honest order tried.
+
+### Round BG and Fable round 8 (batch 499)
+
+- Fable round 8: Map_SelectMovie matched (the chosen point's movie number read straight from its map record).
+- G2/G3 (field item menu, probe collide, system/game script commands, zone roamer, model chunks): block order and
+  member spellings closer; notes per function in open.tsv.
+- G1, block layout levers: a three-way mode chain `if (m == 1) A else if (m == 2) B else C` is laid out A, B, C, but
+  `switch (m) { case 1: A; case 2: B; default: C }` gives the original's order C, B, A with tests `dec eax; je A; dec
+  eax; je B` (MapCursor_Step; the order of the case labels in source does not matter). A clamp written as
+  `MIN(MAX(-128, x), 127)` with function-like macros repeats `x` and the inner test, so the compiled code keeps the
+  original's redundant second `cmp eax, -0x80` (Input::ReadControls tail now identical); written as ifs or as one
+  ternary cl folds that test. An early `if (flag == 0) { draw; continue; }` ahead of a long block puts the draw first;
+  `if (flag != 0) { long block } else { draw }` puts it after (MeshData::Draw). Same for a two-arm colour test in a
+  loop (TextureObject::DrawFill: the arm with more code first). Arms with identical code that end in the same label
+  are folded by cl even when written out twice, so separate copies in the original must differ in their tails.

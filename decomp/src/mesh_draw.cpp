@@ -143,72 +143,74 @@ int MeshData::Draw(Matrix4 *worldMatrix, const Matrix4 *view, const Matrix4 *sha
                     pack = last + skipped;
                     continue;
                 }
-                if (pointFlags[pack] == 0)
+                if (pointFlags[pack] != 0)
+                {
+                    skipped = 0;
+                    for (;;)
+                    {
+                        int culled = 0;
+                        if (points[last].w > 0.0f)
+                        {
+                            boxVectors[BOX_CENTRE].Copy((boxes[last * 2] + boxes[last * 2 + 1]) * 0.5f + worldPosition);
+                            boxVectors[BOX_SIZE].Copy(boxes[last * 2 + 1] - boxes[last * 2]);
+                            double nearness = boxVectors[BOX_CENTRE].DistanceSquared(shadowPoint) * shadowScale;
+                            if (nearness > boxVectors[BOX_SIZE].LengthSquared3() * 0.5)
+                                culled = 1;
+                            else
+                            {
+                                boxVectors[BOX_TO_VIEW].Copy((boxes[last * 2] + boxes[last * 2 + 1]) * 0.5f - viewPoint);
+                                boxVectors[BOX_DIRECTION].Copy(Vec3_Normalized(&boxVectors[BOX_TO_VIEW]));
+                                if (boxVectors[BOX_DIRECTION].x * viewDirection.x + boxVectors[BOX_DIRECTION].y * viewDirection.y +
+                                        boxVectors[BOX_DIRECTION].z * viewDirection.z < FACING_LIMIT)
+                                {
+                                    boxVectors[BOX_TO_VIEW].Copy((boxes[last * 2] + boxes[last * 2 + 1]) * 0.5f - viewPoint);
+                                    boxVectors[BOX_TO_VIEW].z = boxVectors[BOX_TO_VIEW].z - (boxes[last * 2 + 1].z - boxes[last * 2].z) * 0.5f;
+                                    boxVectors[BOX_DIRECTION].Copy(Vec3_Normalized(&boxVectors[BOX_TO_VIEW]));
+                                    if (boxVectors[BOX_DIRECTION].x * viewDirection.x + boxVectors[BOX_DIRECTION].y * viewDirection.y +
+                                            boxVectors[BOX_DIRECTION].z * viewDirection.z < FACING_LIMIT)
+                                    {
+                                        boxVectors[BOX_TO_VIEW].Copy((boxes[last * 2] + boxes[last * 2 + 1]) * 0.5f - viewPoint);
+                                        boxVectors[BOX_TO_VIEW].z = (boxes[last * 2 + 1].z - boxes[last * 2].z) * 0.5f + boxVectors[BOX_TO_VIEW].z;
+                                        boxVectors[BOX_DIRECTION].Copy(Vec3_Normalized(&boxVectors[BOX_TO_VIEW]));
+                                        if (boxVectors[BOX_DIRECTION].x * viewDirection.x + boxVectors[BOX_DIRECTION].y * viewDirection.y +
+                                                boxVectors[BOX_DIRECTION].z * viewDirection.z < FACING_LIMIT)
+                                            culled = 1;
+                                    }
+                                }
+                            }
+                        }
+                        if (culled)
+                        {
+                            DAT_10f623bc++;
+                            if (last == pack)
+                                goto nextPack;
+                            last--;
+                            skipped = 1;
+                            break;
+                        }
+                        if (last + 1 > lastPack || materials[last] != materials[last + 1] ||
+                            doubleSide[last] != doubleSide[last + 1])
+                            break;
+                        last++;
+                    }
+                    {
+                        int indexStart = indexStarts[pack];
+                        DAT_10f1fcf0->DrawIndexedPrimitive(D3DPT_TRIANGLELIST_, 0, vertexStarts[pack],
+                                                           vertexEnds[last] - vertexStarts[pack], indexStart,
+                                                           (indexEnds[last] - indexStart) / TRIANGLE_VERTICES);
+                        DAT_10f623c8 += vertexEnds[pack] - vertexStarts[pack];
+                        pack = last + skipped;
+                    }
+                nextPack:;
+                }
+                else
                 {
                     int indexStart = indexStarts[pack];
                     DAT_10f1fcf0->DrawIndexedPrimitive(D3DPT_TRIANGLELIST_, 0, vertexStart, vertexTotal, indexStart,
                                                        (indexEnds[pack] - indexStart) / TRIANGLE_VERTICES);
                     DAT_10f623c8 += vertexEnds[pack] - vertexStarts[pack];
                     pack = last + skipped;
-                    continue;
                 }
-                skipped = 0;
-                for (;;)
-                {
-                    int culled = 0;
-                    if (points[last].w > 0.0f)
-                    {
-                        boxVectors[BOX_CENTRE].Copy((boxes[last * 2] + boxes[last * 2 + 1]) * 0.5f + worldPosition);
-                        boxVectors[BOX_SIZE].Copy(boxes[last * 2 + 1] - boxes[last * 2]);
-                        double nearness = boxVectors[BOX_CENTRE].DistanceSquared(shadowPoint) * shadowScale;
-                        if (nearness > boxVectors[BOX_SIZE].LengthSquared3() * 0.5)
-                            culled = 1;
-                        else
-                        {
-                            boxVectors[BOX_TO_VIEW].Copy((boxes[last * 2] + boxes[last * 2 + 1]) * 0.5f - viewPoint);
-                            boxVectors[BOX_DIRECTION].Copy(Vec3_Normalized(&boxVectors[BOX_TO_VIEW]));
-                            if (boxVectors[BOX_DIRECTION].x * viewDirection.x + boxVectors[BOX_DIRECTION].y * viewDirection.y +
-                                    boxVectors[BOX_DIRECTION].z * viewDirection.z < FACING_LIMIT)
-                            {
-                                boxVectors[BOX_TO_VIEW].Copy((boxes[last * 2] + boxes[last * 2 + 1]) * 0.5f - viewPoint);
-                                boxVectors[BOX_TO_VIEW].z = boxVectors[BOX_TO_VIEW].z - (boxes[last * 2 + 1].z - boxes[last * 2].z) * 0.5f;
-                                boxVectors[BOX_DIRECTION].Copy(Vec3_Normalized(&boxVectors[BOX_TO_VIEW]));
-                                if (boxVectors[BOX_DIRECTION].x * viewDirection.x + boxVectors[BOX_DIRECTION].y * viewDirection.y +
-                                        boxVectors[BOX_DIRECTION].z * viewDirection.z < FACING_LIMIT)
-                                {
-                                    boxVectors[BOX_TO_VIEW].Copy((boxes[last * 2] + boxes[last * 2 + 1]) * 0.5f - viewPoint);
-                                    boxVectors[BOX_TO_VIEW].z = (boxes[last * 2 + 1].z - boxes[last * 2].z) * 0.5f + boxVectors[BOX_TO_VIEW].z;
-                                    boxVectors[BOX_DIRECTION].Copy(Vec3_Normalized(&boxVectors[BOX_TO_VIEW]));
-                                    if (boxVectors[BOX_DIRECTION].x * viewDirection.x + boxVectors[BOX_DIRECTION].y * viewDirection.y +
-                                            boxVectors[BOX_DIRECTION].z * viewDirection.z < FACING_LIMIT)
-                                        culled = 1;
-                                }
-                            }
-                        }
-                    }
-                    if (culled)
-                    {
-                        DAT_10f623bc++;
-                        if (last == pack)
-                            goto nextPack;
-                        last--;
-                        skipped = 1;
-                        break;
-                    }
-                    if (last + 1 > lastPack || materials[last] != materials[last + 1] ||
-                        doubleSide[last] != doubleSide[last + 1])
-                        break;
-                    last++;
-                }
-                {
-                    int indexStart = indexStarts[pack];
-                    DAT_10f1fcf0->DrawIndexedPrimitive(D3DPT_TRIANGLELIST_, 0, vertexStarts[pack],
-                                                       vertexEnds[last] - vertexStarts[pack], indexStart,
-                                                       (indexEnds[last] - indexStart) / TRIANGLE_VERTICES);
-                    DAT_10f623c8 += vertexEnds[pack] - vertexStarts[pack];
-                    pack = last + skipped;
-                }
-            nextPack:;
             }
             FUN_1013ef90(0, 4, 4);
         }

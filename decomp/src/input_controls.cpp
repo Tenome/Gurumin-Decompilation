@@ -24,6 +24,10 @@
 #define BUTTON_Y_LOW 2
 #define BUTTON_Y_HIGH 7
 
+// The smaller / larger of two values (both operands are evaluated again at each use).
+#define MIN(a, b) ((a) > (b) ? (b) : (a))
+#define MAX(a, b) ((a) < (b) ? (b) : (a))
+
 // 0x10143180 (Input::ReadControls). Reads the joystick (DirectInput; without one, winmm joystick 0 when the
 // joystick is on) and the keyboard. `control` 0 returns the button mask (each bit is set when the joystick mapping
 // or the key of one game button is down). `control` 1 and 2 return the x or y axis from -128 to 127: a key or
@@ -182,13 +186,7 @@ int Input::ReadControls(int control)
     int centred = axis / 256 - 0x80;
     if (abs(centred) < DAT_10203408)
         axis = AXIS_CENTRE;
-    result = (axis - AXIS_CENTRE) / (0x100 - DAT_10f65560);
-    if (result > -AXIS_LIMIT - 1)
-    {
-        if (result > AXIS_LIMIT)
-            return AXIS_LIMIT;
-        if (result > -AXIS_LIMIT - 1)
-            return result;
-    }
-    return -AXIS_LIMIT - 1;
+    int offset = axis - AXIS_CENTRE; // distance of the stick from the centre
+    int divisor = 0x100 - DAT_10f65560;
+    return MIN(MAX(-AXIS_LIMIT - 1, offset / divisor), AXIS_LIMIT);
 }
