@@ -136,49 +136,49 @@
 // 0x1007dab0 (Map15_UpdateTargetRace). Runs the count-down banner sounds, sets up on the first frame (arena from the
 // map record, slot kinds 3, markers cleared), then every frame: every 30th frame drops a new target (up to
 // spawned / 8 + 2 at once, 50 in all) at a random point of the arena, lets every target fall and land, scores the
-// player's destroyed targets in DAT_10c65060 and the rivals' in DAT_1020c324, and ends the timer when all 50 were
+// player's destroyed targets in DAT_10c65060 and the rivals' in DAT_1020c2b0.secondScore, and ends the timer when all 50 were
 // spent. Each rival (slots 0x3a and 0x3b) appears, looks for the nearest target within 50 units of its height, runs
 // at it, pounces (leaping and striking at frame 0x1e, destroying the target in reach) and sinks out of sight; a
 // strong hit stuns it. Returns 0.
 int Map15_UpdateTargetRace()
 {
-    if (DAT_1020c2e8 == 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_RACE_PHASE) == 4)
+    if (DAT_1020c2b0.miniGameFrames == 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_RACE_PHASE) == 4)
     {
         DAT_102028cc = -1;
-        DAT_1020c2e8 = 1;
+        DAT_1020c2b0.miniGameFrames = 1;
         DAT_102540ca = 0;
         DAT_102540cb = 0;
         FUN_1003ad20(COUNTDOWN_SOUND, 0, SOUND_VOLUME);
     }
-    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_RACE_PHASE) == 4 && DAT_1020c2e8 < BANNER_END_FRAMES)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_RACE_PHASE) == 4 && DAT_1020c2b0.miniGameFrames < BANNER_END_FRAMES)
     {
-        if (DAT_1020c2e8 == COUNTDOWN_FRAMES)
+        if (DAT_1020c2b0.miniGameFrames == COUNTDOWN_FRAMES)
             FUN_1003ad20(START_SOUND, 0, SOUND_VOLUME);
-        else if (DAT_1020c2e8 % COUNTDOWN_SOUND_PERIOD == 0)
+        else if (DAT_1020c2b0.miniGameFrames % COUNTDOWN_SOUND_PERIOD == 0)
             FUN_1003ad20(COUNTDOWN_SOUND, 0, SOUND_VOLUME);
-        DAT_1020c2e8++;
+        DAT_1020c2b0.miniGameFrames++;
     }
     if (DAT_104c0135 == 0 && DAT_104bfe1c == 0)
     {
-        if (DAT_1020c2ec != 0)
-            DAT_1020c2ec--;
-        if (DAT_1020c2e4 != 0)
-            DAT_1020c2e4--;
+        if (DAT_1020c2b0.scorePopFrames != 0)
+            DAT_1020c2b0.scorePopFrames--;
+        if (DAT_1020c2b0.secondScorePopFrames != 0)
+            DAT_1020c2b0.secondScorePopFrames--;
     }
     if (DAT_1032d69c != 0 && DAT_104c0135 == 0 && DAT_104bfe1c == 0)
     {
         int slot;
         float speed = 1.0f;
-        if (DAT_1020c2b8 > TARGET_TOTAL)
+        if (DAT_1020c2b0.spawnFrames > TARGET_TOTAL)
             speed = LATE_SPEED;
         if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 1)
             speed *= SPEED_SCALE_EASY;
         else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 2)
             speed *= SPEED_SCALE_HARD;
-        if (DAT_1020c2b0 == DODGE_STATE_SETUP)
+        if (DAT_1020c2b0.state == DODGE_STATE_SETUP)
         {
-            DAT_1020c2b0 = DODGE_STATE_RUNNING;
-            DAT_1020c2b4 = 0;
+            DAT_1020c2b0.state = DODGE_STATE_RUNNING;
+            DAT_1020c2b0.frames = 0;
             DAT_1021f3c0[RIVAL_FIRST] = 3;
             DAT_1021f3c0[RIVAL_SECOND] = 3;
             for (int marker = MARKER_FIRST; marker < MARKER_END; marker++)
@@ -193,15 +193,15 @@ int Map15_UpdateTargetRace()
             DAT_10803a78.endY = (float)DAT_10210fc0[0].points[1].y - ARENA_MARGIN;
             DAT_10803a78.maxZ = (float)DAT_10210fc0[0].points[1].z;
         }
-        else if (DAT_1020c2b0 == DODGE_STATE_RUNNING)
+        else if (DAT_1020c2b0.state == DODGE_STATE_RUNNING)
         {
             if (DAT_10db6ee8[0].matrix.translation.z < UNDERGROUND_HEIGHT)
             {
                 DAT_10db6ee8[0].matrix.translation.z = UNDERGROUND_HEIGHT;
                 DAT_10db6ee8[0].m_238c = 1;
             }
-            DAT_1020c2b4++;
-            if (DAT_1020c2b4 % SPAWN_PERIOD == 0 && DAT_1020c2b8 < TARGET_TOTAL)
+            DAT_1020c2b0.frames++;
+            if (DAT_1020c2b0.frames % SPAWN_PERIOD == 0 && DAT_1020c2b0.spawnFrames < TARGET_TOTAL)
             {
                 int live = 0;
                 if (DAT_1020b430[MARKER_FIRST].targetSlot != 0)
@@ -220,7 +220,7 @@ int Map15_UpdateTargetRace()
                     live++;
                 if (DAT_1020b430[MARKER_FIRST + 7].targetSlot != 0)
                     live++;
-                int maxLive = DAT_1020c2b8 / MAX_LIVE_DIVISOR + MAX_LIVE_BASE;
+                int maxLive = DAT_1020c2b0.spawnFrames / MAX_LIVE_DIVISOR + MAX_LIVE_BASE;
                 if (maxLive >= MAX_LIVE)
                     maxLive = MAX_LIVE;
                 if (maxLive > live)
@@ -235,7 +235,7 @@ int Map15_UpdateTargetRace()
                                  DAT_10db6ee8[slot].matrix.translation.x < OFF_WORLD_X) ||
                                 DAT_1021f3c0[slot] == SLOT_KIND_DESTROYED)
                             {
-                                DAT_1020c2b8 = DAT_1020c2b8 + 1;
+                                DAT_1020c2b0.spawnFrames = DAT_1020c2b0.spawnFrames + 1;
                                 DAT_10db6ee8[slot].m_0288 = 0;
                                 DAT_10db6ee8[slot].m_028c = TARGET_HEALTH;
                                 DAT_1021f3c0[slot] = TARGET_MARKER_KIND;
@@ -291,14 +291,14 @@ int Map15_UpdateTargetRace()
                     {
                         if (DAT_1020b430[marker].rivalHit == 0)
                         {
-                            DAT_1020c32c++;
-                            DAT_1020c2ec = SCORE_POP_FRAMES;
-                            DAT_10c65060 = DAT_1020c32c;
+                            DAT_1020c2b0.miniGameScore++;
+                            DAT_1020c2b0.scorePopFrames = SCORE_POP_FRAMES;
+                            DAT_10c65060 = DAT_1020c2b0.miniGameScore;
                         }
                         else
                         {
-                            DAT_1020c324++;
-                            DAT_1020c2e4 = SCORE_POP_FRAMES;
+                            DAT_1020c2b0.secondScore++;
+                            DAT_1020c2b0.secondScorePopFrames = SCORE_POP_FRAMES;
                         }
                         DAT_1020b430[marker].targetSlot = 0;
                     }
@@ -360,10 +360,10 @@ int Map15_UpdateTargetRace()
                     }
                 }
             }
-            if (!anyFalling && DAT_1020c2b8 == TARGET_TOTAL)
+            if (!anyFalling && DAT_1020c2b0.spawnFrames == TARGET_TOTAL)
             {
                 DAT_10c6505c = 0;
-                DAT_1020c2b0 = DODGE_STATE_OVER;
+                DAT_1020c2b0.state = DODGE_STATE_OVER;
             }
             slot = RIVAL_FIRST;
             do
@@ -500,7 +500,7 @@ int Map15_UpdateTargetRace()
                         else if (DAT_1020b430[slot].rivalFrames < POUNCE_WINDUP_END)
                         {
                             motion = MOTION_STAND;
-                            if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 2 || (slot == RIVAL_SECOND && DAT_1020c308 == POUNCE_SKIP_STEP))
+                            if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 2 || (slot == RIVAL_SECOND && DAT_1020c2b0.lastStepLength == POUNCE_SKIP_STEP))
                                 DAT_1020b430[slot].rivalFrames = POUNCE_WINDUP_END;
                         }
                         else if (DAT_1020b430[slot].rivalFrames == POUNCE_WINDUP_END)

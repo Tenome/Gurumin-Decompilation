@@ -220,7 +220,7 @@ int DodgeGame_UpdateGolemPiece(int index)
             DAT_10db6ee8[DAT_1020b430[index].debrisMarker].matrix.translation.z = a.z;
             DAT_10868838[index][0].SetTranslation(a);
             DAT_10868838[index][0].translation.z += PIECE_HOVER;
-            if (DAT_1020c2b0 != 7 && DAT_1020c2b0 != 9)
+            if (DAT_1020c2b0.state != 7 && DAT_1020c2b0.state != 9)
             {
                 if (DAT_1020b430[index].debrisPartnerA != 0 || DAT_1020b430[index].debrisPartnerB != 0)
                 {

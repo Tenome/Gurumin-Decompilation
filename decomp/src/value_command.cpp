@@ -310,7 +310,7 @@ int Script_ValueCommand(int id, int value)
     else if (id == VALUE_MESSAGE_OPEN_PANEL)
     {
         FUN_10056260(0, DAT_1020da50[0], DAT_1020da50[1], DAT_1020da50[2], DAT_1020da50[3]);
-        DAT_1020c334 = -1;
+        DAT_1020c2b0.panelRecord = -1;
     }
     else if (id == VALUE_MESSAGE_OPEN_LINE)
     {

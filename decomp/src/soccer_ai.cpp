@@ -139,7 +139,7 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
         }
         step.Copy(step - pos);
         step.z = 0.0f;
-        if (DAT_1020c2d0 < 0)
+        if (DAT_1020c2b0.goalTimeline < 0)
             me.pursuing = 0;
         if (me.pursuing == 0 && step.Length2D() > SOCCER_CHASE_RANGE)
         {
@@ -157,7 +157,7 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
                 DAT_10db6ee8[index].targetHeading = atan2f(dir.x, dir.y) + SOCCER_PI;
             }
         }
-        else if (DAT_1020c2d0 < 0)
+        else if (DAT_1020c2b0.goalTimeline < 0)
         {
             DAT_10db6ee8[index].PlayMotion(SOCCER_MOTION_IDLE, 0, 5, 1.0f);
             dir.Copy(ball - pos);
@@ -317,7 +317,7 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
             mode = 2;
         }
 
-        if (DAT_1020c2d0 >= 0 && mode == 1)
+        if (DAT_1020c2b0.goalTimeline >= 0 && mode == 1)
         {
             step.Copy(ball - pos);
             step.z = 0.0f;
@@ -526,9 +526,9 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
     bool avoiding = false;
     for (int member = SOCCER_ROSTER_BALL; member < SOCCER_ROSTER_SIZE; member++)
     {
-        if (member != SOCCER_ROSTER_BALL && DAT_1020c2b0[member] != index)
+        if (member != SOCCER_ROSTER_BALL && DAT_1020c2b0.footballRoster[member] != index)
         {
-            dir.Copy(DAT_10db6ee8[DAT_1020c2b0[member]].matrix.GetTranslation());
+            dir.Copy(DAT_10db6ee8[DAT_1020c2b0.footballRoster[member]].matrix.GetTranslation());
             float currentDistance = (dir - pos).Length2D();
             float nextDistance = (pos + step - dir).Length2D();
             if (currentDistance > nextDistance && currentDistance > 0.5f)
@@ -593,7 +593,7 @@ int SoccerGame_UpdateCpuPlayer(int index, int team, int mateA, int mateB, int cl
         int slot = 3;
         do
         {
-            if (DAT_1020c2b0[slot] == index)
+            if (DAT_1020c2b0.footballRoster[slot] == index)
                 break;
             slot++;
         } while (slot < SOCCER_ROSTER_SIZE);

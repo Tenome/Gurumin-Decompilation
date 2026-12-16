@@ -576,9 +576,9 @@ int Enemy_UpdateFighter(int index)
     }
     else
     {
-        if (index == FIGHTER_FIRST_SLOT && (DAT_1020c314 == 0 || DAT_1020c31c == 0) &&
+        if (index == FIGHTER_FIRST_SLOT && (DAT_1020c2b0.fighterPhase == 0 || DAT_1020c2b0.fighterCallTimer == 0) &&
             DAT_10daaae8[FIGHTER_FIRST_SLOT].stats[STAT_HEALTH] < DAT_10daaae8[FIGHTER_FIRST_SLOT].stats[STAT_MAX_HEALTH] / 2)
-            DAT_1020c314 = 1;
+            DAT_1020c2b0.fighterPhase = 1;
         blink = 0;
         if (DAT_1020b494[index].value == 1 && SLOT.stats[STAT_HEALTH] < SLOT.stats[STAT_MAX_HEALTH] / 2 &&
             index == FIGHTER_FIRST_SLOT &&
@@ -592,7 +592,7 @@ int Enemy_UpdateFighter(int index)
             int tries = 0;
             int side = 0;
             int clone;
-            DAT_1020c31c = 0xd2;
+            DAT_1020c2b0.fighterCallTimer = 0xd2;
             fighterPos.Copy(DAT_10db6ee8[FIGHTER_FIRST_SLOT].matrix.GetTranslation());
             fighterPos.z = 0.0f;
             player.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
@@ -682,7 +682,7 @@ int Enemy_UpdateFighter(int index)
                 DAT_10daaae8[clone].stats[3] = (int)((float)DAT_10db03c8 * FIGHTER_CLONE_EFFECT_SCALE + 0.5f);
                 DAT_1021f940[clone] = 0x1e;
                 DAT_1021f940[FIGHTER_FIRST_SLOT] = 0x1e;
-                DAT_1020c314 = 2;
+                DAT_1020c2b0.fighterPhase = 2;
                 DAT_10db6ee8[clone].heading =
                     atan2f(DAT_10db6ee8[0].matrix._41 - DAT_10db6ee8[clone].matrix._41,
                            DAT_10db6ee8[0].matrix._42 - DAT_10db6ee8[clone].matrix._42) - FIGHTER_PI;

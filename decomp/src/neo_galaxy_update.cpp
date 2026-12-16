@@ -450,14 +450,14 @@ int NeoGalaxy_Update(int index)
             if (index == GALAXY_FIRST_SLOT)
             {
                 FUN_10011c60();
-                DAT_1020c2f0[0].galaxyFade = 0;
+                DAT_1020c2b0.obstacle[0].galaxyFade = 0;
             }
             DAT_10daaa80.RemoveOwnedBy(index);
             WORD_STARTED = 1;
         }
         if (index != GALAXY_FIRST_SLOT)
             return 0;
-        if (DAT_1020c2b0 == 0x2a)
+        if (DAT_1020c2b0.state == 0x2a)
         {
             // The galaxy backdrop turns with the player's view.
             {
@@ -468,36 +468,36 @@ int NeoGalaxy_Update(int index)
                 spin = RotationZ(-angle) * RotationX(-0.01f) * RotationZ(angle);
                 DAT_1021c628->matrix = DAT_1021c628->matrix * spin;
             }
-            DAT_1020c2b4 = DAT_1020c2b4 + 1;
+            DAT_1020c2b0.frames = DAT_1020c2b0.frames + 1;
             DAT_104c00c8 = 1;
-            if (DAT_1020c2b4 < 0x1c2)
-                DAT_1020c2b4 = 0x1c2;
-            else if (DAT_1020c2b4 < 0x1d1)
-                FUN_1000ec70(0x299 - DAT_1020c2b4, 0.0f, 0.0f, 0.0f, 1.0f);
-            else if (DAT_1020c2b4 == 0x1d1)
+            if (DAT_1020c2b0.frames < 0x1c2)
+                DAT_1020c2b0.frames = 0x1c2;
+            else if (DAT_1020c2b0.frames < 0x1d1)
+                FUN_1000ec70(0x299 - DAT_1020c2b0.frames, 0.0f, 0.0f, 0.0f, 1.0f);
+            else if (DAT_1020c2b0.frames == 0x1d1)
             {
                 DAT_10da90d0.Set(0.0f, 0.0f, 0.0f, 1.0f);
                 DAT_1042da68 = 0;
                 ShowMapHideGalaxy(DAT_1021c628);
             }
-            else if (DAT_1020c2b4 < 0x1d6)
+            else if (DAT_1020c2b0.frames < 0x1d6)
                 FUN_1000ec70(0xf, 1.0f, 1.0f, 1.0f, 1.0f);
-            else if (DAT_1020c2b4 == 0x1d6)
+            else if (DAT_1020c2b0.frames == 0x1d6)
             {
                 FUN_1000ec70(0xf, 1.0f, 1.0f, 1.0f, 1.0f);
-                DAT_1020c2b0 = -1;
+                DAT_1020c2b0.state = -1;
             }
         }
-        int fade = DAT_1020c2f0[0].galaxyFade + 1;
+        int fade = DAT_1020c2b0.obstacle[0].galaxyFade + 1;
         DAT_104c00c8 = 1;
         DAT_1021f9fa = 0;
-        DAT_1020c2f0[0].galaxyFade = fade;
+        DAT_1020c2b0.obstacle[0].galaxyFade = fade;
         DAT_10daaae8[GALAXY_FIRST_SLOT].stats[STAT_BUSY] = 1;
         DAT_10daaae8[GALAXY_FIRST_SLOT].m_0141 = 1;
         if (fade < 0xf)
         {
             DAT_10db6ee8[GALAXY_FIRST_SLOT].PlayMotion(GALAXY_MOTION_IDLE, 0, 5, 1.0f);
-            if (DAT_1020c2f0[0].galaxyFade < 5 && DAT_10e3ddcc != 0)
+            if (DAT_1020c2b0.obstacle[0].galaxyFade < 5 && DAT_10e3ddcc != 0)
             {
                 DAT_10db6ee8[0].AddMotionSpeed(GALAXY_MOTION_SPEED);
                 FUN_10065b10(GALAXY_FIRST_SLOT, GALAXY_SOUND_FLASH, 1, 0);
@@ -535,9 +535,9 @@ int NeoGalaxy_Update(int index)
             step.y = -18.0f;
             step.RotateZ(-DAT_10db6ee8[GALAXY_FIRST_SLOT].heading);
             FUN_100241e0(GALAXY_FIRST_SLOT, step.x, step.y, step.z);
-            if (DAT_1020c2f0[0].galaxyFade <= 0x96)
+            if (DAT_1020c2b0.obstacle[0].galaxyFade <= 0x96)
                 return 0;
-            if (DAT_1020c2f0[0].galaxyFade < 0x9b && DAT_10e3ddcc != 0)
+            if (DAT_1020c2b0.obstacle[0].galaxyFade < 0x9b && DAT_10e3ddcc != 0)
             {
                 DAT_10db6ee8[0].AddMotionSpeed(GALAXY_MOTION_SPEED);
                 FUN_10065b10(GALAXY_FIRST_SLOT, GALAXY_SOUND_FLASH, 1, 0);
@@ -1222,7 +1222,7 @@ int NeoGalaxy_Update(int index)
         }
         if (STEP < 0xf)
             DAT_10db6ee8[index].alpha = (float)abs(STEP - 0xf) / GALAXY_FADE_FRAMES;
-        else if (DAT_1020c2b0 == 0x1f)
+        else if (DAT_1020c2b0.state == 0x1f)
         {
             DAT_10db6ee8[index].alpha = 0.0f;
             WORD_GONE = 1;
@@ -1946,7 +1946,7 @@ int NeoGalaxy_Update(int index)
         {
         case GALAXY_STATE_RETURN:
         case GALAXY_STATE_REST:
-            if (DAT_1020c2dc != 0)
+            if (DAT_1020c2b0.menuKeyHeld != 0)
             {
                 STATE = FUN_1013f880() % 10 + 1;
                 if (STATE > 8)
@@ -1957,22 +1957,22 @@ int NeoGalaxy_Update(int index)
             WORD_ATTACKS++;
             if (index == GALAXY_FIRST_SLOT)
             {
-                if (FUN_1013f880() % 0x32 < DAT_1020c2d4 * 3
-                    || (DAT_1020c2dc == 0 && DAT_10daaae8[GALAXY_FIRST_SLOT].stats[STAT_HEALTH] < DAT_10daaae8[GALAXY_FIRST_SLOT].stats[STAT_MAX_HEALTH] / 2)
-                    || DAT_1020c2e4 > 0xa8c)
+                if (FUN_1013f880() % 0x32 < DAT_1020c2b0.galaxyAttackCount * 3
+                    || (DAT_1020c2b0.menuKeyHeld == 0 && DAT_10daaae8[GALAXY_FIRST_SLOT].stats[STAT_HEALTH] < DAT_10daaae8[GALAXY_FIRST_SLOT].stats[STAT_MAX_HEALTH] / 2)
+                    || DAT_1020c2b0.galaxyFrames > 0xa8c)
                 {
-                    DAT_1020c2d4 = 0;
-                    DAT_1020c354 = 0;
+                    DAT_1020c2b0.galaxyAttackCount = 0;
+                    DAT_1020c2b0.inputLockFrames = 0;
                     DAT_1020c3d4 = 0;
-                    DAT_1020c2cc = 1;
-                    if (DAT_1020c2e4 > 0xa8c)
+                    DAT_1020c2b0.galaxyNextRound = 1;
+                    if (DAT_1020c2b0.galaxyFrames > 0xa8c)
                     {
-                        DAT_1020c2e8 = 1;
-                        DAT_1020c2e4 = 900;
+                        DAT_1020c2b0.miniGameFrames = 1;
+                        DAT_1020c2b0.galaxyFrames = 900;
                     }
                     else
-                        DAT_1020c2e8 = 0;
-                    if (DAT_1020c2dc == 0 && DAT_10daaae8[GALAXY_FIRST_SLOT].stats[STAT_HEALTH] < DAT_10daaae8[GALAXY_FIRST_SLOT].stats[STAT_MAX_HEALTH] / 2)
+                        DAT_1020c2b0.miniGameFrames = 0;
+                    if (DAT_1020c2b0.menuKeyHeld == 0 && DAT_10daaae8[GALAXY_FIRST_SLOT].stats[STAT_HEALTH] < DAT_10daaae8[GALAXY_FIRST_SLOT].stats[STAT_MAX_HEALTH] / 2)
                     {
                         FUN_10056260(GALAXY_FIRST_SLOT, GALAXY_LINE_ANGRY, "", "", "");
                         DAT_10254478 = 0x4b;
@@ -1999,22 +1999,22 @@ int NeoGalaxy_Update(int index)
         }
         if (index == GALAXY_FIRST_SLOT)
         {
-            if (DAT_1020c2c0 == 99 && (2 - hard) * 0x96 < DAT_1020c2c8)
+            if (DAT_1020c2b0.cameraPoint == 99 && (2 - hard) * 0x96 < DAT_1020c2b0.playerFrames)
             {
                 if (DAT_10db6ee8[0x3c].matrix.translation.x < GALAXY_OFF_SCENE || DAT_10210d30[0x3c] == 2)
-                    DAT_1020c2c4 = 0x3c;
+                    DAT_1020c2b0.roamPathChapter = 0x3c;
                 else if (DAT_10db6ee8[0x3e].matrix.translation.x < GALAXY_OFF_SCENE || DAT_10210d30[0x3e] == 2)
-                    DAT_1020c2c4 = 0x3e;
-                DAT_1020c2c8 = 0;
-                if (DAT_1020c2c4 != 0)
-                    DAT_1020c2b0 = 0x14;
+                    DAT_1020c2b0.roamPathChapter = 0x3e;
+                DAT_1020c2b0.playerFrames = 0;
+                if (DAT_1020c2b0.roamPathChapter != 0)
+                    DAT_1020c2b0.state = 0x14;
             }
         }
         if (WORD_DEFEATED != 0 && WORD_LAST_STATE != GALAXY_STATE_FINISH)
         {
             if (index == GALAXY_FIRST_SLOT)
             {
-                DAT_1020c2b0 = GALAXY_STATE_FINISH;
+                DAT_1020c2b0.state = GALAXY_STATE_FINISH;
                 STEP = 0;
                 goto finish;
             }

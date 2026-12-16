@@ -81,10 +81,10 @@ extern "C" int FUN_1002f520(void)
     int slot = DAT_102028cc;
     if (slot != -1 || (slot = FUN_10161920("minigm"), DAT_102028cc = slot, slot != -1))
     {
-        if (DAT_1020c2e8 < BANNER_DIGIT_FRAMES && DAT_1020c2e8 > 0)
+        if (DAT_1020c2b0.miniGameFrames < BANNER_DIGIT_FRAMES && DAT_1020c2b0.miniGameFrames > 0)
         {
-            int step = DAT_1020c2e8 / BANNER_FRAMES_PER_STEP;
-            fade = (float)(BANNER_FRAMES_PER_STEP - DAT_1020c2e8 % BANNER_FRAMES_PER_STEP) / BANNER_FRAMES_PER_STEP_F;
+            int step = DAT_1020c2b0.miniGameFrames / BANNER_FRAMES_PER_STEP;
+            fade = (float)(BANNER_FRAMES_PER_STEP - DAT_1020c2b0.miniGameFrames % BANNER_FRAMES_PER_STEP) / BANNER_FRAMES_PER_STEP_F;
             halfW = SCALED(DIGIT_BASE, fade, DIGIT_RATE);
             int glowHalf = SCALED(DIGIT_BASE, fade, DIGIT_GLOW_RATE);
             float u1 = ((float)step * DIGIT_CELL_TEXELS + DIGIT_CELL_LAST_TEXEL) / SHEET_WIDTH;
@@ -132,14 +132,14 @@ extern "C" int FUN_1002f520(void)
     _itoa(DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_SCORE), scoreText, SCORE_RADIX);
     int width = DAT_1020e538.TextWidth(scoreText, SCORE_SIZING_SCALE);
     DAT_1020e538.DrawOutlined(SCORE_LABEL_X, SCORE_LABEL_Y, SCORE_LABEL_TEXT, COLOUR_WHITE, 0, 1.0f, 1.0f);
-    if (DAT_1020c2ec != 0)
+    if (DAT_1020c2b0.scorePopFrames != 0)
     {
         // Both half widths are used by the pop draw and by its glow copy, which keeps the first one ahead of the grown
         // TextWidth call; `width` is reused for the half width of the grown text.
         int halfWidth = HalfWidth(width);
         width =
-            HalfWidth(DAT_1020e538.TextWidth(scoreText, (float)DAT_1020c2ec / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE));
-        float pop = (float)DAT_1020c2ec;
+            HalfWidth(DAT_1020e538.TextWidth(scoreText, (float)DAT_1020c2b0.scorePopFrames / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE));
+        float pop = (float)DAT_1020c2b0.scorePopFrames;
         float rise = pop / SCORE_POP_RISE_DIVISOR;
         int y = SCORE_NUMBER_Y - (int)(rise * SCORE_POP_RISE + 0.5f);
         DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - halfWidth - width, y, scoreText, COLOUR_WHITE, 0, 1.0f,
@@ -147,7 +147,7 @@ extern "C" int FUN_1002f520(void)
         int previousMode = DAT_10202b14;
         FUN_1013f070(RENDER_BLEND_MODE, BLEND_ADD, 0);
         DAT_1020e538.DrawOutlined(SCORE_NUMBER_RIGHT - halfWidth - width, y, scoreText, COLOUR_WHITE, 0,
-                                  rise * SCORE_POP_GLOW, (float)DAT_1020c2ec / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE);
+                                  rise * SCORE_POP_GLOW, (float)DAT_1020c2b0.scorePopFrames / SCORE_POP_SCALE_DIVISOR + SCORE_BASE_SCALE);
         FUN_1013f070(RENDER_BLEND_MODE, previousMode, 0);
     }
     else

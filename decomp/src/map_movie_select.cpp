@@ -11,6 +11,7 @@
 #include "node.h"
 #include "game_vars.h"
 #include "ui_vars.h"
+#include "minigame_area.h"
 
 #include "camera_point.h"
 
@@ -43,23 +44,23 @@ int Map_SelectMovie()
     }
     if (nearest == -1 || best > 10000.0f)
         nearest = 0x5c;
-    DAT_1020c2c0 = nearest;
+    DAT_1020c2b0.cameraPoint = nearest;
     int movie = DAT_10210fc0[nearest].camera.movie;
     int framesDecoded = DAT_104bfe70;
-    if (movie != DAT_1020c2d0)
+    if (movie != DAT_1020c2b0.movie)
     {
         if (framesDecoded != 0 && framesDecoded < 0x30)
         {
             for (int frame = framesDecoded; frame < 0x2f; frame += 2)
                 DAT_10f08ab0.M_10161050();
-            movie = DAT_10210fc0[DAT_1020c2c0].camera.movie;
+            movie = DAT_10210fc0[DAT_1020c2b0.cameraPoint].camera.movie;
             DAT_104bfe70 = 0x30;
-            DAT_1020c2d0 = movie;
+            DAT_1020c2b0.movie = movie;
         }
         int shown = DAT_104bfe70;
-        if (movie != DAT_1020c2d0)
+        if (movie != DAT_1020c2b0.movie)
         {
-            DAT_1020c2d0 = movie;
+            DAT_1020c2b0.movie = movie;
             if (movie >= 0 && movie < 0x40)
             {
                 FUN_10016580(DAT_10875e48[movie]);
@@ -79,6 +80,6 @@ int Map_SelectMovie()
             }
         }
     }
-    DAT_10c64a5c = DAT_1020c2c0;
+    DAT_10c64a5c = DAT_1020c2b0.cameraPoint;
     return 0;
 }

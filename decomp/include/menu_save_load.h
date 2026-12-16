@@ -2,6 +2,7 @@
 // This is the one declaration of each of them: include this header, never redeclare one.
 #ifndef GURUMIN_MENU_SAVE_LOAD_H
 #define GURUMIN_MENU_SAVE_LOAD_H
+#include "minigame_area.h"
 #include "field_item_menu.h"
 #include "game_load_data.h"
 #include "game_main.h"
@@ -48,7 +49,6 @@ extern "C" int DAT_1030c7f0;                  // set when the load question was 
 extern "C" int DAT_1030c84c;                  // set when the "save" command was picked
 extern "C" int DAT_1030c900;
 extern "C" int DAT_103086a8;
-extern "C" int DAT_1020c338;
 extern "C" int DAT_1021cff8;
 extern "C" int DAT_1042de20;                  // the map the loaded save was made on
 extern "C" int DAT_104c02c0;                  // page of the slot list (seven slots per page)

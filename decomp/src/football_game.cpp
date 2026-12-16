@@ -99,14 +99,14 @@
 #define FB_FORMATION_CHANGE "\x83t\x83H\x81[\x83\x81\x81[\x83V\x83\x87\x83\x93\x83`\x83" "F\x83\x93\x83W\x82\xbe\x81I"   // "formation change!"
 
 // Voice lines of the players' call-outs (Message_Open on the player's character slot). The five slots are the roster of
-// DAT_1020c2b0[3..7]: 0x3c, 0x3d, 0x3e, 0x3f and 0x40.
+// DAT_1020c2b0.footballRoster[3..7]: 0x3c, 0x3d, 0x3e, 0x3f and 0x40.
 #define FB_SLOT_A 0x3c
 #define FB_SLOT_B 0x3d
 #define FB_SLOT_C 0x3e
 #define FB_SLOT_D 0x3f
 #define FB_SLOT_E 0x40
 
-// Kick kinds (DAT_1020c2f0[0]) picked from the map area when the human kicks: 0 plain, 1 pass to a mate, 2 flat pass,
+// Kick kinds (DAT_1020c2b0.obstacle[0]) picked from the map area when the human kicks: 0 plain, 1 pass to a mate, 2 flat pass,
 // 3 high shot, 4 hard shot, 5 and 6 lob over/under, 7 fast chip, 8 and 10 slow lobs, 9 slide.
 #define FB_KICK_PLAIN 0
 #define FB_KICK_PASS 1
@@ -266,20 +266,20 @@ static __forceinline float FootballRoundTenths(float value)
 static __forceinline void FootballPlaceKickoff()
 {
     DAT_10db6ee8[0].SetPosition(0.0f, -750.0f, 0.0f);
-    DAT_10db6ee8[DAT_1020c2b0[3]].SetPosition(-300.0f, -750.0f, 0.0f);
-    DAT_10db6ee8[DAT_1020c2b0[4]].SetPosition(300.0f, -750.0f, 0.0f);
-    DAT_10db6ee8[DAT_1020c2b0[5]].SetPosition(0.0f, 750.0f, 0.0f);
-    DAT_10db6ee8[DAT_1020c2b0[6]].SetPosition(-300.0f, 750.0f, 0.0f);
-    DAT_10db6ee8[DAT_1020c2b0[7]].SetPosition(300.0f, 750.0f, 0.0f);
+    DAT_10db6ee8[DAT_1020c2b0.footballRoster[3]].SetPosition(-300.0f, -750.0f, 0.0f);
+    DAT_10db6ee8[DAT_1020c2b0.footballRoster[4]].SetPosition(300.0f, -750.0f, 0.0f);
+    DAT_10db6ee8[DAT_1020c2b0.footballRoster[5]].SetPosition(0.0f, 750.0f, 0.0f);
+    DAT_10db6ee8[DAT_1020c2b0.footballRoster[6]].SetPosition(-300.0f, 750.0f, 0.0f);
+    DAT_10db6ee8[DAT_1020c2b0.footballRoster[7]].SetPosition(300.0f, 750.0f, 0.0f);
 }
 
-// The five CPU roster entries (DAT_1020c2b0[3..7]), written out one by one like the original's first frame.
+// The five CPU roster entries (DAT_1020c2b0.footballRoster[3..7]), written out one by one like the original's first frame.
 #define FOR_EACH_CPU_MEMBER(X) X(3) X(4) X(5) X(6) X(7)
-#define FOOTBALL_RECORD_KICKOFF_POSITION(member)     DAT_10802bf8[DAT_1020c2b0[member]].position.Copy(DAT_10db6ee8[DAT_1020c2b0[member]].matrix.GetTranslation());
-#define FOOTBALL_SET_STATE_KIND(member) DAT_1021f3c0[DAT_1020c2b0[member]] = 3;
-#define FOOTBALL_CLEAR_KIND(member) DAT_10daaae8[DAT_1020c2b0[member]].kind = -1;
-#define FOOTBALL_SET_ACTIVE(member) DAT_10daaae8[DAT_1020c2b0[member]].m_0141 = 1;
-#define FOOTBALL_DIM_MEMBER(member)     DAT_10db6ee8[DAT_1020c2b0[member]].root->M_10194730(0x21, 0x400);     DAT_10db6ee8[DAT_1020c2b0[member]].root->M_10194730(0x21, 0x200);
+#define FOOTBALL_RECORD_KICKOFF_POSITION(member)     DAT_10802bf8[DAT_1020c2b0.footballRoster[member]].position.Copy(DAT_10db6ee8[DAT_1020c2b0.footballRoster[member]].matrix.GetTranslation());
+#define FOOTBALL_SET_STATE_KIND(member) DAT_1021f3c0[DAT_1020c2b0.footballRoster[member]] = 3;
+#define FOOTBALL_CLEAR_KIND(member) DAT_10daaae8[DAT_1020c2b0.footballRoster[member]].kind = -1;
+#define FOOTBALL_SET_ACTIVE(member) DAT_10daaae8[DAT_1020c2b0.footballRoster[member]].m_0141 = 1;
+#define FOOTBALL_DIM_MEMBER(member)     DAT_10db6ee8[DAT_1020c2b0.footballRoster[member]].root->M_10194730(0x21, 0x400);     DAT_10db6ee8[DAT_1020c2b0.footballRoster[member]].root->M_10194730(0x21, 0x200);
 
 // Records that `holder` knows the character in the role of `member` (the role tables of soccer_ai.cpp).
 static __forceinline void FootballRecordRole(int holder, int member)
@@ -297,7 +297,7 @@ static __forceinline void FootballRecordRole(int holder, int member)
 // (counting up from -150: the goal movie, the fade, the kick-off reset). Returns 0.
 int Map18_UpdateFootballGame()
 {
-    if (DAT_1020c2e0 == 0)
+    if (DAT_1020c2b0.sceneryPrepared == 0)
     {
         int slot = FB_SCENERY_FIRST_SLOT;
         while (slot < FB_SCENERY_END_SLOT)
@@ -306,50 +306,50 @@ int Map18_UpdateFootballGame()
                 DAT_10db6ee8[slot].root->M_10194730(0x20, 0x200);
             slot++;
         }
-        DAT_1020c2e0 = 1;
+        DAT_1020c2b0.sceneryPrepared = 1;
     }
-    if (DAT_1020c2e8 == 0 && DAT_10c66d14 == 4)
+    if (DAT_1020c2b0.miniGameFrames == 0 && DAT_10c66d14 == 4)
     {
         DAT_102028cc = -1;
-        DAT_1020c2e8 = 1;
+        DAT_1020c2b0.miniGameFrames = 1;
         DAT_102540ca = 0;
         DAT_102540cb = 0;
         FUN_1003ad20(FB_SOUND_BEEP, 0, 1.0f);
     }
-    if (DAT_10c66d14 == 4 && DAT_1020c2e8 < 0x78)
+    if (DAT_10c66d14 == 4 && DAT_1020c2b0.miniGameFrames < 0x78)
     {
-        if (DAT_1020c2e8 == 0x5a)
+        if (DAT_1020c2b0.miniGameFrames == 0x5a)
             FUN_1003ad20(FB_SOUND_BEEP_LONG, 0, 1.0f);
-        else if (DAT_1020c2e8 % 0x1e == 0)
+        else if (DAT_1020c2b0.miniGameFrames % 0x1e == 0)
             FUN_1003ad20(FB_SOUND_BEEP, 0, 1.0f);
-        DAT_1020c2e8++;
+        DAT_1020c2b0.miniGameFrames++;
     }
     if (DAT_10c6505c < 0x5b && DAT_10c6505c % 0x1e == 0)
         FUN_1003ad20(FB_SOUND_BEEP, 0, 1.0f);
     if (DAT_104c0135 == 0 && DAT_104bfe1c == 0)
     {
-        if (DAT_1020c2ec != 0)
-            DAT_1020c2ec--;
-        if (DAT_1020c2e4 != 0)
-            DAT_1020c2e4--;
+        if (DAT_1020c2b0.scorePopFrames != 0)
+            DAT_1020c2b0.scorePopFrames--;
+        if (DAT_1020c2b0.secondScorePopFrames != 0)
+            DAT_1020c2b0.secondScorePopFrames--;
     }
-    if ((DAT_1032d69c == 0 && DAT_1020c2b0[FOOTBALL_ROSTER_STATE] == 0) || DAT_104c0135 != 0 || DAT_104bfe1c != 0)
+    if ((DAT_1032d69c == 0 && DAT_1020c2b0.footballRoster[FOOTBALL_ROSTER_STATE] == 0) || DAT_104c0135 != 0 || DAT_104bfe1c != 0)
         return 0;
 
-    if (DAT_1020c2b0[FOOTBALL_ROSTER_STATE] == 0)
+    if (DAT_1020c2b0.footballRoster[FOOTBALL_ROSTER_STATE] == 0)
     {
         DAT_1020c270 = 0;
-        DAT_1020c2f0[0].footballKick = 0;
+        DAT_1020c2b0.obstacle[0].footballKick = 0;
         DAT_10db6ee8[FOOTBALL_BALL_SLOT].SetPosition((float)DAT_10210fc0[0].points[0].x,
                                                      (float)DAT_10210fc0[0].points[0].y,
                                                      (float)DAT_10210fc0[0].points[0].z);
-        DAT_1020c2f4 = 0;
-        DAT_1020c2f8 = 0;
-        DAT_1020c2fc = 0;
-        DAT_1020c300 = 0;
+        DAT_1020c2b0.kickCleared = 0;
+        DAT_1020c2b0.ballDirectionFrames = 0;
+        DAT_1020c2b0.ballVerticalSpeed = 0;
+        DAT_1020c2b0.kickCleared2 = 0;
         DAT_10db6ee8[FOOTBALL_BALL_SLOT].locked = 1;
         DAT_10803ab8[0].Fill(0.0f);
-        float elapsed = (float)DAT_1020c2b0[FOOTBALL_ROSTER_FRAMES];
+        float elapsed = (float)DAT_1020c2b0.footballRoster[FOOTBALL_ROSTER_FRAMES];
         DAT_10803ab8[0].y = 0.0f;
         float speedScale = elapsed / 10000.0f + 1.0f;
         DAT_10255510[0].footballSpeedFactor = speedScale;
@@ -363,7 +363,7 @@ int Map18_UpdateFootballGame()
         DAT_10daaae8[FOOTBALL_BALL_SLOT].kind = -1;
         DAT_10db6ee8[FOOTBALL_BALL_SLOT].root->M_10194730(0x20, 0x400);
         DAT_10db6ee8[FOOTBALL_BALL_SLOT].root->M_10194730(0x20, 0x200);
-        DAT_1020c2b0[FOOTBALL_ROSTER_STATE] = 1;
+        DAT_1020c2b0.footballRoster[FOOTBALL_ROSTER_STATE] = 1;
         DAT_10db6ee8[FOOTBALL_BALL_SLOT].m_17e8 = 1;
         DAT_1020d473 = 1;
         if (DAT_10255f08 != 0)
@@ -373,11 +373,11 @@ int Map18_UpdateFootballGame()
         }
         DAT_1021c620 = DAT_10db6ee8[FOOTBALL_BALL_SLOT].root->Find("Bip01", 0);
         DAT_10255500 = DAT_1021c620->matrix.m[14];
-        DAT_1020c2b0[3] = FB_SLOT_A;
-        DAT_1020c2b0[4] = FB_SLOT_B;
-        DAT_1020c2b0[5] = FB_SLOT_E;
-        DAT_1020c2b0[6] = FB_SLOT_C;
-        DAT_1020c2b0[7] = FB_SLOT_D;
+        DAT_1020c2b0.footballRoster[3] = FB_SLOT_A;
+        DAT_1020c2b0.footballRoster[4] = FB_SLOT_B;
+        DAT_1020c2b0.footballRoster[5] = FB_SLOT_E;
+        DAT_1020c2b0.footballRoster[6] = FB_SLOT_C;
+        DAT_1020c2b0.footballRoster[7] = FB_SLOT_D;
         FootballPlaceKickoff();
         DAT_10802bf8[0].position.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
         FOR_EACH_CPU_MEMBER(FOOTBALL_RECORD_KICKOFF_POSITION)
@@ -390,7 +390,7 @@ int Map18_UpdateFootballGame()
         for (int member = FOOTBALL_TEAM0_FIRST; member < FB_ROSTER_END; member++)
         {
             for (int word = 0; word < 0xf; word++)
-                DAT_1020b430[DAT_1020c2b0[member]].words[word] = 0;
+                DAT_1020b430[DAT_1020c2b0.footballRoster[member]].words[word] = 0;
         }
         return 0;
     }
@@ -409,7 +409,7 @@ int Map18_UpdateFootballGame()
         }
         else
         {
-            int slot = DAT_1020c2b0[member];
+            int slot = DAT_1020c2b0.footballRoster[member];
             DAT_10802bf8[slot].step.Copy(DAT_10db6ee8[slot].matrix.GetTranslation() - DAT_10802bf8[slot].position);
             DAT_10802bf8[slot].position.Copy(DAT_10db6ee8[slot].matrix.GetTranslation());
             DAT_1020b430[slot].soccer.roleOwner[0] = 0;
@@ -420,41 +420,41 @@ int Map18_UpdateFootballGame()
     }
     if (DAT_1020c270 != 0)
     {
-        SoccerGame_UpdateCpuPlayer(DAT_1020c2b0[3], 0, 0, DAT_1020c2b0[4], DAT_10211040[0][1]);
-        SoccerGame_UpdateCpuPlayer(DAT_1020c2b0[4], 0, 0, DAT_1020c2b0[3], DAT_10211040[0][2]);
+        SoccerGame_UpdateCpuPlayer(DAT_1020c2b0.footballRoster[3], 0, 0, DAT_1020c2b0.footballRoster[4], DAT_10211040[0][1]);
+        SoccerGame_UpdateCpuPlayer(DAT_1020c2b0.footballRoster[4], 0, 0, DAT_1020c2b0.footballRoster[3], DAT_10211040[0][2]);
     }
     else
     {
-        DAT_10db6ee8[DAT_1020c2b0[3]].PlayMotion(SOCCER_MOTION_IDLE, 0, 5, 1.0f);
-        DAT_10db6ee8[DAT_1020c2b0[4]].PlayMotion(SOCCER_MOTION_IDLE, 0, 5, 1.0f);
+        DAT_10db6ee8[DAT_1020c2b0.footballRoster[3]].PlayMotion(SOCCER_MOTION_IDLE, 0, 5, 1.0f);
+        DAT_10db6ee8[DAT_1020c2b0.footballRoster[4]].PlayMotion(SOCCER_MOTION_IDLE, 0, 5, 1.0f);
     }
-    SoccerGame_UpdateCpuPlayer(DAT_1020c2b0[5], 1, DAT_1020c2b0[6], DAT_1020c2b0[7], DAT_10211040[0][3]);
-    SoccerGame_UpdateCpuPlayer(DAT_1020c2b0[6], 1, DAT_1020c2b0[5], DAT_1020c2b0[7], DAT_10211040[1][0]);
-    SoccerGame_UpdateCpuPlayer(DAT_1020c2b0[7], 1, DAT_1020c2b0[5], DAT_1020c2b0[6], DAT_10211040[1][1]);
-    DAT_1020b430[DAT_1020c2b0[3]].soccer.roleOwner[0] = 0;
-    DAT_1020b430[DAT_1020c2b0[3]].soccer.roleOwner[1] = 0;
-    DAT_1020b430[DAT_1020c2b0[3]].soccer.roleOwner[2] = 0;
-    DAT_1020b430[DAT_1020c2b0[4]].soccer.roleOwner[0] = 0;
-    DAT_1020b430[DAT_1020c2b0[4]].soccer.roleOwner[1] = 0;
-    DAT_1020b430[DAT_1020c2b0[4]].soccer.roleOwner[2] = 0;
-    FootballRecordRole(DAT_1020c2b0[4], DAT_1020c2b0[3]);
-    FootballRecordRole(DAT_1020c2b0[4], DAT_1020c2b0[4]);
-    FootballRecordRole(DAT_1020c2b0[3], DAT_1020c2b0[3]);
-    FootballRecordRole(DAT_1020c2b0[3], DAT_1020c2b0[4]);
-    FootballRecordRole(DAT_1020c2b0[5], DAT_1020c2b0[5]);
-    FootballRecordRole(DAT_1020c2b0[5], DAT_1020c2b0[6]);
-    FootballRecordRole(DAT_1020c2b0[5], DAT_1020c2b0[7]);
-    FootballRecordRole(DAT_1020c2b0[6], DAT_1020c2b0[5]);
-    FootballRecordRole(DAT_1020c2b0[6], DAT_1020c2b0[6]);
-    FootballRecordRole(DAT_1020c2b0[6], DAT_1020c2b0[7]);
-    FootballRecordRole(DAT_1020c2b0[7], DAT_1020c2b0[5]);
-    FootballRecordRole(DAT_1020c2b0[7], DAT_1020c2b0[6]);
-    FootballRecordRole(DAT_1020c2b0[7], DAT_1020c2b0[7]);
-    DAT_1020c2b0[FOOTBALL_ROSTER_FRAMES]++;
+    SoccerGame_UpdateCpuPlayer(DAT_1020c2b0.footballRoster[5], 1, DAT_1020c2b0.footballRoster[6], DAT_1020c2b0.footballRoster[7], DAT_10211040[0][3]);
+    SoccerGame_UpdateCpuPlayer(DAT_1020c2b0.footballRoster[6], 1, DAT_1020c2b0.footballRoster[5], DAT_1020c2b0.footballRoster[7], DAT_10211040[1][0]);
+    SoccerGame_UpdateCpuPlayer(DAT_1020c2b0.footballRoster[7], 1, DAT_1020c2b0.footballRoster[5], DAT_1020c2b0.footballRoster[6], DAT_10211040[1][1]);
+    DAT_1020b430[DAT_1020c2b0.footballRoster[3]].soccer.roleOwner[0] = 0;
+    DAT_1020b430[DAT_1020c2b0.footballRoster[3]].soccer.roleOwner[1] = 0;
+    DAT_1020b430[DAT_1020c2b0.footballRoster[3]].soccer.roleOwner[2] = 0;
+    DAT_1020b430[DAT_1020c2b0.footballRoster[4]].soccer.roleOwner[0] = 0;
+    DAT_1020b430[DAT_1020c2b0.footballRoster[4]].soccer.roleOwner[1] = 0;
+    DAT_1020b430[DAT_1020c2b0.footballRoster[4]].soccer.roleOwner[2] = 0;
+    FootballRecordRole(DAT_1020c2b0.footballRoster[4], DAT_1020c2b0.footballRoster[3]);
+    FootballRecordRole(DAT_1020c2b0.footballRoster[4], DAT_1020c2b0.footballRoster[4]);
+    FootballRecordRole(DAT_1020c2b0.footballRoster[3], DAT_1020c2b0.footballRoster[3]);
+    FootballRecordRole(DAT_1020c2b0.footballRoster[3], DAT_1020c2b0.footballRoster[4]);
+    FootballRecordRole(DAT_1020c2b0.footballRoster[5], DAT_1020c2b0.footballRoster[5]);
+    FootballRecordRole(DAT_1020c2b0.footballRoster[5], DAT_1020c2b0.footballRoster[6]);
+    FootballRecordRole(DAT_1020c2b0.footballRoster[5], DAT_1020c2b0.footballRoster[7]);
+    FootballRecordRole(DAT_1020c2b0.footballRoster[6], DAT_1020c2b0.footballRoster[5]);
+    FootballRecordRole(DAT_1020c2b0.footballRoster[6], DAT_1020c2b0.footballRoster[6]);
+    FootballRecordRole(DAT_1020c2b0.footballRoster[6], DAT_1020c2b0.footballRoster[7]);
+    FootballRecordRole(DAT_1020c2b0.footballRoster[7], DAT_1020c2b0.footballRoster[5]);
+    FootballRecordRole(DAT_1020c2b0.footballRoster[7], DAT_1020c2b0.footballRoster[6]);
+    FootballRecordRole(DAT_1020c2b0.footballRoster[7], DAT_1020c2b0.footballRoster[7]);
+    DAT_1020c2b0.footballRoster[FOOTBALL_ROSTER_FRAMES]++;
 
-    if (DAT_1020c2d0 < 0)
+    if (DAT_1020c2b0.goalTimeline < 0)
     {
-        if (DAT_1020c2d0 == FB_CELEBRATION_FRAMES)
+        if (DAT_1020c2b0.goalTimeline == FB_CELEBRATION_FRAMES)
         {
             FUN_1003ad20(FB_SOUND_GOAL, 0, 1.0f);
             DAT_1020c368[0].frames = 0x96;
@@ -467,14 +467,14 @@ int Map18_UpdateFootballGame()
             DAT_10874848.RegisterEvent(FB_EVENT_GOAL);
             FUN_10016580("goal.mmv");
         }
-        if (DAT_1020c2d0 == FB_CELEBRATION_FADE_OUT)
+        if (DAT_1020c2b0.goalTimeline == FB_CELEBRATION_FADE_OUT)
         {
             DAT_104bf8e8 = 100.0f;
             DAT_104bf8ec = 0;
             DAT_104bf8e4 = 0x1e;
             DAT_1032d4b0 = (100.0f - DAT_104bf8f0) / 30.0f;
         }
-        else if (DAT_1020c2d0 == FB_CELEBRATION_RESET)
+        else if (DAT_1020c2b0.goalTimeline == FB_CELEBRATION_RESET)
         {
             FUN_1016afa0(-1, 0, 0, 0);
             DAT_11af3e28.x = -875.0f;
@@ -493,10 +493,10 @@ int Map18_UpdateFootballGame()
             DAT_104bf8ec = 0;
             DAT_104bf8e4 = 0x1e;
             DAT_10db6ee8[FOOTBALL_BALL_SLOT].SetPosition(0.0f, 0.0f, 100.0f);
-            DAT_1020c2fc = 0;
-            DAT_1020c304 = 0;
-            DAT_1020c308 = 0;
-            DAT_1020c2f0[0].footballKick = 0;
+            DAT_1020c2b0.ballVerticalSpeed = 0;
+            DAT_1020c2b0.ballOnGround = 0;
+            DAT_1020c2b0.ballRisingFrames = 0;
+            DAT_1020c2b0.obstacle[0].footballKick = 0;
             float zero = 0.0f;
             DAT_10803ab8[0].Fill(zero);
             zero = 0.0f;
@@ -515,23 +515,23 @@ int Map18_UpdateFootballGame()
         DAT_10c6505c--;
         if (DAT_10c6505c % FB_FORMATION_PERIOD == 0 && DAT_10c6505c != 0)
         {
-            DAT_1020b430[DAT_1020c2b0[5]].soccer.role++;
-            DAT_1020b430[DAT_1020c2b0[6]].soccer.role++;
-            DAT_1020b430[DAT_1020c2b0[7]].soccer.role++;
-            if (DAT_1020b430[DAT_1020c2b0[5]].soccer.role == 4)
+            DAT_1020b430[DAT_1020c2b0.footballRoster[5]].soccer.role++;
+            DAT_1020b430[DAT_1020c2b0.footballRoster[6]].soccer.role++;
+            DAT_1020b430[DAT_1020c2b0.footballRoster[7]].soccer.role++;
+            if (DAT_1020b430[DAT_1020c2b0.footballRoster[5]].soccer.role == 4)
             {
-                DAT_1020b430[DAT_1020c2b0[5]].soccer.role = 1;
-                DAT_1020b430[DAT_1020c2b0[5]].soccer.pursuing = 0;
+                DAT_1020b430[DAT_1020c2b0.footballRoster[5]].soccer.role = 1;
+                DAT_1020b430[DAT_1020c2b0.footballRoster[5]].soccer.pursuing = 0;
             }
-            if (DAT_1020b430[DAT_1020c2b0[6]].soccer.role == 4)
+            if (DAT_1020b430[DAT_1020c2b0.footballRoster[6]].soccer.role == 4)
             {
-                DAT_1020b430[DAT_1020c2b0[6]].soccer.role = 1;
-                DAT_1020b430[DAT_1020c2b0[6]].soccer.pursuing = 0;
+                DAT_1020b430[DAT_1020c2b0.footballRoster[6]].soccer.role = 1;
+                DAT_1020b430[DAT_1020c2b0.footballRoster[6]].soccer.pursuing = 0;
             }
-            if (DAT_1020b430[DAT_1020c2b0[7]].soccer.role == 4)
+            if (DAT_1020b430[DAT_1020c2b0.footballRoster[7]].soccer.role == 4)
             {
-                DAT_1020b430[DAT_1020c2b0[7]].soccer.role = 1;
-                DAT_1020b430[DAT_1020c2b0[7]].soccer.pursuing = 0;
+                DAT_1020b430[DAT_1020c2b0.footballRoster[7]].soccer.role = 1;
+                DAT_1020b430[DAT_1020c2b0.footballRoster[7]].soccer.pursuing = 0;
             }
             FootballSay(FB_SLOT_E, FB_FORMATION_CHANGE);
         }
@@ -561,41 +561,41 @@ int Map18_UpdateFootballGame()
     FootballResetRunaway(velocity);
     FootballResetRunaway(DAT_10803ab8[0]);
     velocity.Copy(velocity * DAT_10255510[0].footballSpeedFactor);
-    if (DAT_1020c304 == 0)
+    if (DAT_1020c2b0.ballOnGround == 0)
     {
-        if (DAT_1020c308 == 0)
-            DAT_1020c2fc -= 2;
-        if (DAT_1020c308 % 3 == 0)
+        if (DAT_1020c2b0.ballRisingFrames == 0)
+            DAT_1020c2b0.ballVerticalSpeed -= 2;
+        if (DAT_1020c2b0.ballRisingFrames % 3 == 0)
         {
-            DAT_1020c2fc--;
-            if (DAT_1020c2fc < -0x1e)
-                DAT_1020c2fc = -0x1e;
+            DAT_1020c2b0.ballVerticalSpeed--;
+            if (DAT_1020c2b0.ballVerticalSpeed < -0x1e)
+                DAT_1020c2b0.ballVerticalSpeed = -0x1e;
         }
-        velocity.z = (float)DAT_1020c2fc;
+        velocity.z = (float)DAT_1020c2b0.ballVerticalSpeed;
     }
     else
     {
-        if (DAT_1020c2f8 == 0)
+        if (DAT_1020c2b0.ballDirectionFrames == 0)
             DAT_10803ab8[0].Copy(DAT_10803ab8[0] * 0.9f);
         DAT_10e40204._43 = 0.0f;
     }
-    if (0 < DAT_1020c2f8)
-        DAT_1020c2f8--;
-    if (0 < DAT_1020c308)
-        DAT_1020c308--;
-    if (DAT_1020c310 < 1)
-        DAT_1020c30c = 0;
+    if (0 < DAT_1020c2b0.ballDirectionFrames)
+        DAT_1020c2b0.ballDirectionFrames--;
+    if (0 < DAT_1020c2b0.ballRisingFrames)
+        DAT_1020c2b0.ballRisingFrames--;
+    if (DAT_1020c2b0.lastKickForgetFrames < 1)
+        DAT_1020c2b0.lastKickTeam = 0;
     else
-        DAT_1020c310--;
+        DAT_1020c2b0.lastKickForgetFrames--;
     if (FB_MAX_SPEED < velocity.Length())
     {
         velocity.Normalized3();
         velocity.Copy(velocity * 30.0f * 3.0f);
     }
-    DAT_10803ab8[0].z = (float)DAT_1020c2fc;
+    DAT_10803ab8[0].z = (float)DAT_1020c2b0.ballVerticalSpeed;
     Vec4 lastHit;
     Vec4 reflection;
-    int previousSpin = DAT_1020c2fc;
+    int previousSpin = DAT_1020c2b0.ballVerticalSpeed;
     int step = 1;
     do
     {
@@ -685,7 +685,7 @@ int Map18_UpdateFootballGame()
         normalPitch = velocityPitch - (normalPitch + FB_HALF_PI);
         FootballWrapAngle(normalHeading);
         FootballWrapAngle(normalPitch);
-        if (DAT_1020c2f8 == 0)
+        if (DAT_1020c2b0.ballDirectionFrames == 0)
         {
             DAT_10803ab8[0].y = DAT_10803ab8[0].Length() * 0.8f;
             velocity.y = velocity.Length() * 0.8f;
@@ -726,29 +726,29 @@ int Map18_UpdateFootballGame()
             DAT_10803ab8[0].z += 15.0f;
             if (40.0f < DAT_10803ab8[0].z)
                 DAT_10803ab8[0].z = 40.0f;
-            DAT_1020c2fc = (int)DAT_10803ab8[0].z;
-            DAT_1020c304 = 0;
+            DAT_1020c2b0.ballVerticalSpeed = (int)DAT_10803ab8[0].z;
+            DAT_1020c2b0.ballOnGround = 0;
         }
         float turn = -velocityHeading - normalHeading * -2.0f * tilt;
         velocityHeading = turn;
         DAT_10803ab8[0].RotateZ(turn);
         velocity.RotateZ(turn);
-        int heldFrames = DAT_1020c2f8;
+        int heldFrames = DAT_1020c2b0.ballDirectionFrames;
         if (0.01f < contact.z || contact.z < -0.01f)
         {
             float lift = (DAT_10803ab8[0].z - 1.0f) * 1.85f;
             int spin;
             if (heldFrames == 0)
-                spin = (int)((lift + (float)DAT_1020c2fc * 0.15f) / 2.05f);
+                spin = (int)((lift + (float)DAT_1020c2b0.ballVerticalSpeed * 0.15f) / 2.05f);
             else
-                spin = (int)((lift + (float)DAT_1020c2fc * 0.15f) / 1.35f);
-            DAT_1020c2fc = spin;
+                spin = (int)((lift + (float)DAT_1020c2b0.ballVerticalSpeed * 0.15f) / 1.35f);
+            DAT_1020c2b0.ballVerticalSpeed = spin;
             int allowed = abs(previousSpin) - 2;
             if (allowed < 1)
                 allowed = 0;
-            if (allowed <= abs(DAT_1020c2fc))
+            if (allowed <= abs(DAT_1020c2b0.ballVerticalSpeed))
             {
-                bool negative = DAT_1020c2fc < 0;
+                bool negative = DAT_1020c2b0.ballVerticalSpeed < 0;
                 if (heldFrames == 0)
                 {
                     if (previousSpin > 0)
@@ -758,32 +758,32 @@ int Map18_UpdateFootballGame()
                     int damped = abs(previousSpin) - 2;
                     if (damped < 1)
                         damped = 0;
-                    DAT_1020c2fc = damped;
+                    DAT_1020c2b0.ballVerticalSpeed = damped;
                 }
                 else
                 {
-                    DAT_1020c2fc = allowed;
+                    DAT_1020c2b0.ballVerticalSpeed = allowed;
                 }
                 if (negative)
-                    DAT_1020c2fc = -DAT_1020c2fc;
+                    DAT_1020c2b0.ballVerticalSpeed = -DAT_1020c2b0.ballVerticalSpeed;
             }
-            if (abs(DAT_1020c2fc) < 2 && DAT_10e40204._43 < 10.0f)
-                DAT_1020c304 = 1;
+            if (abs(DAT_1020c2b0.ballVerticalSpeed) < 2 && DAT_10e40204._43 < 10.0f)
+                DAT_1020c2b0.ballOnGround = 1;
         }
-        previousSpin = DAT_1020c2fc;
+        previousSpin = DAT_1020c2b0.ballVerticalSpeed;
         step++;
     } while (step < FB_MAX_STEPS + 1);
-    if (DAT_1020c2fc < FB_SPIN_LIMIT + 1)
+    if (DAT_1020c2b0.ballVerticalSpeed < FB_SPIN_LIMIT + 1)
     {
-        if (DAT_1020c2fc < -FB_SPIN_LIMIT)
-            DAT_1020c2fc = -FB_SPIN_LIMIT;
+        if (DAT_1020c2b0.ballVerticalSpeed < -FB_SPIN_LIMIT)
+            DAT_1020c2b0.ballVerticalSpeed = -FB_SPIN_LIMIT;
     }
     else
     {
-        DAT_1020c2fc = FB_SPIN_LIMIT;
+        DAT_1020c2b0.ballVerticalSpeed = FB_SPIN_LIMIT;
     }
     DAT_10daaae8[FOOTBALL_BALL_SLOT].m_0141 = 0;
-    if (DAT_1020c2d0 < FB_CELEBRATION_RESET)
+    if (DAT_1020c2b0.goalTimeline < FB_CELEBRATION_RESET)
     {
         if (8.0f < DAT_10803ab8[0].Length2D())
         {
@@ -854,7 +854,7 @@ int Map18_UpdateFootballGame()
     if (DAT_1025511b != 0)
     {
         DAT_1025511b = 0;
-        DAT_1020c304 = 0;
+        DAT_1020c2b0.ballOnGround = 0;
         float aim = atan2f(DAT_10e40204._41 - DAT_10db6ee8[0].matrix._41, DAT_10e40204._42 - DAT_10db6ee8[0].matrix._42);
         velocity.Copy(DAT_10e40204.GetTranslation());
         velocity.z += FB_BALL_RADIUS;
@@ -987,18 +987,18 @@ int Map18_UpdateFootballGame()
         case FB_KICK_PASS:
         {
             velocity.z *= 1.5f;
-            DAT_1020c2f8 += 0x14;
-            float toFirst = atan2f(DAT_10db6ee8[DAT_1020c2b0[3]].matrix._41 - DAT_10db6ee8[0].matrix._41,
-                                   DAT_10db6ee8[DAT_1020c2b0[3]].matrix._42 - DAT_10db6ee8[0].matrix._42);
-            float toSecond = atan2f(DAT_10db6ee8[DAT_1020c2b0[4]].matrix._41 - DAT_10db6ee8[0].matrix._41,
-                                    DAT_10db6ee8[DAT_1020c2b0[4]].matrix._42 - DAT_10db6ee8[0].matrix._42);
+            DAT_1020c2b0.ballDirectionFrames += 0x14;
+            float toFirst = atan2f(DAT_10db6ee8[DAT_1020c2b0.footballRoster[3]].matrix._41 - DAT_10db6ee8[0].matrix._41,
+                                   DAT_10db6ee8[DAT_1020c2b0.footballRoster[3]].matrix._42 - DAT_10db6ee8[0].matrix._42);
+            float toSecond = atan2f(DAT_10db6ee8[DAT_1020c2b0.footballRoster[4]].matrix._41 - DAT_10db6ee8[0].matrix._41,
+                                    DAT_10db6ee8[DAT_1020c2b0.footballRoster[4]].matrix._42 - DAT_10db6ee8[0].matrix._42);
             float firstOff = toFirst - facing;
             float secondOff = toSecond - facing;
             FootballWrapAngle(firstOff);
             FootballWrapAngle(secondOff);
-            if (DAT_10db6ee8[DAT_1020c2b0[3]].matrix._42 < DAT_10db6ee8[0].matrix._42)
+            if (DAT_10db6ee8[DAT_1020c2b0.footballRoster[3]].matrix._42 < DAT_10db6ee8[0].matrix._42)
                 firstOff = FB_PI;
-            if (DAT_10db6ee8[DAT_1020c2b0[4]].matrix._42 < DAT_10db6ee8[0].matrix._42)
+            if (DAT_10db6ee8[DAT_1020c2b0.footballRoster[4]].matrix._42 < DAT_10db6ee8[0].matrix._42)
                 secondOff = FB_PI;
             if (firstOff < 2.82735f || secondOff < 2.82735f)
             {
@@ -1011,12 +1011,12 @@ int Map18_UpdateFootballGame()
         }
         case FB_KICK_FLAT_PASS:
             velocity.z *= 1.1f;
-            DAT_1020c2f8 += 5;
+            DAT_1020c2b0.ballDirectionFrames += 5;
             break;
         case FB_KICK_HIGH_SHOT:
         {
             velocity.z *= 0.95f;
-            DAT_1020c2f8 += 0x1e;
+            DAT_1020c2b0.ballDirectionFrames += 0x1e;
             float toGoal = atan2f(-DAT_10e40204._41, 1375.0f - DAT_10e40204._42) - facing;
             FootballWrapAngle(toGoal);
             if (1375.0f < DAT_10e40204._42)
@@ -1027,8 +1027,8 @@ int Map18_UpdateFootballGame()
         case FB_KICK_HARD_SHOT:
         {
             velocity.z *= 0.75f;
-            DAT_1020c2f8 += 0x2d;
-            DAT_1020c308 += 7;
+            DAT_1020c2b0.ballDirectionFrames += 0x2d;
+            DAT_1020c2b0.ballRisingFrames += 7;
             float toGoal = atan2f(-DAT_10e40204._41, 1375.0f - DAT_10e40204._42) - facing;
             FootballWrapAngle(toGoal);
             if (DAT_10e40204._42 <= 1375.0f)
@@ -1047,21 +1047,21 @@ int Map18_UpdateFootballGame()
             if (0.0f < velocity.z)
                 velocity.z *= -1.0f;
             velocity.z += velocity.y;
-            DAT_1020c2f8 += 0xf;
-            DAT_1020c308 += 0x5a;
+            DAT_1020c2b0.ballDirectionFrames += 0xf;
+            DAT_1020c2b0.ballRisingFrames += 0x5a;
             velocity.y *= 0.5f;
             break;
         case FB_KICK_LOB_DOWN:
             if (velocity.z < 0.0f)
                 velocity.z *= -1.0f;
             velocity.z -= velocity.y;
-            DAT_1020c2f8 += 0xf;
-            DAT_1020c308 += 100;
+            DAT_1020c2b0.ballDirectionFrames += 0xf;
+            DAT_1020c2b0.ballRisingFrames += 100;
             velocity.y *= 0.5f;
             break;
         case FB_KICK_CHIP:
         {
-            DAT_1020c2f8 += 0x2d;
+            DAT_1020c2b0.ballDirectionFrames += 0x2d;
             float toGoal = atan2f(-DAT_10e40204._41, 1375.0f - DAT_10e40204._42) - facing;
             FootballWrapAngle(toGoal);
             if (1375.0f < DAT_10e40204._42)
@@ -1071,16 +1071,16 @@ int Map18_UpdateFootballGame()
         }
         case FB_KICK_SLOW_LOB:
             velocity.z += 10.0f;
-            DAT_1020c308 += 0x5a;
-            DAT_1020c2f8 += 0x1e;
+            DAT_1020c2b0.ballRisingFrames += 0x5a;
+            DAT_1020c2b0.ballDirectionFrames += 0x1e;
             break;
         case FB_KICK_SLIDE:
         {
             if (0.0f < velocity.z)
                 velocity.z *= -1.0f;
             velocity.y = velocity.z + velocity.y;
-            DAT_1020c2f8 += 0x1e;
-            DAT_1020c308 += 0x78;
+            DAT_1020c2b0.ballDirectionFrames += 0x1e;
+            DAT_1020c2b0.ballRisingFrames += 0x78;
             velocity.z = 0.0f;
             float toGoal = atan2f(-DAT_10e40204._41, 1375.0f - DAT_10e40204._42) - facing;
             FootballWrapAngle(toGoal);
@@ -1091,11 +1091,11 @@ int Map18_UpdateFootballGame()
         }
         case FB_KICK_SLOW_LOB_B:
             velocity.z += 5.0f;
-            DAT_1020c308 += 0x78;
-            DAT_1020c2f8 += 0x1e;
+            DAT_1020c2b0.ballRisingFrames += 0x78;
+            DAT_1020c2b0.ballDirectionFrames += 0x1e;
             break;
         }
-        DAT_1020c2f0[0].footballKick = kick;
+        DAT_1020c2b0.obstacle[0].footballKick = kick;
         velocity.RotateZ(-facing);
         if (1.0f < velocity.Length())
         {
@@ -1143,21 +1143,21 @@ int Map18_UpdateFootballGame()
             DAT_10803ab8[0].x = 0.0f;
             DAT_10803ab8[0].RotateZ(FB_PI - shotHeading);
         }
-        DAT_1020c2fc += (int)velocity.z;
-        if (DAT_1020c2fc < FB_SPIN_LIMIT + 1)
+        DAT_1020c2b0.ballVerticalSpeed += (int)velocity.z;
+        if (DAT_1020c2b0.ballVerticalSpeed < FB_SPIN_LIMIT + 1)
         {
-            if (DAT_1020c2fc < -FB_SPIN_LIMIT)
-                DAT_1020c2fc = -FB_SPIN_LIMIT;
+            if (DAT_1020c2b0.ballVerticalSpeed < -FB_SPIN_LIMIT)
+                DAT_1020c2b0.ballVerticalSpeed = -FB_SPIN_LIMIT;
         }
         else
         {
-            DAT_1020c2fc = FB_SPIN_LIMIT;
+            DAT_1020c2b0.ballVerticalSpeed = FB_SPIN_LIMIT;
         }
     }
     ballPos.Copy(DAT_10e40204.GetTranslation());
     for (int member = FOOTBALL_TEAM0_FIRST; member < FB_ROSTER_END; member++)
     {
-        int slot = DAT_1020c2b0[member];
+        int slot = DAT_1020c2b0.footballRoster[member];
         float stepLength;
         if (member == FOOTBALL_ROSTER_HUMAN)
         {
@@ -1179,7 +1179,7 @@ int Map18_UpdateFootballGame()
 
         DAT_1020b430[slot].soccer.delayA = 7;
         DAT_1025511b = 0;
-        DAT_1020c304 = 0;
+        DAT_1020c2b0.ballOnGround = 0;
         float aim = atan2f(ballPos.x - target.x, ballPos.y - target.y);
         velocity.Copy(ballPos);
         velocity.z += FB_BALL_RADIUS;
@@ -1233,10 +1233,10 @@ int Map18_UpdateFootballGame()
         velocity.y = velocity.Length2D();
         velocity.x = 0.0f;
         bool shot = false;
-        DAT_1020c2f0[0].footballKick = 0;
+        DAT_1020c2b0.obstacle[0].footballKick = 0;
         if (member >= FOOTBALL_TEAM0_FIRST)
         {
-            if ((member > 4 && DAT_1020c30c == 1) || (member < 5 && DAT_1020c30c == 2))
+            if ((member > 4 && DAT_1020c2b0.lastKickTeam == 1) || (member < 5 && DAT_1020c2b0.lastKickTeam == 2))
                 FootballSayCut(slot);
             int role = DAT_1020b430[slot].soccer.role;
             if (role == SOCCER_ROLE_CHASER)
@@ -1253,14 +1253,14 @@ int Map18_UpdateFootballGame()
                     velocity.x = velocity.x / length * 17.0f;
                     velocity.y = velocity.y / length * 17.0f;
                 }
-                DAT_1020c2f8 = 0xf;
+                DAT_1020c2b0.ballDirectionFrames = 0xf;
                 turn = atan2f(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
                 FootballWrapAngle(turn);
-                DAT_1020c310 = 0x1e;
-                DAT_1020c30c = 1;
+                DAT_1020c2b0.lastKickForgetFrames = 0x1e;
+                DAT_1020c2b0.lastKickTeam = 1;
                 facing = turn * 0.9f + facing;
                 if (4 < member)
-                    DAT_1020c30c = 2;
+                    DAT_1020c2b0.lastKickTeam = 2;
                 if (DAT_1020b430[slot].soccer.delayB == 0)
                 {
                     DAT_1020b430[slot].soccer.delayB = FB_VOICE_COOLDOWN;
@@ -1281,14 +1281,14 @@ int Map18_UpdateFootballGame()
                         velocity.x = velocity.x / length * 17.0f;
                         velocity.y = velocity.y / length * 17.0f;
                     }
-                    DAT_1020c2f8 = 0xf;
+                    DAT_1020c2b0.ballDirectionFrames = 0xf;
                     turn = atan2f(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
                     FootballWrapAngle(turn);
-                    DAT_1020c310 = 0x1e;
-                    DAT_1020c30c = 1;
+                    DAT_1020c2b0.lastKickForgetFrames = 0x1e;
+                    DAT_1020c2b0.lastKickTeam = 1;
                     facing = turn * 0.9f + facing;
                     if (4 < member)
-                        DAT_1020c30c = 2;
+                        DAT_1020c2b0.lastKickTeam = 2;
                     if (DAT_1020b430[slot].soccer.delayB == 0)
                     {
                         DAT_1020b430[slot].soccer.delayB = FB_VOICE_COOLDOWN;
@@ -1344,14 +1344,14 @@ int Map18_UpdateFootballGame()
                         velocity.x = velocity.x / length * 17.0f;
                         velocity.y = velocity.y / length * 17.0f;
                     }
-                    DAT_1020c2f8 = 0xf;
+                    DAT_1020c2b0.ballDirectionFrames = 0xf;
                     turn = atan2f(target.x - DAT_10e40204._41, target.y - DAT_10e40204._42) - facing;
                     FootballWrapAngle(turn);
-                    DAT_1020c310 = 0x1e;
-                    DAT_1020c30c = 1;
+                    DAT_1020c2b0.lastKickForgetFrames = 0x1e;
+                    DAT_1020c2b0.lastKickTeam = 1;
                     facing = turn * 0.9f + facing;
                     if (4 < member)
-                        DAT_1020c30c = 2;
+                        DAT_1020c2b0.lastKickTeam = 2;
                     if (DAT_1020b430[slot].soccer.delayB == 0)
                     {
                         DAT_1020b430[slot].soccer.delayB = FB_VOICE_COOLDOWN;
@@ -1371,7 +1371,7 @@ int Map18_UpdateFootballGame()
                         float length = velocity.Length2D();
                         if (length < 0.5f)
                             length = 1.0f;
-                        DAT_1020c2f8 = 0x14;
+                        DAT_1020c2b0.ballDirectionFrames = 0x14;
                         velocity.x = velocity.x / length * 45.0f;
                         velocity.y = velocity.y / length * 45.0f;
                         velocity.z *= 0.35f;
@@ -1495,15 +1495,15 @@ int Map18_UpdateFootballGame()
             DAT_10803ab8[0].x = 0.0f;
             DAT_10803ab8[0].RotateZ(FB_PI - shotHeading);
         }
-        DAT_1020c2fc += (int)velocity.z;
-        if (DAT_1020c2fc < FB_CPU_SPIN_LIMIT + 1)
+        DAT_1020c2b0.ballVerticalSpeed += (int)velocity.z;
+        if (DAT_1020c2b0.ballVerticalSpeed < FB_CPU_SPIN_LIMIT + 1)
         {
-            if (DAT_1020c2fc < -FB_CPU_SPIN_LIMIT)
-                DAT_1020c2fc = -FB_CPU_SPIN_LIMIT;
+            if (DAT_1020c2b0.ballVerticalSpeed < -FB_CPU_SPIN_LIMIT)
+                DAT_1020c2b0.ballVerticalSpeed = -FB_CPU_SPIN_LIMIT;
         }
         else
         {
-            DAT_1020c2fc = FB_CPU_SPIN_LIMIT;
+            DAT_1020c2b0.ballVerticalSpeed = FB_CPU_SPIN_LIMIT;
         }
         if (velocity.Length() < DAT_10803ab8[0].Length())
         {
@@ -1523,30 +1523,30 @@ int Map18_UpdateFootballGame()
                        ballPos.z < (float)DAT_10211000[3].z && (float)DAT_10211000[2].z < ballPos.z;
     if (inFirstNet || inSecondNet)
     {
-        DAT_1020c2d0++;
-        if (DAT_1020c2d0 < FB_GOAL_FRAMES)
+        DAT_1020c2b0.goalTimeline++;
+        if (DAT_1020c2b0.goalTimeline < FB_GOAL_FRAMES)
             return 0;
         if (inFirstNet)
         {
-            DAT_1020c324++;
-            DAT_1020c2e4 = 0xf;
-            DAT_10c65330 = DAT_1020c324;
+            DAT_1020c2b0.secondScore++;
+            DAT_1020c2b0.secondScorePopFrames = 0xf;
+            DAT_10c65330 = DAT_1020c2b0.secondScore;
         }
         else
         {
-            DAT_1020c32c++;
-            DAT_1020c2ec = 0xf;
-            DAT_10c65060 = DAT_1020c32c;
+            DAT_1020c2b0.miniGameScore++;
+            DAT_1020c2b0.scorePopFrames = 0xf;
+            DAT_10c65060 = DAT_1020c2b0.miniGameScore;
         }
-        DAT_1020c2d0 = FB_CELEBRATION_FRAMES;
+        DAT_1020c2b0.goalTimeline = FB_CELEBRATION_FRAMES;
         DAT_10803ab8[0].Copy(DAT_10803ab8[0] * 0.3f);
-        DAT_1020c2f8 = 0;
-        DAT_1020c308 = 0x78;
+        DAT_1020c2b0.ballDirectionFrames = 0;
+        DAT_1020c2b0.ballRisingFrames = 0x78;
         return 0;
     }
-    if (DAT_1020c2d0 < 0)
-        DAT_1020c2d0++;
+    if (DAT_1020c2b0.goalTimeline < 0)
+        DAT_1020c2b0.goalTimeline++;
     else
-        DAT_1020c2d0 = 0;
+        DAT_1020c2b0.goalTimeline = 0;
     return 0;
 }

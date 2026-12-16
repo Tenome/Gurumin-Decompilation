@@ -2,6 +2,7 @@
 // ball or holds its post, steps round the goal nets and the other players, jumps for high balls and moves.
 #ifndef GURUMIN_SOCCER_AI_H
 #define GURUMIN_SOCCER_AI_H
+#include "minigame_area.h"
 
 #include "vec4.h"
 #include "route_point.h"
@@ -17,13 +18,11 @@
 #define SOCCER_MOTION_RUN 1
 #define SOCCER_MOTION_IDLE 2
 
-// DAT_1020c2b0 in the football map: the character slot of each member of the roster. Entry 2 stands for the ball
-// (it has no character slot of its own and is skipped), entries 3..7 are the players. (The dodge game of map 0x16 keeps
-// its state in the same words, see dodge_game.h.)
-#define SOCCER_ROSTER_SIZE 8
+// MapWorkWords::footballRoster (SOCCER_ROSTER_SIZE entries) in the football map: the character slot of
+// each member of the roster. Entry 2 stands for the ball (it has no character slot of its own and is skipped), entries
+// 3..7 are the players.
 #define SOCCER_ROSTER_BALL 2
 #define SOCCER_ROSTER_FIRST_PLAYER 3
-extern "C" int DAT_1020c2b0[SOCCER_ROSTER_SIZE];
 
 // DAT_10211000: rows 4..15 of the map record DAT_10210fc0[0], which hold the football pitch. Rows 0 and 1 are the two
 // corners of the goal nets' x range (x), with the y ranges of the two nets in the y of rows 0/1 and 2/3; rows 2*team

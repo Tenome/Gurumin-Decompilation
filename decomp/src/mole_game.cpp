@@ -87,26 +87,26 @@
 // restores its motion. Returns 0.
 int Map17_UpdateMoleGame()
 {
-    if (DAT_1020c2e8 == 0 && DAT_10c66d14 == 4)
+    if (DAT_1020c2b0.miniGameFrames == 0 && DAT_10c66d14 == 4)
     {
         DAT_102028cc = -1;
-        DAT_1020c2e8 = 1;
+        DAT_1020c2b0.miniGameFrames = 1;
         DAT_102540ca = 0;
         DAT_102540cb = 0;
         FUN_1003ad20(COUNTDOWN_SOUND, 0, SOUND_VOLUME);
     }
-    if (DAT_10c66d14 == 4 && DAT_1020c2e8 < COUNTDOWN_FRAMES)
+    if (DAT_10c66d14 == 4 && DAT_1020c2b0.miniGameFrames < COUNTDOWN_FRAMES)
     {
-        if (DAT_1020c2e8 % COUNTDOWN_SOUND_PERIOD == 0)
+        if (DAT_1020c2b0.miniGameFrames % COUNTDOWN_SOUND_PERIOD == 0)
             FUN_1003ad20(COUNTDOWN_SOUND, 0, SOUND_VOLUME);
-        DAT_1020c2e8++;
-        if (DAT_1020c2e8 == COUNTDOWN_FRAMES)
+        DAT_1020c2b0.miniGameFrames++;
+        if (DAT_1020c2b0.miniGameFrames == COUNTDOWN_FRAMES)
             FUN_1003ad20(START_SOUND, 0, SOUND_VOLUME);
     }
     if (DAT_10c6505c <= COUNTDOWN_FRAMES && DAT_10c6505c % COUNTDOWN_SOUND_PERIOD == 0)
         FUN_1003ad20(COUNTDOWN_SOUND, 0, SOUND_VOLUME);
-    if (DAT_104c0135 == 0 && DAT_104bfe1c == 0 && DAT_1020c2ec != 0)
-        DAT_1020c2ec--;
+    if (DAT_104c0135 == 0 && DAT_104bfe1c == 0 && DAT_1020c2b0.scorePopFrames != 0)
+        DAT_1020c2b0.scorePopFrames--;
     if (DAT_1032d69c != 0 && DAT_104c0135 == 0 && DAT_104bfe1c == 0)
     {
         DAT_10c6505c--;
@@ -118,13 +118,13 @@ int Map17_UpdateMoleGame()
             DAT_1021f3c0[slot] = 3;
             if (DAT_102550e0[slot] != 0)
             {
-                DAT_1020c32c = DAT_10c65060 + 1;
+                DAT_1020c2b0.miniGameScore = DAT_10c65060 + 1;
                 DAT_1020b430[slot].holdFrames = HIT_PAUSE_FRAMES;
                 DAT_1020b430[slot].panicked = 1;
                 int timeLeft = DAT_10c6505c;
-                DAT_10c65060 = DAT_1020c32c;
+                DAT_10c65060 = DAT_1020c2b0.miniGameScore;
                 DAT_102550e0[slot] = 0;
-                DAT_1020c2ec = SCORE_POP_FRAMES;
+                DAT_1020c2b0.scorePopFrames = SCORE_POP_FRAMES;
                 if (timeLeft < HIT_KICK_TIME_LIMIT && DAT_1020b430[slot].state == MOLE_RUN)
                 {
                     if (FUN_1013f880() % HIT_CHANCE_RANGE < HIT_CHANCE_BELOW)

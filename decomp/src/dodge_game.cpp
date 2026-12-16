@@ -124,10 +124,10 @@ int Map16_UpdateDodgeGame()
 {
     float spawnScale = 1.0f;
     int speedFloor = SPEED_FLOOR_MIN;
-    int floorCandidate = SPEED_FLOOR_START - (DAT_1020c2b4 - SPEED_FLOOR_FALL_START) / SPEED_FLOOR_FALL_FRAMES;
+    int floorCandidate = SPEED_FLOOR_START - (DAT_1020c2b0.frames - SPEED_FLOOR_FALL_START) / SPEED_FLOOR_FALL_FRAMES;
     if (floorCandidate >= SPEED_FLOOR_MIN)
         speedFloor = floorCandidate;
-    float ramp = (float)(DAT_1020c2b4 - RAMP_START_FRAMES) / RAMP_LENGTH;
+    float ramp = (float)(DAT_1020c2b0.frames - RAMP_START_FRAMES) / RAMP_LENGTH;
     ramp = (RAMP_MIN < ramp) ? ((RAMP_MAX > ramp) ? ramp : RAMP_MAX) : RAMP_MIN;
     int roll = FUN_1013f880() % (int)(ramp * SPEED_UNIT_F);
     roll = (speedFloor < roll) ? roll : speedFloor;
@@ -136,35 +136,35 @@ int Map16_UpdateDodgeGame()
         spawnScale = SPAWN_SCALE_EASY;
     else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_DIFFICULTY) == 2)
         spawnScale = SPAWN_SCALE_HARD;
-    if (DAT_1020c2e8 == 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GAME_MODE) == 4)
+    if (DAT_1020c2b0.miniGameFrames == 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GAME_MODE) == 4)
     {
         DAT_102028cc = -1;
-        DAT_1020c2e8 = 1;
+        DAT_1020c2b0.miniGameFrames = 1;
         DAT_102540ca = 0;
         DAT_102540cb = 0;
         FUN_1003ad20(COUNTDOWN_SOUND, 0, SOUND_VOLUME);
     }
-    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GAME_MODE) == 4 && DAT_1020c2e8 < BANNER_END_FRAMES)
+    if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GAME_MODE) == 4 && DAT_1020c2b0.miniGameFrames < BANNER_END_FRAMES)
     {
-        if (DAT_1020c2e8 == COUNTDOWN_FRAMES)
+        if (DAT_1020c2b0.miniGameFrames == COUNTDOWN_FRAMES)
             FUN_1003ad20(START_SOUND, 0, SOUND_VOLUME);
-        else if (DAT_1020c2e8 % COUNTDOWN_SOUND_PERIOD == 0)
+        else if (DAT_1020c2b0.miniGameFrames % COUNTDOWN_SOUND_PERIOD == 0)
             FUN_1003ad20(COUNTDOWN_SOUND, 0, SOUND_VOLUME);
-        DAT_1020c2e8++;
+        DAT_1020c2b0.miniGameFrames++;
     }
-    if (DAT_104c0135 == 0 && DAT_104bfe1c == 0 && DAT_1020c2ec != 0)
-        DAT_1020c2ec--;
+    if (DAT_104c0135 == 0 && DAT_104bfe1c == 0 && DAT_1020c2b0.scorePopFrames != 0)
+        DAT_1020c2b0.scorePopFrames--;
     if (DAT_1032d69c == 0 || DAT_104c0135 != 0 || DAT_104bfe1c != 0)
         return 0;
-    if (DAT_1020c2b0 == DODGE_STATE_SETUP)
+    if (DAT_1020c2b0.state == DODGE_STATE_SETUP)
     {
         DAT_104c00b8 = 1;
-        DAT_1020c2b0 = DODGE_STATE_RUNNING;
-        DAT_1020c2b4 = 0;
+        DAT_1020c2b0.state = DODGE_STATE_RUNNING;
+        DAT_1020c2b0.frames = 0;
         for (int i = 0; i < DODGE_OBJECT_COUNT; i++)
         {
-            DAT_1020c2f0[i].kind = 0;
-            DAT_1020c2f0[i].reserved = 0;
+            DAT_1020c2b0.obstacle[i].kind = 0;
+            DAT_1020c2b0.obstacle[i].reserved = 0;
         }
         DAT_10803a78.minX = (float)DAT_10210fc0[0].points[0].x;
         DAT_10803a78.spawnY = (float)DAT_10210fc0[0].points[1].y;
@@ -173,104 +173,104 @@ int Map16_UpdateDodgeGame()
         DAT_10803a78.endY = (float)DAT_10210fc0[0].points[0].y;
         DAT_10803a78.maxZ = (float)DAT_10210fc0[0].points[1].z;
     }
-    else if (DAT_1020c2b0 == DODGE_STATE_RUNNING)
+    else if (DAT_1020c2b0.state == DODGE_STATE_RUNNING)
     {
-        DAT_1020c2b4++;
-        DAT_1020c2b8++;
+        DAT_1020c2b0.frames++;
+        DAT_1020c2b0.spawnFrames++;
         int spawnKind = 0;
         Vec4 vector;
-        if (DAT_1020c32c < 10)
+        if (DAT_1020c2b0.miniGameScore < 10)
         {
-            if (DAT_1020c2b8 > (int)(spawnScale * 45.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
+            if (DAT_1020c2b0.spawnFrames > (int)(spawnScale * 45.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
             {
                 spawnKind = FUN_1013f880() % 2 + 1;
-                DAT_1020c2b8 = 0;
+                DAT_1020c2b0.spawnFrames = 0;
             }
         }
-        else if (DAT_1020c32c < 20)
+        else if (DAT_1020c2b0.miniGameScore < 20)
         {
-            if (DAT_1020c2b8 > (int)(spawnScale * 43.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
+            if (DAT_1020c2b0.spawnFrames > (int)(spawnScale * 43.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
             {
                 spawnKind = FUN_1013f880() % 3 + 1;
-                DAT_1020c2b8 = 0;
+                DAT_1020c2b0.spawnFrames = 0;
             }
         }
-        else if (DAT_1020c32c < 30)
+        else if (DAT_1020c2b0.miniGameScore < 30)
         {
-            if (DAT_1020c2b8 > (int)(spawnScale * 41.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
+            if (DAT_1020c2b0.spawnFrames > (int)(spawnScale * 41.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
             {
                 spawnKind = FUN_1013f880() % 6 + 1;
-                DAT_1020c2b8 = 0;
+                DAT_1020c2b0.spawnFrames = 0;
             }
         }
-        else if (DAT_1020c32c < 40)
+        else if (DAT_1020c2b0.miniGameScore < 40)
         {
-            if (DAT_1020c2b8 > (int)(spawnScale * 39.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
+            if (DAT_1020c2b0.spawnFrames > (int)(spawnScale * 39.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
             {
                 spawnKind = FUN_1013f880() % 7 + 1;
-                DAT_1020c2b8 = 0;
+                DAT_1020c2b0.spawnFrames = 0;
             }
         }
-        else if (DAT_1020c32c < 50)
+        else if (DAT_1020c2b0.miniGameScore < 50)
         {
-            if (DAT_1020c2b8 > (int)(spawnScale * 37.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
+            if (DAT_1020c2b0.spawnFrames > (int)(spawnScale * 37.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
             {
                 spawnKind = FUN_1013f880() % 8 + 1;
-                DAT_1020c2b8 = 0;
+                DAT_1020c2b0.spawnFrames = 0;
             }
         }
-        else if (DAT_1020c32c < 60)
+        else if (DAT_1020c2b0.miniGameScore < 60)
         {
-            if (DAT_1020c2b8 > (int)(spawnScale * 35.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
+            if (DAT_1020c2b0.spawnFrames > (int)(spawnScale * 35.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
             {
                 spawnKind = FUN_1013f880() % SPAWN_LATE_KINDS + 1;
-                DAT_1020c2b8 = 0;
+                DAT_1020c2b0.spawnFrames = 0;
             }
         }
-        else if (DAT_1020c32c < 70)
+        else if (DAT_1020c2b0.miniGameScore < 70)
         {
-            if (DAT_1020c2b8 > (int)(spawnScale * 30.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
+            if (DAT_1020c2b0.spawnFrames > (int)(spawnScale * 30.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
             {
                 spawnKind = FUN_1013f880() % SPAWN_LATE_KINDS + 1;
-                DAT_1020c2b8 = 0;
+                DAT_1020c2b0.spawnFrames = 0;
             }
         }
-        else if (DAT_1020c32c < 80)
+        else if (DAT_1020c2b0.miniGameScore < 80)
         {
-            if (DAT_1020c2b8 > (int)(spawnScale * 20.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
+            if (DAT_1020c2b0.spawnFrames > (int)(spawnScale * 20.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
             {
                 spawnKind = FUN_1013f880() % SPAWN_LATE_KINDS + 1;
-                DAT_1020c2b8 = 0;
+                DAT_1020c2b0.spawnFrames = 0;
             }
         }
-        else if (DAT_1020c32c < 90)
+        else if (DAT_1020c2b0.miniGameScore < 90)
         {
-            if (DAT_1020c2b8 > (int)(spawnScale * 15.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
+            if (DAT_1020c2b0.spawnFrames > (int)(spawnScale * 15.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
             {
                 spawnKind = FUN_1013f880() % SPAWN_LATE_KINDS + 1;
-                DAT_1020c2b8 = 0;
+                DAT_1020c2b0.spawnFrames = 0;
             }
         }
-        else if (DAT_1020c32c < SPAWN_LATE_SCORE)
+        else if (DAT_1020c2b0.miniGameScore < SPAWN_LATE_SCORE)
         {
-            if (DAT_1020c2b8 > (int)(spawnScale * 15.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
+            if (DAT_1020c2b0.spawnFrames > (int)(spawnScale * 15.0f) && FUN_1013f880() % SPAWN_ROLL_RANGE < SPAWN_ROLL_BELOW)
             {
                 spawnKind = FUN_1013f880() % SPAWN_LATE_KINDS + 1;
-                DAT_1020c2b8 = 0;
+                DAT_1020c2b0.spawnFrames = 0;
             }
         }
         else
         {
             float rawInterval = (float)(int)(spawnScale * SPAWN_LATE_INTERVAL) - speedScale / SPAWN_LATE_SPEED_DIVISOR;
             float interval = (SPAWN_LATE_MIN_INTERVAL < rawInterval) ? rawInterval : SPAWN_LATE_MIN_INTERVAL;
-            if ((float)DAT_1020c2b8 > interval)
+            if ((float)DAT_1020c2b0.spawnFrames > interval)
             {
-                int rollBelow = FUN_1013f880() % ((DAT_1020c2b8 - SPEED_FLOOR_FALL_START) / SPAWN_LATE_GROWTH_FRAMES + 1) +
+                int rollBelow = FUN_1013f880() % ((DAT_1020c2b0.spawnFrames - SPEED_FLOOR_FALL_START) / SPAWN_LATE_GROWTH_FRAMES + 1) +
                                 SPAWN_LATE_ROLL_BASE;
                 if (FUN_1013f880() % SPAWN_ROLL_RANGE < rollBelow)
                 {
                     spawnKind = FUN_1013f880() % SPAWN_LATE_KINDS + 1;
-                    DAT_1020c2b8 = 0;
+                    DAT_1020c2b0.spawnFrames = 0;
                 }
             }
         }
@@ -278,16 +278,16 @@ int Map16_UpdateDodgeGame()
         for (int owner = EFFECT_OWNER_BASE; owner < EFFECT_OWNER_BASE + DODGE_OBJECT_COUNT; owner++)
         {
             int offscreen = 0;
-            if (DAT_1020c2f0[DODGE_INDEX(owner)].kind != 0)
+            if (DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].kind != 0)
             {
                 vector.Fill(0.0f);
-                switch (DAT_1020c2f0[DODGE_INDEX(owner)].kind)
+                switch (DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].kind)
                 {
                 case DODGE_KIND_BAR:
                 case DODGE_KIND_FAST_BAR:
                 {
                     vector.y = -SWEEP_SPEED;
-                    ScaleStep(vector, DAT_1020c2f0[DODGE_INDEX(owner)].kind, DODGE_KIND_FAST_BAR, DAT_10255510[DODGE_INDEX(owner)].scale);
+                    ScaleStep(vector, DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].kind, DODGE_KIND_FAST_BAR, DAT_10255510[DODGE_INDEX(owner)].scale);
                     float y = DAT_1086e0b8[DODGE_INDEX(owner)].endA.translation.y + vector.y;
                     DAT_1086e0b8[DODGE_INDEX(owner)].endA.translation.y = y;
                     DAT_1086e0b8[DODGE_INDEX(owner)].endB.translation.y += vector.y;
@@ -299,7 +299,7 @@ int Map16_UpdateDodgeGame()
                 case DODGE_KIND_FAST_POLE:
                 {
                     vector.y = -POLE_FALL_SPEED;
-                    ScaleStep(vector, DAT_1020c2f0[DODGE_INDEX(owner)].kind, DODGE_KIND_FAST_POLE, DAT_10255510[DODGE_INDEX(owner)].scale);
+                    ScaleStep(vector, DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].kind, DODGE_KIND_FAST_POLE, DAT_10255510[DODGE_INDEX(owner)].scale);
                     float y = DAT_1086e0b8[DODGE_INDEX(owner)].endA.translation.y + vector.y;
                     DAT_1086e0b8[DODGE_INDEX(owner)].endA.translation.y = y;
                     DAT_1086e0b8[DODGE_INDEX(owner)].endB.translation.y += vector.y;
@@ -321,7 +321,7 @@ int Map16_UpdateDodgeGame()
                 case DODGE_KIND_FAST_SWEEP_RIGHT:
                 {
                     vector.x = SWEEP_SPEED;
-                    ScaleStep(vector, DAT_1020c2f0[DODGE_INDEX(owner)].kind, DODGE_KIND_FAST_SWEEP_RIGHT, DAT_10255510[DODGE_INDEX(owner)].scale);
+                    ScaleStep(vector, DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].kind, DODGE_KIND_FAST_SWEEP_RIGHT, DAT_10255510[DODGE_INDEX(owner)].scale);
                     float x = DAT_1086e0b8[DODGE_INDEX(owner)].endA.translation.x + vector.x;
                     DAT_1086e0b8[DODGE_INDEX(owner)].endA.translation.x = x;
                     DAT_1086e0b8[DODGE_INDEX(owner)].endB.translation.x += vector.x;
@@ -333,7 +333,7 @@ int Map16_UpdateDodgeGame()
                 case DODGE_KIND_FAST_SWEEP_LEFT:
                 {
                     vector.x = -SWEEP_SPEED;
-                    ScaleStep(vector, DAT_1020c2f0[DODGE_INDEX(owner)].kind, DODGE_KIND_FAST_SWEEP_LEFT, DAT_10255510[DODGE_INDEX(owner)].scale);
+                    ScaleStep(vector, DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].kind, DODGE_KIND_FAST_SWEEP_LEFT, DAT_10255510[DODGE_INDEX(owner)].scale);
                     float x = DAT_1086e0b8[DODGE_INDEX(owner)].endA.translation.x + vector.x;
                     DAT_1086e0b8[DODGE_INDEX(owner)].endA.translation.x = x;
                     DAT_1086e0b8[DODGE_INDEX(owner)].endB.translation.x += vector.x;
@@ -344,9 +344,9 @@ int Map16_UpdateDodgeGame()
                 case DODGE_KIND_DIAGONAL_RIGHT:
                 case DODGE_KIND_FAST_DIAGONAL_RIGHT:
                 {
-                    vector.x = (float)DAT_1020c2f0[DODGE_INDEX(owner)].driftX;
-                    vector.y = (float)-DAT_1020c2f0[DODGE_INDEX(owner)].driftY;
-                    ScaleStep(vector, DAT_1020c2f0[DODGE_INDEX(owner)].kind, DODGE_KIND_FAST_DIAGONAL_RIGHT, DAT_10255510[DODGE_INDEX(owner)].scale);
+                    vector.x = (float)DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].driftX;
+                    vector.y = (float)-DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].driftY;
+                    ScaleStep(vector, DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].kind, DODGE_KIND_FAST_DIAGONAL_RIGHT, DAT_10255510[DODGE_INDEX(owner)].scale);
                     if (DAT_1086e0b8[DODGE_INDEX(owner)].endA.translation.x < DAT_10803a78.maxX)
                         DAT_1086e0b8[DODGE_INDEX(owner)].endA.translation.x += vector.x;
                     else
@@ -363,9 +363,9 @@ int Map16_UpdateDodgeGame()
                 case DODGE_KIND_DIAGONAL_LEFT:
                 case DODGE_KIND_FAST_DIAGONAL_LEFT:
                 {
-                    vector.x = (float)-DAT_1020c2f0[DODGE_INDEX(owner)].driftX;
-                    vector.y = (float)-DAT_1020c2f0[DODGE_INDEX(owner)].driftY;
-                    ScaleStep(vector, DAT_1020c2f0[DODGE_INDEX(owner)].kind, DODGE_KIND_FAST_DIAGONAL_LEFT, DAT_10255510[DODGE_INDEX(owner)].scale);
+                    vector.x = (float)-DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].driftX;
+                    vector.y = (float)-DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].driftY;
+                    ScaleStep(vector, DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].kind, DODGE_KIND_FAST_DIAGONAL_LEFT, DAT_10255510[DODGE_INDEX(owner)].scale);
                     if (DAT_1086e0b8[DODGE_INDEX(owner)].endA.translation.x > DAT_10803a78.minX)
                         DAT_1086e0b8[DODGE_INDEX(owner)].endA.translation.x += vector.x;
                     else
@@ -392,18 +392,18 @@ int Map16_UpdateDodgeGame()
                 if (offscreen)
                 {
                     DAT_10daaa80.RemoveOwnedBy(owner);
-                    DAT_1020c32c = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_SCORE) + 1;
-                    DAT_1020c2f0[DODGE_INDEX(owner)].kind = 0;
-                    DAT_1020c2ec = SCORE_POP_FRAMES;
-                    DAT_10c65060 = DAT_1020c32c;
+                    DAT_1020c2b0.miniGameScore = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MINIGAME_SCORE) + 1;
+                    DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].kind = 0;
+                    DAT_1020c2b0.scorePopFrames = SCORE_POP_FRAMES;
+                    DAT_10c65060 = DAT_1020c2b0.miniGameScore;
                     FUN_1003ad20(SCORE_SOUND, 0, SOUND_VOLUME);
                 }
             }
             vector.Fill(0.0f);
-            if (spawnKind != 0 && DAT_1020c2f0[DODGE_INDEX(owner)].kind == 0)
+            if (spawnKind != 0 && DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].kind == 0)
             {
                 DAT_10255510[DODGE_INDEX(owner)].scale = speedScale;
-                DAT_1020c2f0[DODGE_INDEX(owner)].kind = spawnKind;
+                DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].kind = spawnKind;
                 switch (spawnKind)
                 {
                 case DODGE_KIND_BAR:
@@ -456,8 +456,8 @@ int Map16_UpdateDodgeGame()
                     vector.z = DAT_10803a78.minZ;
                     DAT_1086e0b8[DODGE_INDEX(owner)].endA.SetTranslation(vector);
                     DAT_1086e0b8[DODGE_INDEX(owner)].endB.SetTranslation(vector);
-                    DAT_1020c2f0[DODGE_INDEX(owner)].driftX = FUN_1013f880() % DRIFT_RANGE + DRIFT_MIN;
-                    DAT_1020c2f0[DODGE_INDEX(owner)].driftY = DRIFT_SUM - DAT_1020c2f0[DODGE_INDEX(owner)].driftX;
+                    DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].driftX = FUN_1013f880() % DRIFT_RANGE + DRIFT_MIN;
+                    DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].driftY = DRIFT_SUM - DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].driftX;
                     break;
                 case DODGE_KIND_DIAGONAL_LEFT:
                 case DODGE_KIND_FAST_DIAGONAL_LEFT:
@@ -466,8 +466,8 @@ int Map16_UpdateDodgeGame()
                     vector.z = DAT_10803a78.minZ;
                     DAT_1086e0b8[DODGE_INDEX(owner)].endA.SetTranslation(vector);
                     DAT_1086e0b8[DODGE_INDEX(owner)].endB.SetTranslation(vector);
-                    DAT_1020c2f0[DODGE_INDEX(owner)].driftX = FUN_1013f880() % DRIFT_RANGE + DRIFT_MIN;
-                    DAT_1020c2f0[DODGE_INDEX(owner)].driftY = DRIFT_SUM - DAT_1020c2f0[DODGE_INDEX(owner)].driftX;
+                    DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].driftX = FUN_1013f880() % DRIFT_RANGE + DRIFT_MIN;
+                    DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].driftY = DRIFT_SUM - DAT_1020c2b0.obstacle[DODGE_INDEX(owner)].driftX;
                     break;
                 }
                 EffectOptions options;
@@ -496,7 +496,7 @@ int Map16_UpdateDodgeGame()
             DAT_1020c6b0 = DODGE_STATE_OVER;
             for (int slot = DODGE_FIRST_SLOT; slot < DODGE_FIRST_SLOT + DODGE_OBJECT_COUNT; slot++)
             {
-                if (DAT_1020c2f0[slot - DODGE_FIRST_SLOT].kind != 0)
+                if (DAT_1020c2b0.obstacle[slot - DODGE_FIRST_SLOT].kind != 0)
                     DAT_10daaa80.RemoveOwnedBy(slot + EFFECT_OWNER_OFFSET);
             }
         }

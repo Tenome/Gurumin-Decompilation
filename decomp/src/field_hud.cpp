@@ -79,7 +79,7 @@
 #define PROMPT_TEXT_ENTER "\x93\xfc\x82\xe9"
 #define PROMPT_TEXT_TALK "\x82\xa9\x82\xa2\x82\xed"
 
-// The status panel is fully open in this state of DAT_1020c330 (status_panel_text.cpp).
+// The status panel is fully open in this state of DAT_1020c2b0.panelState (status_panel_text.cpp).
 #define STATUS_PANEL_OPEN 15
 
 // 0x100bb5e0 (FieldHud_Draw; C++ linkage: the original has an EH frame for the scratch matrix). The whole frame of
@@ -331,35 +331,35 @@ int FieldHud_Draw(void)
         ShopMenu_Draw();
 
     // The prompt over the pointer: a panel with a blinking arrow and "enter" next to a door, "talk" next to a
-    // character. It fades in over 15 frames (DAT_1020c2f4).
+    // character. It fades in over 15 frames (DAT_1020c2b0.arrowFrames).
     if (DAT_104bfe1c == 0)
     {
-        if (DAT_1020c2f8 != 0 && DAT_1020c2f4 > 0 && DAT_10c63384 == 0 && DAT_104c02e6 == 0)
+        if (DAT_1020c2b0.promptMarkerNear != 0 && DAT_1020c2b0.arrowFrames > 0 && DAT_10c63384 == 0 && DAT_104c02e6 == 0)
         {
-            float fade = (float)DAT_1020c2f4 / PROMPT_FADE_FRAMES;
+            float fade = (float)DAT_1020c2b0.arrowFrames / PROMPT_FADE_FRAMES;
             DAT_104b7200.DrawPanelAlt(0x200, 0xf5, 0x84, 0x40, 0.0f, fade);
             unsigned int blink = DAT_104bf890 >> 4 & 1;
             HUD_TEXTURE(texWaku01).DrawTinted(0x20c, 0x105, 0x224, 0x11d, (float)((blink + 11) << 4) / 256.0f, 0.3125f,
                                               (float)((blink + 12) << 4) / 256.0f, 0.375f, 0.0f, fade, 0.0f, 0.0f);
             DAT_1020e538.DrawOutlined(0x238, 0x109, PROMPT_TEXT_ENTER, 0xffffff, 0.0f, fade, 1.0f);
         }
-        else if (DAT_1020c33c > 0)
+        else if (DAT_1020c2b0.nearCharacter > 0)
         {
-            float fade = (float)DAT_1020c2f4 / PROMPT_FADE_FRAMES;
+            float fade = (float)DAT_1020c2b0.arrowFrames / PROMPT_FADE_FRAMES;
             DAT_104b7200.DrawPanelAlt(0x200, 0xf5, 0x84, 0x40, 0.0f, fade);
             unsigned int blink = DAT_104bf890 >> 4 & 1;
             HUD_TEXTURE(texWaku01).DrawTinted(0x20c, 0x105, 0x224, 0x11d, (float)((blink + 11) << 4) / 256.0f, 0.3125f,
                                               (float)((blink + 12) << 4) / 256.0f, 0.375f, 0.0f, fade, 0.0f, 0.0f);
             DAT_1020e538.DrawOutlined(0x238, 0x109, PROMPT_TEXT_TALK, 0xffffff, 0.0f, fade, 1.0f);
         }
-        else if (DAT_1020c2f4 != 0)
+        else if (DAT_1020c2b0.arrowFrames != 0)
         {
-            float fade = (float)DAT_1020c2f4 / PROMPT_FADE_FRAMES;
+            float fade = (float)DAT_1020c2b0.arrowFrames / PROMPT_FADE_FRAMES;
             DAT_104b7200.DrawPanelAlt(0x200, 0xf5, 0x84, 0x40, 0.0f, fade);
             unsigned int blink = DAT_104bf890 >> 4 & 1;
             HUD_TEXTURE(texWaku01).DrawTinted(0x20c, 0x105, 0x224, 0x11d, (float)((blink + 11) << 4) / 256.0f, 0.3125f,
                                               (float)((blink + 12) << 4) / 256.0f, 0.375f, 0.0f, fade, 0.0f, 0.0f);
-            if (DAT_1020c340 != 0)
+            if (DAT_1020c2b0.promptShown != 0)
                 DAT_1020e538.DrawOutlined(0x238, 0x109, PROMPT_TEXT_TALK, 0xffffff, 0.0f, fade, 1.0f);
             else
                 DAT_1020e538.DrawOutlined(0x238, 0x109, PROMPT_TEXT_ENTER, 0xffffff, 0.0f, fade, 1.0f);
@@ -405,10 +405,10 @@ int FieldHud_Draw(void)
         FUN_1000eed0();
 
     // The status panel fades in with the pointer prompt counter and in and out with its own state.
-    if (DAT_1020c330 != 0 && DAT_104bfe1c == 0)
+    if (DAT_1020c2b0.panelState != 0 && DAT_104bfe1c == 0)
     {
-        float arrival = (float)DAT_1020c2f4 / PROMPT_FADE_FRAMES;
-        float opening = 1.0f - (float)abs(STATUS_PANEL_OPEN - DAT_1020c330) / PROMPT_FADE_FRAMES;
+        float arrival = (float)DAT_1020c2b0.arrowFrames / PROMPT_FADE_FRAMES;
+        float opening = 1.0f - (float)abs(STATUS_PANEL_OPEN - DAT_1020c2b0.panelState) / PROMPT_FADE_FRAMES;
         FUN_1001e340(arrival > opening ? opening : arrival);
     }
     if (DAT_104bf8f0 > 0.1f)

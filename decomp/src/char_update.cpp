@@ -555,11 +555,9 @@ int Char_UpdateByKind(int index)
     }
     if (DAT_103086b0[index] != 0)
     {
-        DAT_10255160[index][0] = 0;
-        DAT_10255160[index][1] = 0;
-        DAT_10255160[index][2] = 0;
         DAT_103086b0[index] = 0;
-        DAT_10255160[index][3] = 0;
+        for (int component = 0; component < 4; component++)
+            DAT_10255160[index][component] = 0;
         for (int piece = 0; piece < 6; piece++)
             DAT_10868838[index][piece].SetIdentity();
     }

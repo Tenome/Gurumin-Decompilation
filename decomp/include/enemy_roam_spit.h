@@ -3,9 +3,10 @@
 #ifndef GURUMIN_ENEMY_ROAM_SPIT_H
 #define GURUMIN_ENEMY_ROAM_SPIT_H
 
+#include "minigame_area.h"
+
 extern "C" int DAT_10db03bc;   // the roamers only act while this is above 0
 extern "C" int DAT_10210e18;   // non-zero = the roamers stand still
-extern "C" int DAT_1020c2c4;   // chapter of the recorded path (100 frames each; the roamer waits while it is under 50)
 
 int Enemy_RoamAndSpit(int index);   // 0x10084e80 (C++ linkage: the original has an EH frame)
 

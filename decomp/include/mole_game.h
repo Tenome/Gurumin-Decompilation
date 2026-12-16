@@ -2,12 +2,12 @@
 // holes (the map's "@p1".."@p9" nodes) and come up at another; hitting one scores a point.
 #ifndef GURUMIN_MOLE_GAME_H
 #define GURUMIN_MOLE_GAME_H
+#include "minigame_area.h"
 #include "hop_spit_enemy.h"
 
 #include "matrix4.h"
 
 extern "C" int DAT_10c66d14;       // the mini game mode (4 = the one with the count-down banner and its sounds)
-extern "C" int DAT_1020c32c;       // the mini game score as the score counter last saw it
 extern "C" char DAT_102540ca;      // cleared when the mini game starts
 extern "C" char DAT_102540cb;      // cleared when the mini game starts
 

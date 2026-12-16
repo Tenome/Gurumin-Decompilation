@@ -45,29 +45,31 @@ extern "C" void FUN_10016ec0(IntRect *area, int slot, int shadeOnly)
     if (area != 0)
         saved = *area;
 
+    int first;
     int last;
     if (slot < 0)
     {
-        slot = 0;
+        first = 0;
         last = GROUND_SLOT_COUNT;
     }
     else
     {
+        first = slot;
         last = slot + 1;
     }
-    for (; slot < last; slot++)
+    for (int current = first; current < last; current++)
     {
-        if (DAT_1020d860[slot] == 0)
+        if (DAT_1020d860[current] == 0)
             continue;
         if (area != 0)
         {
             *area = saved;
-            area->top -= (int)DAT_1020d860[slot]->y;
-            area->bottom -= (int)DAT_1020d860[slot]->y;
-            area->left -= (int)DAT_1020d860[slot]->x;
-            area->right -= (int)DAT_1020d860[slot]->x;
+            area->top -= (int)DAT_1020d860[current]->y;
+            area->bottom -= (int)DAT_1020d860[current]->y;
+            area->left -= (int)DAT_1020d860[current]->x;
+            area->right -= (int)DAT_1020d860[current]->x;
         }
-        Node *ground = (Node *)DAT_1020d860[slot];
+        Node *ground = (Node *)DAT_1020d860[current];
         if (ground == 0)
             continue;
         int count = 0;
@@ -161,19 +163,19 @@ extern "C" void FUN_10016ec0(IntRect *area, int slot, int shadeOnly)
                 int row = (int)ground->packs[pack].vertices[index].m_0064[0];
                 ground->packs[pack].vertices[index].position[0] = (float)(column * GRID_STEP);
                 ground->packs[pack].vertices[index].position[1] = (float)(row * GRID_STEP);
-                ground->packs[pack].vertices[index].position[2] = DAT_1049f3dc[slot][column][row];
+                ground->packs[pack].vertices[index].position[2] = DAT_1049f3dc[current][column][row];
                 ground->packs[pack].vertices[index].normal[0] = 0;
                 ground->packs[pack].vertices[index].normal[1] = 0;
                 ground->packs[pack].vertices[index].normal[2] = 1.0f;
-                around[0].Set(-25.0f, -25.0f, DAT_1049f3dc[slot][column - 1][row - 1], 0);
-                around[1].Set(0, -25.0f, DAT_1049f3dc[slot][column][row - 1], 0);
-                around[2].Set(25.0f, -25.0f, DAT_1049f3dc[slot][column + 1][row - 1], 0);
-                around[3].Set(-25.0f, 0, DAT_1049f3dc[slot][column - 1][row], 0);
-                around[4].Set(0, 0, DAT_1049f3dc[slot][column][row], 0);
-                around[5].Set(25.0f, 0, DAT_1049f3dc[slot][column + 1][row], 0);
-                around[6].Set(-25.0f, -25.0f, DAT_1049f3dc[slot][column - 1][row + 1], 0);
-                around[7].Set(0, -25.0f, DAT_1049f3dc[slot][column][row + 1], 0);
-                around[8].Set(25.0f, -25.0f, DAT_1049f3dc[slot][column + 1][row + 1], 0);
+                around[0].Set(-25.0f, -25.0f, DAT_1049f3dc[current][column - 1][row - 1], 0);
+                around[1].Set(0, -25.0f, DAT_1049f3dc[current][column][row - 1], 0);
+                around[2].Set(25.0f, -25.0f, DAT_1049f3dc[current][column + 1][row - 1], 0);
+                around[3].Set(-25.0f, 0, DAT_1049f3dc[current][column - 1][row], 0);
+                around[4].Set(0, 0, DAT_1049f3dc[current][column][row], 0);
+                around[5].Set(25.0f, 0, DAT_1049f3dc[current][column + 1][row], 0);
+                around[6].Set(-25.0f, -25.0f, DAT_1049f3dc[current][column - 1][row + 1], 0);
+                around[7].Set(0, -25.0f, DAT_1049f3dc[current][column][row + 1], 0);
+                around[8].Set(25.0f, -25.0f, DAT_1049f3dc[current][column + 1][row + 1], 0);
                 normal.Copy(Triangle_Normal(around[0], around[4], around[1]));
                 normal.Copy(normal + Triangle_Normal(around[1], around[4], around[2]));
                 normal.Copy(normal + Triangle_Normal(around[3], around[4], around[0]));
@@ -189,13 +191,13 @@ extern "C" void FUN_10016ec0(IntRect *area, int slot, int shadeOnly)
                 else
                     facing = 0.0f;
                 float brightness = facing * SHADE_WEIGHT + SHADE_FLOOR;
-                DAT_1031568c[slot][column][row] = brightness;
+                DAT_1031568c[current][column][row] = brightness;
                 ground->packs[pack].vertices[index].colour[0] =
-                    DAT_1049f3dc[slot][column][row] / HEIGHT_RED_DIVISOR + brightness;
+                    DAT_1049f3dc[current][column][row] / HEIGHT_RED_DIVISOR + brightness;
                 ground->packs[pack].vertices[index].colour[1] =
-                    DAT_1049f3dc[slot][column][row] / HEIGHT_RED_DIVISOR + brightness;
+                    DAT_1049f3dc[current][column][row] / HEIGHT_RED_DIVISOR + brightness;
                 ground->packs[pack].vertices[index].colour[2] =
-                    DAT_1049f3dc[slot][column][row] / HEIGHT_BLUE_DIVISOR + brightness;
+                    DAT_1049f3dc[current][column][row] / HEIGHT_BLUE_DIVISOR + brightness;
             }
         }
         ground->ComputeBounds();

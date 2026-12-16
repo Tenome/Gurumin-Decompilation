@@ -3,7 +3,7 @@
 // picks the player's motion (idle, walking, the 0x59 scene motion), puts the footstep sound and dust on the walk
 // frames, eases the camera in front of the map movie, eases the drawn heading and rebuilds the player's world
 // matrix, wears the helmet item, and runs the guide: character 16 flies to the nearest guide marker and leaves a
-// trail of effects, and the guide beam (DAT_1020c34c) flies to its goal.
+// trail of effects, and the guide beam (DAT_1020c2b0.guideBeam) flies to its goal.
 
 #include <math.h>
 #include <string.h>
@@ -66,7 +66,7 @@
 #define PLAYER_MOTION_IDLE 0
 #define PLAYER_MOTION_STAND 2
 #define PLAYER_MOTION_SCENE 0x59
-#define PLAYER_WALK_STEP_LENGTH 11                   // DAT_1020c308 from this: walking, below: idle
+#define PLAYER_WALK_STEP_LENGTH 11                   // DAT_1020c2b0.lastStepLength from this: walking, below: idle
 #define PLAYER_BLEND_FRAMES 5
 #define PLAYER_FOOT_FIRST_FRAME 0x18                 // walk frames 0x18 + 8n (and 10) make a step with a sound
 #define PLAYER_FOOT_HALF_FRAME 10
@@ -118,15 +118,15 @@ int Player_UpdateFrame()
         if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_397) == 1 && DAT_1032d69c != 0)
         {
             DAT_10c63510 = 0;
-            DAT_1020c2bc = 0;
-            DAT_1020c2d8 = 0;
+            DAT_1020c2b0.walkBlocked = 0;
+            DAT_1020c2b0.clearedEveryFrame = 0;
         }
     }
     else if (DAT_104bf8bc > 0 && DAT_1032d69c != 0)
     {
         DAT_104bf8bc = 1;
     }
-    if (DAT_1020c2b0 != 0)
+    if (DAT_1020c2b0.state != 0)
     {
         if (DAT_102028dc == 0 && DAT_1032d69c != 0 && DAT_104c03c8 == 0)
         {
@@ -140,7 +140,7 @@ int Player_UpdateFrame()
                     DAT_104c03a0->Play(PLAYER_MOTION_SCENE, 0, PLAYER_BLEND_FRAMES, 1.0f);
                 }
             }
-            else if (DAT_1020c308 < PLAYER_WALK_STEP_LENGTH)
+            else if (DAT_1020c2b0.lastStepLength < PLAYER_WALK_STEP_LENGTH)
             {
                 if (DAT_104c03a0->layer != PLAYER_MOTION_IDLE && DAT_104c03a0->nextLayer != PLAYER_MOTION_IDLE)
                     DAT_104c03a0->Play(PLAYER_MOTION_IDLE, 1, PLAYER_BLEND_FRAMES, 1.0f);
@@ -204,7 +204,7 @@ int Player_UpdateFrame()
                 DAT_104c03a0->Play(PLAYER_MOTION_SCENE, 0, PLAYER_BLEND_FRAMES, 1.0f);
             }
         }
-        else if (DAT_1020c304 != 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_299) == 0)
+        else if (DAT_1020c2b0.inputLocked != 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_299) == 0)
         {
             if (DAT_104c03a0->layer != PLAYER_MOTION_WALK && DAT_104c03a0->nextLayer != PLAYER_MOTION_WALK)
                 DAT_104c03a0->Play(PLAYER_MOTION_WALK, 1, PLAYER_BLEND_FRAMES, 1.0f);
@@ -218,7 +218,7 @@ int Player_UpdateFrame()
     if (DAT_104c0354 == 0)
     {
         Vec4 look;
-        if (DAT_1020c2fc < 0)
+        if (DAT_1020c2b0.cameraPathFrame < 0)
         {
             if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3979) != 0)
             {
@@ -240,7 +240,7 @@ int Player_UpdateFrame()
         else
         {
             Vec4 pathPoint;
-            pathPoint.Copy(DAT_104c03ac->extra->AnimatedMatrix(DAT_1020c2fc).GetTranslation());
+            pathPoint.Copy(DAT_104c03ac->extra->AnimatedMatrix(DAT_1020c2b0.cameraPathFrame).GetTranslation());
             float swing = pathPoint.x / PLAYER_MOVIE_SWING_DIVISOR;
             DAT_11af3e28.Set(DAT_1020344c * PLAYER_MOVIE_CAMERA_SIDE + swing + pathPoint.x,
                              pathPoint.y - DAT_1020344c * PLAYER_MOVIE_CAMERA_DEPTH,
@@ -294,11 +294,11 @@ int Player_UpdateFrame()
         DAT_1086df38.SetTranslation(anchor);
         DAT_10db6ee8[0].SetPosition(anchor.x, anchor.y, anchor.z + PLAYER_BODY_LIFT);
     }
-    DAT_1020c2c8++;
+    DAT_1020c2b0.playerFrames++;
     int helmet = DAT_10daaae8[0].helmet;
-    if (DAT_1020c348 != helmet)
+    if (DAT_1020c2b0.helmetItem != helmet)
     {
-        DAT_1020c348 = helmet;
+        DAT_1020c2b0.helmetItem = helmet;
         Node *old = DAT_104c039c->Find("helmet", 0);
         if (old != 0)
             old->parent->RemoveChild(old, 0);
@@ -425,16 +425,16 @@ fly:
             DAT_10db6ee8[GUIDE_CHARACTER].alpha = 1.0f;
         }
     }
-    if (DAT_1020c34c != 0)
+    if (DAT_1020c2b0.guideBeam != 0)
     {
-        if (DAT_1020c34c == 1)
+        if (DAT_1020c2b0.guideBeam == 1)
         {
             DAT_10803b08.x = (float)DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GUIDE_BEAM_X);
             DAT_10803b08.y = (float)DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GUIDE_BEAM_Y);
             DAT_10803b08.z = (float)DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GUIDE_BEAM_Z);
             DAT_10803b38.Fill(GUIDE_BEAM_START);
             DAT_10803b38.y = 0.0f;
-            DAT_1020c34c = 2;
+            DAT_1020c2b0.guideBeam = 2;
         }
         Matrix4 basis;
         Vec4 origin;

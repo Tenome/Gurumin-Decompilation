@@ -156,12 +156,12 @@ int FieldItemMenu_Update()
     int closedByRight = 0;
     if (TutorialBook_Update() != 0)
     {
-        DAT_1020c354 = INPUT_LOCK_FRAMES;
+        DAT_1020c2b0.inputLockFrames = INPUT_LOCK_FRAMES;
         return 0;
     }
     if (DAT_104b7200.IsAnyWindowBusy() != 0)
-        DAT_1020c354 = INPUT_LOCK_FRAMES;
-    if (DAT_1020c304 == 0 && DAT_1020c354 <= 0)
+        DAT_1020c2b0.inputLockFrames = INPUT_LOCK_FRAMES;
+    if (DAT_1020c2b0.inputLocked == 0 && DAT_1020c2b0.inputLockFrames <= 0)
     {
         stickX = DAT_1065cb48;
         stickY = DAT_1065cb4c;
@@ -173,7 +173,7 @@ int FieldItemMenu_Update()
                 DAT_1020d9e0.M_100014a0();
             DAT_1020d9e0.M_10001450();
             DAT_1020d9e0.M_10001110(mouse, &left, 0, &right, &wheel, 0);
-            if (left != 0 && DAT_1020c2b0 == 0)
+            if (left != 0 && DAT_1020c2b0.state == 0)
                 right = 0;
             int open = DAT_104bfe1c;
             int pointerX = mouse[0];
@@ -206,8 +206,8 @@ int FieldItemMenu_Update()
             {
                 Vec4 step;
                 step.z = 0;
-                step.x = (float)mouse[0] - (float)DAT_1020c318;
-                step.y = (float)mouse[1] - (float)DAT_1020c31c;
+                step.x = (float)mouse[0] - (float)DAT_1020c2b0.playerScreenX;
+                step.y = (float)mouse[1] - (float)DAT_1020c2b0.playerScreenY;
                 float length = step.Length2D();
                 if (length > WALK_MAX_LENGTH)
                 {
@@ -379,24 +379,24 @@ int FieldItemMenu_Update()
         if (DAT_10c63518 != 0)
         {
             if (DAT_10210fc0[DAT_10c64a5c].points[0].x != 0)
-                DAT_1020c2bc = 0;
+                DAT_1020c2b0.walkBlocked = 0;
             DAT_10c63518 = 0;
         }
-        if (DAT_104bfe1c == 0 && DAT_1020c2bc == 0 && DAT_104c03dc == 0)
+        if (DAT_104bfe1c == 0 && DAT_1020c2b0.walkBlocked == 0 && DAT_104c03dc == 0)
         {
             if (moving == 0 || DAT_102028dc != 0 || (left != 0 && mouse[0] + mouse[1] >= CORNER_SUM))
             {
-                DAT_1020c2b0 = 0;
-                DAT_1020c310 = 0;
+                DAT_1020c2b0.state = 0;
+                DAT_1020c2b0.stepTaken = 0;
             }
             else
             {
-                DAT_1020c2b0 = 1;
+                DAT_1020c2b0.state = 1;
                 Player_WalkAlongPath(stickX, stickY);
             }
         }
         else
-            DAT_1020c2bc = 0;
+            DAT_1020c2b0.walkBlocked = 0;
         Map_SelectMovie();
         if (DAT_104b7200.IsAnyWindowBusy() == 0)
         {
@@ -405,8 +405,8 @@ int FieldItemMenu_Update()
             if (DAT_104bfe1c != 0)
                 goto book_check;
             if (((right != BUTTON_PRESSED || closedByRight != 0 || DAT_1065cb90 != 0) &&
-                 (DAT_1065cb30 == 0 && DAT_1065cb39 == 0 && DAT_1020c2e8 != 1)) ||
-                DAT_1020c2d8 != 0 || DAT_102028dc != 0)
+                 (DAT_1065cb30 == 0 && DAT_1065cb39 == 0 && DAT_1020c2b0.menuKeyFrames != 1)) ||
+                DAT_1020c2b0.clearedEveryFrame != 0 || DAT_102028dc != 0)
                 goto open_done;
             if (DAT_1032d69c == 0)
             {
@@ -416,20 +416,20 @@ int FieldItemMenu_Update()
             }
             if (DAT_10c63384 != 0 || DAT_104c02e6 != 0)
                 goto open_done;
-            if (DAT_10210fc0[DAT_10c64a5c].points[0].x >= 0 && DAT_1065cb39 == 0 && DAT_1020c2e8 == 0)
+            if (DAT_10210fc0[DAT_10c64a5c].points[0].x >= 0 && DAT_1065cb39 == 0 && DAT_1020c2b0.menuKeyFrames == 0)
             {
                 DAT_1020247c[DAT_104bfe88] = 0x3a2;
                 DAT_104bfe88 = (DAT_104bfe88 + 1) & 7;
-                DAT_1020c2bc = 1;
-                DAT_1020c2b0 = 0;
+                DAT_1020c2b0.walkBlocked = 1;
+                DAT_1020c2b0.state = 0;
                 goto open_done;
             }
-            if (DAT_1032d69c != 0 && DAT_1020c33c != 0 && DAT_1065cb39 == 0 && DAT_1020c2e8 == 0)
+            if (DAT_1032d69c != 0 && DAT_1020c2b0.nearCharacter != 0 && DAT_1065cb39 == 0 && DAT_1020c2b0.menuKeyFrames == 0)
             {
-                DAT_104b7200.RegisterEvent(DAT_1020c33c + 20000);
+                DAT_104b7200.RegisterEvent(DAT_1020c2b0.nearCharacter + 20000);
                 goto open_done;
             }
-            if (DAT_1020c2e8 != 1 && DAT_1065cb39 == 0)
+            if (DAT_1020c2b0.menuKeyFrames != 1 && DAT_1065cb39 == 0)
                 goto open_done;
             FUN_1003ad20(SOUND_MENU_OPEN, 0, VOLUME_FULL);
             DAT_104bfe1c = 1;
@@ -487,7 +487,7 @@ int FieldItemMenu_Update()
             }
         }
     open_done:
-        DAT_1020c2d8 = 0;
+        DAT_1020c2b0.clearedEveryFrame = 0;
         if (DAT_104c03c8 != 0)
             goto frame_end;
         if (DAT_104c0148 == 0 && DAT_104c0099 >= MENU_ANIM_FRAMES && DAT_104bfe1c != 0 && DAT_104b7200.IsAnyWindowBusy() == 0 &&
@@ -570,7 +570,7 @@ int FieldItemMenu_Update()
             }
             if (info.type != 2 && info.type != 3 && info.type != 4)
             {
-                DAT_1020c344 = 1;
+                DAT_1020c2b0.itemTaken = 1;
                 DAT_104c03a4 = 0;
                 DAT_104c039c->PreScanFile(FUN_1013f8a0(text.modelPath, 0), 0);
                 DAT_104bfdf0 = text.heldState;
@@ -623,9 +623,9 @@ int FieldItemMenu_Update()
         DAT_104c009a = 1;
         return 0;
     }
-    if (DAT_1020c354 > 0)
-        DAT_1020c354--;
-    if (DAT_1020c304 != 0)
-        DAT_1020c354 = INPUT_LOCK_FRAMES;
+    if (DAT_1020c2b0.inputLockFrames > 0)
+        DAT_1020c2b0.inputLockFrames--;
+    if (DAT_1020c2b0.inputLocked != 0)
+        DAT_1020c2b0.inputLockFrames = INPUT_LOCK_FRAMES;
     return 0;
 }

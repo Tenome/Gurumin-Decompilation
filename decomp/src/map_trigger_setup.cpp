@@ -369,16 +369,15 @@ int Map_SetUpTrigger(GameTrigger *trigger)
         if (chest != 0)
         {
             int slot = FUN_10017b80();
-            GimmickSlot &gimmick = DAT_10860cec[slot + 1];
-            gimmick.node = chest;
-            gimmick.owner = 0;
-            gimmick.m_0018 = 0;
-            gimmick.m_000c = -1;
-            gimmick.type = GIMMICK_TYPE_CHEST;
-            gimmick.id = trigger->values[3];
-            ArmScriptFlag(gimmick.id, trigger->values[1], trigger->values[2]);
-            strcpy(gimmick.motionOn, trigger->labels[4]);
-            strcpy(gimmick.motionOff, trigger->labels[5]);
+            DAT_10860cec[slot + 1].node = chest;
+            DAT_10860cec[slot + 1].owner = 0;
+            DAT_10860cec[slot + 1].m_0018 = 0;
+            DAT_10860cec[slot + 1].m_000c = -1;
+            DAT_10860cec[slot + 1].type = GIMMICK_TYPE_CHEST;
+            DAT_10860cec[slot + 1].id = trigger->values[3];
+            ArmScriptFlag(DAT_10860cec[slot + 1].id, trigger->values[1], trigger->values[2]);
+            strcpy(DAT_10860cec[slot + 1].motionOn, trigger->labels[4]);
+            strcpy(DAT_10860cec[slot + 1].motionOff, trigger->labels[5]);
         }
     }
     if (strcmp(trigger->name, "EFFECTD") == 0)
@@ -1004,17 +1003,16 @@ int Map_SetUpTrigger(GameTrigger *trigger)
         if (scene != 0 || (scene = DAT_10db6ee8[slot].root->Find("root", 0)) != 0)
         {
             int gimmickIndex = FUN_10017b80();
-            GimmickSlot &gimmick = DAT_10860cec[gimmickIndex + 1];
-            gimmick.node = scene;
+            DAT_10860cec[gimmickIndex + 1].node = scene;
             DAT_1021f3c0[slot] = SLOT_KIND_ABOX;
-            gimmick.owner = &DAT_10db6ee8[slot];
-            gimmick.m_0018 = 0;
-            gimmick.m_000c = slot;
-            gimmick.type = GIMMICK_TYPE_CHEST;
-            gimmick.id = trigger->values[6];
+            DAT_10860cec[gimmickIndex + 1].owner = &DAT_10db6ee8[slot];
+            DAT_10860cec[gimmickIndex + 1].m_0018 = 0;
+            DAT_10860cec[gimmickIndex + 1].m_000c = slot;
+            DAT_10860cec[gimmickIndex + 1].type = GIMMICK_TYPE_CHEST;
+            DAT_10860cec[gimmickIndex + 1].id = trigger->values[6];
             ArmScriptFlag(trigger->values[6], trigger->values[4], trigger->values[5]);
-            strcpy(gimmick.motionOn, "OPEN");
-            strcpy(gimmick.motionOff, "CLOSE");
+            strcpy(DAT_10860cec[gimmickIndex + 1].motionOn, "OPEN");
+            strcpy(DAT_10860cec[gimmickIndex + 1].motionOff, "CLOSE");
         }
         float heading = (float)trigger->values[7] * DEGREES_TO_RADIANS;
         DAT_10db6ee8[slot].heading = heading;
@@ -1036,29 +1034,28 @@ int Map_SetUpTrigger(GameTrigger *trigger)
         if (scene != 0 || (scene = DAT_10db6ee8[slot].root->Find("root", 0)) != 0)
         {
             int gimmickIndex = FUN_10017b80();
-            GimmickSlot &gimmick = DAT_10860cec[gimmickIndex + 1];
             DAT_1021f3c0[slot] = SLOT_KIND_LEVER;
-            gimmick.node = scene;
-            gimmick.owner = &DAT_10db6ee8[slot];
-            gimmick.m_000c = slot;
-            gimmick.m_0018 = 0;
-            gimmick.type = GIMMICK_TYPE_LEVER;
-            gimmick.id = trigger->values[4];
-            gimmick.flag = trigger->values[6];
+            DAT_10860cec[gimmickIndex + 1].node = scene;
+            DAT_10860cec[gimmickIndex + 1].owner = &DAT_10db6ee8[slot];
+            DAT_10860cec[gimmickIndex + 1].m_000c = slot;
+            DAT_10860cec[gimmickIndex + 1].m_0018 = 0;
+            DAT_10860cec[gimmickIndex + 1].type = GIMMICK_TYPE_LEVER;
+            DAT_10860cec[gimmickIndex + 1].id = trigger->values[4];
+            DAT_10860cec[gimmickIndex + 1].flag = trigger->values[6];
             if (strcmp(trigger->name, "LEVER") == 0)
             {
-                gimmick.targetFrame = 0;
-                gimmick.frame = 0;
+                DAT_10860cec[gimmickIndex + 1].targetFrame = 0;
+                DAT_10860cec[gimmickIndex + 1].frame = 0;
                 scene->RestartColourPlugs("CLOSE", DAT_104bf8a4);
             }
             else
             {
-                gimmick.targetFrame = 1;
-                gimmick.frame = 1;
+                DAT_10860cec[gimmickIndex + 1].targetFrame = 1;
+                DAT_10860cec[gimmickIndex + 1].frame = 1;
                 scene->RestartColourPlugs("OPEN", DAT_104bf8a4);
             }
-            strcpy(gimmick.motionOn, "OPEN0");
-            strcpy(gimmick.motionOff, "CLOSE0");
+            strcpy(DAT_10860cec[gimmickIndex + 1].motionOn, "OPEN0");
+            strcpy(DAT_10860cec[gimmickIndex + 1].motionOff, "CLOSE0");
         }
         float heading = (float)trigger->values[5] * DEGREES_TO_RADIANS;
         DAT_10db6ee8[slot].heading = heading;
@@ -1080,22 +1077,21 @@ int Map_SetUpTrigger(GameTrigger *trigger)
             if (scene != 0 || (scene = DAT_10db6ee8[slot].root->Find("root", 0)) != 0)
             {
                 int gimmickIndex = FUN_10017b80();
-                GimmickSlot &gimmick = DAT_10860cec[gimmickIndex + 1];
                 DAT_10db6ee8[slot].switchNode = gimmickIndex;
                 DAT_1021f3c0[slot] = SLOT_KIND_BUTTON;
-                gimmick.owner = &DAT_10db6ee8[slot];
-                gimmick.m_000c = slot;
-                gimmick.node = scene;
-                gimmick.m_0018 = 0;
-                gimmick.type = GIMMICK_TYPE_BUTTON;
-                gimmick.id = trigger->values[4];
-                gimmick.flag = trigger->values[6];
+                DAT_10860cec[gimmickIndex + 1].owner = &DAT_10db6ee8[slot];
+                DAT_10860cec[gimmickIndex + 1].m_000c = slot;
+                DAT_10860cec[gimmickIndex + 1].node = scene;
+                DAT_10860cec[gimmickIndex + 1].m_0018 = 0;
+                DAT_10860cec[gimmickIndex + 1].type = GIMMICK_TYPE_BUTTON;
+                DAT_10860cec[gimmickIndex + 1].id = trigger->values[4];
+                DAT_10860cec[gimmickIndex + 1].flag = trigger->values[6];
                 bool pressed = strcmp(trigger->name, "BUTTON") != 0;
-                gimmick.frame = pressed;
-                gimmick.targetFrame = pressed;
+                DAT_10860cec[gimmickIndex + 1].frame = pressed;
+                DAT_10860cec[gimmickIndex + 1].targetFrame = pressed;
                 scene->RestartColourPlugs(pressed ? "keep-on" : "keep-off", DAT_104bf8a4);
-                strcpy(gimmick.motionOn, "on");
-                strcpy(gimmick.motionOff, "off");
+                strcpy(DAT_10860cec[gimmickIndex + 1].motionOn, "on");
+                strcpy(DAT_10860cec[gimmickIndex + 1].motionOff, "off");
             }
             float heading = (float)trigger->values[5] * DEGREES_TO_RADIANS;
             DAT_10db6ee8[slot].heading = heading;

@@ -1,17 +1,13 @@
 // The field mode update (field_update.cpp, 0x1011a060, game mode 15): globals it owns and its declaration.
 #ifndef GURUMIN_FIELD_UPDATE_H
 #define GURUMIN_FIELD_UPDATE_H
+#include "minigame_area.h"
 
 #include "matrix4.h"
 #include "node.h"
 #include "vec4.h"
 
 extern "C" int DAT_1020b838;       // third value of the guide marker state (cleared with DAT_1020b830)
-extern "C" int DAT_1020c2dc;       // 1 while the menu key is held (copy of the input frame's key byte)
-extern "C" int DAT_1020c2f4;       // frames the pointer arrow shows (counts up to 15, down to 0)
-extern "C" int DAT_1020c2f8;       // 1 while the player stands near a prompt marker
-extern "C" int DAT_1020c328;       // texture slot of the third cloud shadow
-extern "C" int DAT_1020c340;       // 1 while the prompt of a nearby character is shown
 extern "C" int DAT_104bf880;       // non-zero = the engine ticks are not caught up
 extern "C" int DAT_10c63508;       // set after an effect prompt was queued
 extern "C" int DAT_10c63514;       // cleared when the queued walk is reset

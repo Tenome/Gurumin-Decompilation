@@ -29,9 +29,6 @@ extern "C" int DAT_10c6359c;                              // where the map movie
 extern "C" int DAT_10c635a0;                              // movie position x for placements 2 and 3
 extern "C" int DAT_10c635a4;                              // movie position y for placements 2 and 3
 extern "C" int DAT_10c66d08;                              // non-zero = the map movie is hidden
-extern "C" int DAT_1020c2c0;                              // the chosen camera point; current map table entry
-extern "C" int DAT_1020c2d0;                              // the movie playing
-extern "C" int DAT_1020c330;                              // panel state, 0 = hidden; the text shows in states 8..22
 extern "C" char DAT_1020da50[8][0x50];                    // the status panel's text lines
 extern "C" char DAT_1020daa0[];
 extern "C" char DAT_1020db40[];

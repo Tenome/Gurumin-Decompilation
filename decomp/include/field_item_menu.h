@@ -3,14 +3,8 @@
 #ifndef GURUMIN_FIELD_ITEM_MENU_H
 #define GURUMIN_FIELD_ITEM_MENU_H
 
-extern "C" int DAT_1020c2bc;                 // set while the player must not walk (a queued script or the open menu)
-extern "C" int DAT_1020c2d8;                 // cleared every frame
-extern "C" int DAT_1020c304;                 // non-zero = the field input is locked (counts DAT_1020c354 up to 10)
-extern "C" int DAT_1020c318;                 // x of the player on the screen (the mouse walks towards the pointer from it)
-extern "C" int DAT_1020c31c;                 // y of the player on the screen
-extern "C" int DAT_1020c33c;                 // script number to queue (+ 20000) while the player stands still
-extern "C" int DAT_1020c344;                 // set to 1 when an item is taken in hand
-extern "C" int DAT_1020c354;                 // frames the field input stays locked after a menu window or the book
+#include "minigame_area.h"
+
 extern "C" int DAT_1030c510;                 // set when the item entry 0xa4 is picked
 extern "C" int DAT_104c02bc;                 // the open item page (0 or 1)
 extern "C" char DAT_1065cb39;                // a key of the current input frame (DemoRecording::buttons_now[0xd]); opens the menu

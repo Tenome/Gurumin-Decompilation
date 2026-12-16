@@ -153,7 +153,7 @@ extern "C" int FUN_10064630(void)
         {
             DAT_102028dc = MODE_PANEL_CLOSING;
             DAT_1030c52c = 0;
-            DAT_1020c338 = 0;
+            DAT_1020c2b0.saveLoadState = 0;
             FUN_100106a0();
             DAT_104b7200.CloseWindow(WINDOW_MESSAGE);
             FUN_1003ad20(SOUND_MENU_CANCEL, 0, 1.0f);
@@ -164,18 +164,18 @@ extern "C" int FUN_10064630(void)
         DAT_102028dc = MODE_PANEL_CLOSING;
         FUN_100106a0();
         DAT_104b7200.CloseWindow(WINDOW_MESSAGE);
-        DAT_1020c338 = 0;
+        DAT_1020c2b0.saveLoadState = 0;
     }
     if (DAT_1030c55c != 0)
     {
-        DAT_1020c338 = 0;
+        DAT_1020c2b0.saveLoadState = 0;
         DAT_102028dc = MODE_PANEL_CLOSING;
         FUN_100106a0();
         DAT_104b7200.CloseWindow(WINDOW_MESSAGE);
     }
     if (DAT_1030c540 != 0)
     {
-        DAT_1020c338 = 0;
+        DAT_1020c2b0.saveLoadState = 0;
         DAT_10c66d18 = 0;
         DAT_104b7200.CloseWindow(WINDOW_MESSAGE);
         FUN_100106a0();
@@ -330,7 +330,7 @@ extern "C" int FUN_10064630(void)
     }
     if (DAT_1030c574 != 0)
     {
-        DAT_1020c338 = 0;
+        DAT_1020c2b0.saveLoadState = 0;
         DAT_104bff04 = DAT_104b7200.m_0140[DAT_104b7200.m_0088];
         DAT_1030c574 = 0;
         FUN_1000cb30("");
@@ -339,7 +339,7 @@ extern "C" int FUN_10064630(void)
     }
     if (DAT_1030c578 != 0)
     {
-        DAT_1020c338 = 0;
+        DAT_1020c2b0.saveLoadState = 0;
         DAT_104bff04 = DAT_104b7200.m_0140[DAT_104b7200.m_0088];
         DAT_1030c578 = 0;
         FUN_1000cb30("");

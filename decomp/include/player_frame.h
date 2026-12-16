@@ -1,6 +1,7 @@
 // The player's per-frame scene update (player_frame.cpp, 0x1004d960): globals and types it owns.
 #ifndef GURUMIN_PLAYER_FRAME_H
 #define GURUMIN_PLAYER_FRAME_H
+#include "minigame_area.h"
 
 #include "matrix4.h"
 #include "vec4.h"
@@ -26,10 +27,6 @@ extern "C" int DAT_10c63510;        // 1 = the quiet state that the script flag 
 extern "C" int DAT_10c63590;        // 0..1000: how far the guide beam has travelled to its goal
 extern "C" int DAT_1020b830;        // the guide marker the pointer arrow shows (0 = none yet)
 extern "C" int DAT_1020b834;        // frames left that the arrow flies to a newly chosen marker
-extern "C" int DAT_1020c2c8;        // frames the player update has run
-extern "C" int DAT_1020c2fc;        // frame of the camera path DAT_104c03ac the camera is held at (negative = none)
-extern "C" int DAT_1020c348;        // the helmet item shown on the player now
-extern "C" int DAT_1020c34c;        // guide beam: 0 = off, 1 = start at the scene registers, 2 = running
 extern "C" float DAT_10e3debc;      // the heading the player model is drawn with (eases towards DAT_10e3dec0)
 extern "C" Vec4 DAT_10803b08;       // the guide beam's head
 extern "C" Vec4 DAT_10803b38;       // the guide beam's velocity

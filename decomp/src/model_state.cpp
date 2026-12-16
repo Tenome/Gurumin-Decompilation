@@ -181,12 +181,15 @@ int Playback::Play(int newLayer, int restart, int blendFrames, float speed)
         return 0;
     if (layer != -1 && restart == 0)
     {
+        // While blending (layer 0x90) the follow-up row is the one of the layer being blended into.
         for (int i = 0; i < 8; i++)
         {
-            int from = layer;
-            if (layer == 0x90)
-                from = nextLayer;
-            if (layerParams[from][i] == newLayer)
+            if (layer != 0x90)
+            {
+                if (layerParams[layer][i] == newLayer)
+                    return 1;
+            }
+            else if (layerParams[nextLayer][i] == newLayer)
                 return 1;
         }
     }

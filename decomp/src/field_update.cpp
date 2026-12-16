@@ -225,7 +225,6 @@ extern "C" int FUN_1008fea0(void);                          // 0x1008fea0 (drill
 #define ARROW_FRAMES 15
 #define GUIDE_SLOT 16
 #define CHAR_KIND_SCRIPTED 100
-#define DODGE_STATE_BLOCK_SIZE 0xc0
 #define WATER_NODE_FLAG 4
 
 // Shows one home ghost pair: the "-1" ghost while `state` is 2, otherwise the "-2" one.
@@ -288,7 +287,7 @@ static __forceinline void DrawHeldItem()
 }
 
 // The prompt arrow of the field: it shows while the player stands at a marker of the map or near a character,
-// DAT_1020c2f4 counts its frames up to 15 and down to 0.
+// DAT_1020c2b0.arrowFrames counts its frames up to 15 and down to 0.
 static __forceinline void UpdatePromptArrow()
 {
     int i;
@@ -296,21 +295,21 @@ static __forceinline void UpdatePromptArrow()
     {
         if (DAT_104bfb08[0] != 0)
             goto clearPromptEffect;
-        if (DAT_1020c304 != 0)
+        if (DAT_1020c2b0.inputLocked != 0)
             goto clearEffectNeeded;
         if (DAT_10210fc0[DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1760)].entry.id > -1)
         {
             ShowPlayerPrompt(PROMPT_CELL_MARKER);
-            if (DAT_1020c2ec != 5 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_395) == 0 &&
+            if (DAT_1020c2b0.promptState != 5 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_395) == 0 &&
                 DAT_10874848.TestScriptFlag(SCRIPT_FLAG_3979) == 0)
                 FUN_1003ad20(PROMPT_SOUND, 0, 0);
-            DAT_1020c2ec = 5;
-            DAT_1020c2f8 = 1;
+            DAT_1020c2b0.promptState = 5;
+            DAT_1020c2b0.promptMarkerNear = 1;
             DAT_10c63508 = 0;
             goto arrowStep;
         }
-        DAT_1020c33c = 0;
-        DAT_1020c2f8 = 0;
+        DAT_1020c2b0.nearCharacter = 0;
+        DAT_1020c2b0.promptMarkerNear = 0;
         for (i = 1; i < PROMPT_MODEL_COUNT; i++)
         {
             if (i == PROMPT_SKIPPED_MODEL)
@@ -319,22 +318,22 @@ static __forceinline void UpdatePromptArrow()
             if (offset.LengthSquared3() < PROMPT_NEAR_DISTANCE2)
             {
                 ShowPlayerPrompt(PROMPT_CELL_TALK);
-                if (DAT_1020c2ec != 5 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_395) == 0)
+                if (DAT_1020c2b0.promptState != 5 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_395) == 0)
                     FUN_1003ad20(PROMPT_SOUND, 0, 0);
-                DAT_1020c2ec = 5;
-                DAT_1020c33c = i;
+                DAT_1020c2b0.promptState = 5;
+                DAT_1020c2b0.nearCharacter = i;
             }
         }
-        if (DAT_1020c33c != 0)
+        if (DAT_1020c2b0.nearCharacter != 0)
         {
-            if (DAT_1020c2f8 != 0)
+            if (DAT_1020c2b0.promptMarkerNear != 0)
                 goto arrowStep;
             goto arrowCheck;
         }
         if (DAT_104bfb08[0] == 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_395) != 0 && DAT_1032d69c != 0)
             DAT_10c63508 = 0;
-        DAT_1020c2ec = 0;
-        DAT_1020c2f8 = 0;
+        DAT_1020c2b0.promptState = 0;
+        DAT_1020c2b0.promptMarkerNear = 0;
         goto arrowFade;
     }
     if (DAT_104bfb08[0] == 0)
@@ -346,24 +345,24 @@ static __forceinline void UpdatePromptArrow()
     if (DAT_104bfe1c == 0)
     {
     clearPromptEffect:
-        DAT_1020c2ec = 0;
+        DAT_1020c2b0.promptState = 0;
     }
-    DAT_1020c2f8 = 0;
+    DAT_1020c2b0.promptMarkerNear = 0;
 arrowCheck:
-    if (DAT_1020c33c == 0)
+    if (DAT_1020c2b0.nearCharacter == 0)
         goto arrowFade;
 arrowStep:
-    if (DAT_1020c2f4 < ARROW_FRAMES)
+    if (DAT_1020c2b0.arrowFrames < ARROW_FRAMES)
     {
-        DAT_1020c2f4 = DAT_1020c2f4 + 1;
-        DAT_1020c340 = DAT_1020c33c != 0;
+        DAT_1020c2b0.arrowFrames = DAT_1020c2b0.arrowFrames + 1;
+        DAT_1020c2b0.promptShown = DAT_1020c2b0.nearCharacter != 0;
     }
-    else if (DAT_1020c2f8 == 0 && DAT_1020c33c == 0)
+    else if (DAT_1020c2b0.promptMarkerNear == 0 && DAT_1020c2b0.nearCharacter == 0)
         goto arrowFade;
     return;
 arrowFade:
-    if (DAT_1020c2f4 > 0)
-        DAT_1020c2f4 = DAT_1020c2f4 - 1;
+    if (DAT_1020c2b0.arrowFrames > 0)
+        DAT_1020c2b0.arrowFrames = DAT_1020c2b0.arrowFrames - 1;
 }
 
 // The banner and the preview fade: states 1 (fading in) and 2 (fading out) of the two banners.
@@ -556,14 +555,19 @@ int Field_Update()
             }
         }
         DAT_102028dc = 0;
-        memset(&DAT_1020c2b0, 0, DODGE_STATE_BLOCK_SIZE);
+        for (int word = 0; word < MAP_WORK_ROW_WORDS; word++)
+        {
+            DAT_1020c2b0.firstFrameRows[0][word] = 0;
+            DAT_1020c2b0.firstFrameRows[1][word] = 0;
+            DAT_1020c2b0.firstFrameRows[2][word] = 0;
+        }
         DAT_10e3dec0 = 0;
         DAT_10e3debc = 0;
-        DAT_1020c320 = LoadTexture("kumo001a.iti", 0);
-        DAT_1020c324 = LoadTexture("kumo002a.iti", 0);
-        DAT_1020c328 = LoadTexture("kumo003a.iti", 0);
-        DAT_1020c2fc = -1;
-        DAT_1020c32c = LoadTexture("waku04.bmp", 0);
+        DAT_1020c2b0.cloudShadow1 = LoadTexture("kumo001a.iti", 0);
+        DAT_1020c2b0.cloudShadow2 = LoadTexture("kumo002a.iti", 0);
+        DAT_1020c2b0.cloudShadow3 = LoadTexture("kumo003a.iti", 0);
+        DAT_1020c2b0.cameraPathFrame = -1;
+        DAT_1020c2b0.wakuTexture = LoadTexture("waku04.bmp", 0);
         DAT_10803ab8[0].x = -(float)(FUN_1013f880() % CLOUD_RANGE);
         DAT_10803ab8[0].z = CLOUD_HEIGHT;
         DAT_10803ab8[0].y = (float)(FUN_1013f880() % CLOUD_RANGE) - CLOUD_RANGE;
@@ -694,7 +698,7 @@ int Field_Update()
             else
             {
                 int motion;
-                if (DAT_1020c304 == 0 || DAT_10874848.TestScriptFlag(SCRIPT_FLAG_299) != 0)
+                if (DAT_1020c2b0.inputLocked == 0 || DAT_10874848.TestScriptFlag(SCRIPT_FLAG_299) != 0)
                     motion = 2;
                 else
                 {
@@ -731,11 +735,11 @@ int Field_Update()
             startPosition.Copy(pathMatrix.GetTranslation());
         }
         DAT_1086df38.SetTranslation(startPosition);
-        DAT_1020c314 = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1759);
+        DAT_1020c2b0.cameraPathKey = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1759);
         DAT_1020344c = 1.0f;
         PlaceStartCamera(startPosition, 1.0f);
         DAT_104687b0 = DAT_10db6ee8[0].m_238c;
-        DAT_1020c348 = DAT_10daaae8[0].helmet;
+        DAT_1020c2b0.helmetItem = DAT_10daaae8[0].helmet;
         DAT_102024bc = 0xffff;
         DAT_102024b8 = 0xffff;
         DAT_102024b0 = -1;
@@ -817,9 +821,9 @@ int Field_Update()
         DAT_1042da68 = 0;
         DAT_10f6553c = FieldHud_Draw;
         PlaceStartCamera(startPosition, DAT_1020344c);
-        DAT_1020c2c0 = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1760);
+        DAT_1020c2b0.cameraPoint = DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1760);
         DAT_10f65504 = DAT_104bf8b8 + 1;
-        DAT_1020c2d0 = DAT_10210fc0[DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1760)].camera.movie;
+        DAT_1020c2b0.movie = DAT_10210fc0[DAT_10874848.TestScriptFlag(SCRIPT_FLAG_1760)].camera.movie;
         DAT_104bf8f0 = 100.0f;
         DAT_104bf8e8 = 0;
         DAT_104bf8ec = 0;
@@ -829,9 +833,9 @@ int Field_Update()
         DAT_10c6359c = 2;
         DAT_10c635a0 = 0;
         DAT_10c635a4 = 0x10;
-        if (DAT_1020c2d0 > -1 && DAT_1020c2d0 < 0x40)
+        if (DAT_1020c2b0.movie > -1 && DAT_1020c2b0.movie < 0x40)
         {
-            DAT_10f08ab0.Open(FUN_1013f8a0(DAT_10875e48[DAT_1020c2d0], 0));
+            DAT_10f08ab0.Open(FUN_1013f8a0(DAT_10875e48[DAT_1020c2b0.movie], 0));
             DAT_10f08ab0.M_10161050();
             DAT_10f08ab0.DrawToTexture(0);
             DAT_104bfe74 = DAT_10f08ab0.size;
@@ -903,7 +907,7 @@ int Field_Update()
             DAT_1020b838 = 0;
         }
         FUN_10199dc0(0, 0, 0, 0, 0, FOG_FAR_DISTANCE);
-        DAT_1020c354 = 0xf;
+        DAT_1020c2b0.inputLockFrames = 0xf;
     }
 
     DWORD now = GetTickCount();
@@ -914,7 +918,7 @@ int Field_Update()
         DAT_104c0138 = DAT_104c0138 + seconds * 1000;
     }
     if (DAT_1032d69c == 0)
-        DAT_1020c354 = 10;
+        DAT_1020c2b0.inputLockFrames = 10;
     if (DAT_1065cb90 == 0)
     {
         if (DAT_10f65504 == DAT_104bf8b8)
@@ -996,21 +1000,21 @@ int Field_Update()
         int itemMenuBusy = 0;
         if (tick == tickCount - 1)
         {
-            DAT_1020c2dc = DAT_1065cb28.pressed[13];
-            if (DAT_1020c2dc == 0)
-                DAT_1020c2e8 = 0;
+            DAT_1020c2b0.menuKeyHeld = DAT_1065cb28.pressed[13];
+            if (DAT_1020c2b0.menuKeyHeld == 0)
+                DAT_1020c2b0.menuKeyFrames = 0;
             else
-                DAT_1020c2e8 = DAT_1020c2e8 + 1;
+                DAT_1020c2b0.menuKeyFrames = DAT_1020c2b0.menuKeyFrames + 1;
             FUN_1004d4b0();
         }
         if (DAT_104bfe6c == 0 && DAT_1032d69c != 0 && DAT_104bfd08 == 0)
         {
             itemMenuBusy = FieldItemMenu_Update();
-            if (DAT_1020c2e8 != 0)
-                DAT_1020c2e8 = DAT_1020c2e8 + 1;
+            if (DAT_1020c2b0.menuKeyFrames != 0)
+                DAT_1020c2b0.menuKeyFrames = DAT_1020c2b0.menuKeyFrames + 1;
         }
         else
-            DAT_1020c354 = 10;
+            DAT_1020c2b0.inputLockFrames = 10;
         if (DAT_102028dc > 0 && DAT_102028dc != 0x14)
             DAT_102028dc = DAT_102028dc + 1;
         if (DAT_102028dc > 0x28)
@@ -1026,7 +1030,7 @@ int Field_Update()
             {
                 DAT_104c0319 = 0;
                 DAT_104c039c->PreScanFile(FUN_1013f8a0("motionzP.it3", 0), 0);
-                DAT_1020c344 = 0;
+                DAT_1020c2b0.itemTaken = 0;
                 DAT_104c03a4 = 0;
                 DAT_104c03a0->Play(2, 1, 0, 1.0f);
                 DAT_104c03a0->frame = DAT_104c03a0->m_02ec[2];
@@ -1140,7 +1144,7 @@ int Field_Update()
             DAT_10836ec8 = parent;
             DAT_108392d8 = viewProjection;
             DAT_10836cd8 = view * DAT_104c03f8;
-            if (DAT_1020c344 == 0)
+            if (DAT_1020c2b0.itemTaken == 0)
             {
                 DAT_104c03a0->Advance();
                 DAT_104c03a4 = DAT_104c03a0->frame;
@@ -1212,8 +1216,8 @@ int Field_Update()
             screen.Copy(Project(screen, DAT_108392d8));
             screen.x = (screen.x + 1.0f) * 320.0f;
             screen.y = (screen.y - 1.0f) * -240.0f;
-            DAT_1020c318 = (int)screen.x;
-            DAT_1020c31c = (int)screen.y;
+            DAT_1020c2b0.playerScreenX = (int)screen.x;
+            DAT_1020c2b0.playerScreenY = (int)screen.y;
             Node *kumo[CLOUD_COUNT] = { DAT_1021c624, DAT_1021c628, DAT_1021c62c };
             for (int i = 0; i < CLOUD_COUNT; i++)
             {
@@ -1258,7 +1262,7 @@ int Field_Update()
         }
         if (DAT_104bf8e4 != 0)
             FUN_1003a9d0();
-        FUN_10021380(DAT_10210fc0[DAT_1020c2c0].entry.id);
+        FUN_10021380(DAT_10210fc0[DAT_1020c2b0.cameraPoint].entry.id);
         if (DAT_104bfd28 != 0)
         {
             if (DAT_104bfd28 == 1)

@@ -23,7 +23,7 @@ extern "C" int FUN_1001e240(void)
     int i;
     for (i = 0; i < DAT_10216dc4; i++)
     {
-        if (DAT_10210fc0[DAT_1020c2c0].entry.id == DAT_10210fc0[i].entry.id)
+        if (DAT_10210fc0[DAT_1020c2b0.cameraPoint].entry.id == DAT_10210fc0[i].entry.id)
             break;
     }
     if (i == DAT_10216dc4)

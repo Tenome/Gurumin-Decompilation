@@ -1683,3 +1683,31 @@ from the compiler. Seven scratch matches applied:
   coins before the script code store, the actor clear as a word loop); left: loop-local slots and two byte stores.
 - Enemy_StalkAndDashSlash: the slot order follows the order in which each local's reference count reaches 4;
   `delta` reaches it first at the scale block; no honest source moves it (open.tsv D4).
+
+## Round BE lane E1: one declaration for the map work words at 0x1020c2b0 (batch 497)
+- Field_Update clears 0x1020c2b0..0x1020c370 with a 16-step loop (stores at -0x40/0/+0x40 from 0x1020c2f0): one
+  object of three 16-word rows. The tree had pieces of it under 30 names in 17 headers (an int, an int[8] roster, the
+  DodgeObjectState array at 0x1020c2f0, field words). `MapWorkWords DAT_1020c2b0` (minigame_area.h) now holds them all;
+  words that mean different things in the field, the dodge game, the football map and Neo Galaxy are union members
+  (arrowFrames / kickCleared, cameraPathFrame / ballVerticalSpeed, ...); the obstacle records are
+  `DAT_1020c2b0.obstacle[]`, the roster `DAT_1020c2b0.footballRoster[]`, the clear `firstFrameRows[3][16]`.
+- Left alone: FootballCelebration DAT_1020c368[5] (football_state.h), DAT_1020c370 (region_view.h) and DAT_1020c3d4
+  (neo_galaxy.h) overlap the obstacle records (0x1020c2f0 + 15 * 0x40 runs to 0x1020c6b0) and are still declared on
+  their own.
+- One object changes cl's behaviour: a store through `obstacle[i]` or a call now ends the reuse of every other word
+  (separate globals kept them in registers). Dodge game 4528 -> 4560 bytes (orig 4548) with an unchanged struct
+  distance, Field_Update 7986 -> 7459 differing bytes, no matched function lost in the 199 units that include the
+  changed headers.
+- Removing unused extern declarations from a header moves open functions in units that never use them (Enemy_PounceAndBreathe
+  struct 43 -> 64 after field_item_menu.h lost eight): cl numbers the symbols of the unit.
+## Round BE and Fable round 7 (batch 497)
+- Fable round 7 (scratchpad/fable/ready7, IDEAS7): Helmet_FaceSettings FUN_10014d30 (every arm sets `result`, one
+  return at the end: the result variable gets eax), Playback::Play 0x1016a2e0 (the follow-up test written in both
+  arms, not-blending arm first), Bgm_CheckHeader 0x10001cb0 (the last twelve key stores in a searched order:
+  several orders compile to the original; the comment in the source says so).
+- E2: small fills and blocks after the last ret, all closer: Ground_BuildMesh (own loop variable instead of the
+  parameter; frame now exact), Char_UpdateByKind (clear order), Map_SetUpTrigger (direct `DAT_10860cec[i + 1].field`
+  gives the [ebx + R] addressing), Hud_DrawFrame (`?:` condition written as `&&`/`||` puts the draw blocks after the
+  last ret, as in the original: a lever to try on other after-ret walls).
+- E3: Map_PlaceCharacters 40 -> 6 aligned lines with one counter for the three loops (all loop slots now equal);
+  left: two byte zero stores through al, strcpy operand order, one extra jmp.

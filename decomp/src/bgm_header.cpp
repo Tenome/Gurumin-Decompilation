@@ -4,9 +4,11 @@
 #include <string.h>
 #include "app_calls_misc.h"
 
-// 0x10001cb0 (Bgm_CheckHeader). Upper-cases `name` (in place), builds the key from its first eight characters (in the
-// original's order; byte 26 stays 0) and
-// returns 1 when the key's byte sum equals `sum` and its bytes xored together with 0x37 equal `check`, else 0.
+// 0x10001cb0 (Bgm_CheckHeader). Upper-cases `name` (in place), builds the key from its first eight characters (byte 26
+// stays 0) and returns 1 when the key's byte sum equals `sum` and its bytes xored together with 0x37 equal `check`,
+// else 0.
+// The compiler writes some key bytes later than their statements, so the order of the statements cannot be read
+// from the listing. Several orders compile to the original's code; this is the most ordered one that a search found.
 extern "C" int Bgm_CheckHeader(char *name, int sum, unsigned int check)
 {
     char key[32];
@@ -31,18 +33,18 @@ extern "C" int Bgm_CheckHeader(char *name, int sum, unsigned int check)
     key[17] = name[7] ^ 0x3f;
     key[18] = name[4] ^ 0x0c;
     key[13] = name[4] ^ 0x11;
-    key[25] = name[1] ^ 0x3e;
-    key[16] = name[6] ^ 0x3f;
-    key[24] = name[5] ^ 0x18;
     key[20] = name[5] ^ 0x35;
-    key[28] = name[3] ^ 0x01;
-    key[31] = name[4] ^ 0x17;
     key[21] = name[6] ^ 0x2c;
     key[22] = 0x0e;
+    key[24] = name[5] ^ 0x18;
+    key[25] = name[1] ^ 0x3e;
+    key[16] = name[6] ^ 0x3f;
     key[27] = 0x49;
     key[29] = 0x2c;
     key[23] = name[3] ^ 0x49;
+    key[28] = name[3] ^ 0x01;
     key[30] = name[0] ^ 0x71;
+    key[31] = name[4] ^ 0x17;
     int keySum = 0;
     unsigned int keyCheck = 0x37;
     for (int i = 0; i < 32; i++)

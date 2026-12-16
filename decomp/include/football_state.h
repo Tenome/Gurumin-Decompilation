@@ -1,8 +1,7 @@
 // Globals and engine calls of the map 0x18 football game (football_game.cpp) that no other header declares. The ball is
 // the model of character slot 0x3b (DAT_10db6ee8[FOOTBALL_BALL_SLOT]); the five players are the roster entries
-// 3..7 of DAT_1020c2b0 (soccer_ai.h), entry 2 stands for the human player (slot 0). Many of these words are shared
-// with the other mini games of maps 0x15..0x17 (dodge_game.h, mole_game.h, target_race.h declare them with their
-// own meanings): only include this header where those are not included.
+// 3..7 of MapWorkWords::footballRoster (soccer_ai.h), entry 2 stands for the human player (slot 0). Many of these words are shared
+// with the other mini games of maps 0x15..0x17: every use is a named member of MapWorkWords (minigame_area.h).
 #ifndef GURUMIN_FOOTBALL_STATE_H
 #define GURUMIN_FOOTBALL_STATE_H
 
@@ -18,7 +17,7 @@
 
 struct Node;   // node.h
 
-// The ball's character slot, and the roster entries of DAT_1020c2b0.
+// The ball's character slot, and the roster entries of MapWorkWords::footballRoster.
 #define FOOTBALL_BALL_SLOT 0x3b
 #define FOOTBALL_ROSTER_STATE 0          // 0 = not set up yet, 1 = running
 #define FOOTBALL_ROSTER_FRAMES 1         // frames the game has run
@@ -33,16 +32,14 @@ struct FootballCelebration
     int pad_0004[15];
 };
 
-// The football meanings of words other headers declare (each declared once there): DAT_1020c2d0 goal timeline (frames
-// the ball has been inside a net, negative while a goal is celebrated); DAT_1020c2f0[0].footballKick how the human's
-// kick turned out (0 none, 1 pass, 2 long pass, 3..10 shots); DAT_1020c2f4 cleared with the kick; DAT_1020c2f8 frames the
-// ball keeps its direction after a kick; DAT_1020c2fc the ball's vertical speed (bounce); DAT_1020c304 1 while the ball
-// rolls on the ground; DAT_1020c308 frames the ball keeps rising (counts down); DAT_1020c30c team that last kicked
-// (1 = human's, 2 = opponents); DAT_1020c310 frames before that is forgotten; DAT_10803ab8[0] the ball's velocity
+// The football meanings of the map work words (MapWorkWords, minigame_area.h): goalTimeline (frames the ball has been
+// inside a net, negative while a goal is celebrated); obstacle[0].footballKick how the human's kick turned out (0 none,
+// 1 pass, 2 long pass, 3..10 shots); kickCleared cleared with the kick; ballDirectionFrames frames the ball keeps its
+// direction after a kick; ballVerticalSpeed the ball's vertical speed (bounce); ballOnGround 1 while the ball rolls on
+// the ground; ballRisingFrames frames the ball keeps rising (counts down); lastKickTeam team that last kicked
+// (1 = human's, 2 = opponents); lastKickForgetFrames frames before that is forgotten; DAT_10803ab8[0] the ball's velocity
 // ([1] cleared with it); DAT_10255510[0].footballSpeedFactor the ball's speed factor; DAT_1086e0b8[0].endA set to identity.
-extern "C" int DAT_1020c2e0;      // 1 once the scenery nodes of slots 0x5c..0x7b are prepared (first frame only)
 extern "C" int DAT_1020c270;      // frames the human's team mates keep playing after the player moved (300 on movement)
-extern "C" int DAT_1020c300;      // cleared with the other words of the kick
 extern "C" FootballCelebration DAT_1020c368[5];
 extern "C" float DAT_10255514;    // roll angle of the ball model, 0..2 pi
 extern "C" float DAT_10255500;    // height of the ball's "Bip01" node (its matrix z)

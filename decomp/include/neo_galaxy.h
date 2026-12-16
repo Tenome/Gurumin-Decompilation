@@ -2,6 +2,7 @@
 // 0x100f9670 and 0x100f5a80. Its three bodies are the slots 0x3a, 0x3c and 0x3e.
 #ifndef GURUMIN_NEO_GALAXY_H
 #define GURUMIN_NEO_GALAXY_H
+#include "minigame_area.h"
 
 #include "vec4.h"
 #include "char_slot.h"
@@ -23,9 +24,7 @@ extern "C" char DAT_1021f9fa;                             // cleared every frame
 extern "C" float DAT_10e3c78c;                            // the finish: brightness of the fade (1 -> 0)
 extern "C" int DAT_10e3ddcc;                              // non-zero = the player model is restricted
 extern "C" int DAT_10e3ded8;                              // set to 1 by the finish
-extern "C" int DAT_1020c2cc;                              // set to 1 when the fight asks for the next round
-extern "C" int DAT_1020c2d4;                              // attacks counted towards the round change (x3 = percent chance)
-extern "C" int DAT_1020c3d4;                              // cleared with DAT_1020c2d4
+extern "C" int DAT_1020c3d4;                              // cleared with MapWorkWords::galaxyAttackCount
 extern "C" int DAT_10254478;                              // 0x4b frames after the angry line
 
 #endif

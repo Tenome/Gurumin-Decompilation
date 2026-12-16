@@ -817,7 +817,7 @@ int Hud_DrawFrame(void)
         FUN_10143e00(0, 0, 640, 0x22, 0, 0.0f, 1.0f);
         FUN_10143e00(0, 0x1be, 640, 480, 0, 0.0f, 1.0f);
     }
-    if (DAT_104bfe6c == 0 ? DAT_104c0088 != 0 : (DAT_104bfe6c != 2 && DAT_104bfe6c != 3))
+    if ((DAT_104bfe6c == 0 && DAT_104c0088 != 0) || (DAT_104bfe6c != 0 && DAT_104bfe6c != 2 && DAT_104bfe6c != 3))
     {
         DAT_10c68000.DrawPictures(DAT_108392d8);
         DAT_10c68000.DrawScreenOverlays();

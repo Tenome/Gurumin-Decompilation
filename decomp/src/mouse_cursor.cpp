@@ -103,7 +103,7 @@ extern "C" int FUN_1000fd50(int x, int y)
 }
 
 // 0x100225b0. The cursor callback of the field (see Tracker::M_10001010): like FUN_1000fd50, but the arrow turns
-// towards the player's position on the screen (DAT_1020c318/DAT_1020c31c), where the mouse walk starts, shows in game
+// towards the player's position on the screen (DAT_1020c2b0.playerScreenX/DAT_1020c2b0.playerScreenY), where the mouse walk starts, shows in game
 // mode 0xf, and is hidden on some maps (DAT_102028dc 6..24) and while DAT_104c03dc is set. Nothing is drawn while
 // the map movie is hidden (DAT_10c66d08).
 extern "C" int FUN_100225b0(int x, int y)
@@ -126,7 +126,7 @@ extern "C" int FUN_100225b0(int x, int y)
             ;
         if (DAT_10c66d08 != 0 || DAT_10202800 == 0 || DAT_104bfe6c != 0)
             return 1;
-        float angle = ARROW_ANGLE_OFFSET - atan2f((float)(x - DAT_1020c318), (float)(y - DAT_1020c31c));
+        float angle = ARROW_ANGLE_OFFSET - atan2f((float)(x - DAT_1020c2b0.playerScreenX), (float)(y - DAT_1020c2b0.playerScreenY));
         int arrow = 1;
         if (DAT_104bf8c0 == MODE_FIELD)
         {

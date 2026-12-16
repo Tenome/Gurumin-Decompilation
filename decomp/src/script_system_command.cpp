@@ -539,7 +539,7 @@ int Script_SystemCommand(int command, int argument)
     }
     if (command == SYSCMD_SET_CAMERA_FRAME)
     {
-        DAT_1020c2fc = argument;
+        DAT_1020c2b0.cameraPathFrame = argument;
         return 0;
     }
     if (command == SYSCMD_RELOAD_PLAYER_A)
@@ -573,7 +573,7 @@ int Script_SystemCommand(int command, int argument)
         DAT_10255960[1].kind = 0;
         DAT_10255960[2].kind = 0;
         FUN_1000e750();
-        DAT_1020c2c0 = argument;
+        DAT_1020c2b0.cameraPoint = argument;
         DAT_10c64a5c = 1;
         return 0;
     }
@@ -639,7 +639,7 @@ int Script_SystemCommand(int command, int argument)
     }
     if (command == SYSCMD_CAMERA_PATH_POINT)
     {
-        DAT_1020c314 = argument;
+        DAT_1020c2b0.cameraPathKey = argument;
         cameraPoint.Copy(DAT_104c03ac->extra->AnimatedMatrix(argument).GetTranslation());
         DAT_1086df38.SetTranslation(cameraPoint);
         return 0;
@@ -700,14 +700,14 @@ int Script_SystemCommand(int command, int argument)
     if (command == SYSCMD_SET_CAMERA_FRAME_OF_RECORD)
     {
         if (argument < 0)
-            DAT_1020c2fc = -1;
+            DAT_1020c2b0.cameraPathFrame = -1;
         else
-            DAT_1020c2fc = DAT_10210fc0[argument].camera.frame;
+            DAT_1020c2b0.cameraPathFrame = DAT_10210fc0[argument].camera.frame;
         return 0;
     }
     if (command == SYSCMD_GET_TARGET_MAP)
     {
-        DAT_10c6356c = DAT_1020c2c0;
+        DAT_10c6356c = DAT_1020c2b0.cameraPoint;
         return 0;
     }
     if (command == SYSCMD_ENTER_FIELD_MODE)

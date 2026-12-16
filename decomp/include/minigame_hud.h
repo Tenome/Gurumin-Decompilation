@@ -2,10 +2,8 @@
 #ifndef GURUMIN_MINIGAME_HUD_H
 #define GURUMIN_MINIGAME_HUD_H
 
-extern "C" int DAT_1020c2e8;   // frames since the mini game started (0 = not started; the start banner runs to 119)
-extern "C" int DAT_1020c2ec;   // frames left of the score pop effect (0 = none)
-extern "C" int DAT_1020c2e4;   // frames left of the second score pop effect (map 0x15; 0 = none)
-extern "C" int DAT_1020c324;   // the second score of the map 0x15 mini game
+#include "minigame_area.h"
+
 extern "C" int DAT_10c65060;   // the mini game score
 extern "C" int DAT_10c65330;   // the second score of the map 0x18 mini game
 

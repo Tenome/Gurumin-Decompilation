@@ -43,10 +43,10 @@
 #define PATH (DAT_104c03ac->extra->tracks[NODE_TRACK_TRANSLATION])
 
 // 0x1001f4d0 (Player_WalkAlongPath). The stick (stickX, stickY) gives a step of 0.35 times its length, at most 20,
-// turned by a third of the way from the last heading (DAT_1020c30c) to the new one. The step's end point is kept
+// turned by a third of the way from the last heading (DAT_1020c2b0.lastStepHeading) to the new one. The step's end point is kept
 // near the nearest segment of the camera path (the segment between two keys whose positions do not jump, and whose
 // markers have ground): far from it, the step heads for the segment's closest point or end key. The player moves
-// there unless a character is within 100 units. The path key nearest to the player is stored (DAT_1020c314 and
+// there unless a character is within 100 units. The path key nearest to the player is stored (DAT_1020c2b0.cameraPathKey and
 // DAT_10c64a58), then the step's length and heading. Returns 0.
 int Player_WalkAlongPath(int stickX, int stickY)
 {
@@ -59,9 +59,9 @@ int Player_WalkAlongPath(int stickX, int stickY)
     target.y = -(float)stickY;
     {
         float turn = atan2f(target.x, target.y) + PI_UPPER;
-        if (DAT_1020c310 != 0)
+        if (DAT_1020c2b0.stepTaken != 0)
         {
-            turn = (float)DAT_1020c30c / HEADING_SCALE - turn;
+            turn = (float)DAT_1020c2b0.lastStepHeading / HEADING_SCALE - turn;
             while (turn > PI_UPPER)
                 turn = turn - TWO_PI;
             while (turn < PI_LOWER)
@@ -81,7 +81,7 @@ int Player_WalkAlongPath(int stickX, int stickY)
     }
     target.Copy(target + DAT_1086df38.GetTranslation());
     start.Copy(DAT_1086df38.GetTranslation());
-    DAT_1020c308 = (int)(length + STEP_ROUNDING);
+    DAT_1020c2b0.lastStepLength = (int)(length + STEP_ROUNDING);
     {
         for (int i = 0; i < PATH.count - 1; i++)
         {
@@ -126,7 +126,7 @@ int Player_WalkAlongPath(int stickX, int stickY)
             {
                 key = PATH.frames[nearest];
             }
-            DAT_1020c314 = key;
+            DAT_1020c2b0.cameraPathKey = key;
             DAT_10c64a58 = key;
         }
         if (!(nearestDistance < PATH_NEAR_SQUARED))
@@ -197,14 +197,14 @@ int Player_WalkAlongPath(int stickX, int stickY)
     }
 done:
     start.Copy(DAT_1086df38.GetTranslation() - start);
-    DAT_1020c310 = 1;
+    DAT_1020c2b0.stepTaken = 1;
     DAT_10e3dec0 = atan2f(start.x, start.y) + PI_UPPER;
-    DAT_1020c30c = (int)((atan2f(start.x, start.y) + PI_UPPER) * HEADING_SCALE);
+    DAT_1020c2b0.lastStepHeading = (int)((atan2f(start.x, start.y) + PI_UPPER) * HEADING_SCALE);
     if (start.Length() < STANDING_STEP)
     {
         target.x = (float)stickX;
         target.y = -(float)stickY;
-        DAT_1020c30c = (int)((atan2f(target.x, target.y) + PI_UPPER) * HEADING_SCALE);
+        DAT_1020c2b0.lastStepHeading = (int)((atan2f(target.x, target.y) + PI_UPPER) * HEADING_SCALE);
         DAT_10e3dec0 = atan2f(target.x, target.y) + PI_UPPER;
     }
     return 0;

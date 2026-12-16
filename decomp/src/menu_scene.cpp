@@ -206,11 +206,11 @@ int Menu_DrawScene()
             {
                 if (caster & 1)
                     DAT_10255f08->DrawShadow(&DAT_10836ec8, &DAT_108392d8, DAT_104bf8a4,
-                                             &DAT_10803ab8[caster % 2 + caster / 2 * 4], &lightPosition, DAT_1020c324,
+                                             &DAT_10803ab8[caster % 2 + caster / 2 * 4], &lightPosition, DAT_1020c2b0.cloudShadow2,
                                              SHADOW_SCALE, SHADOW_SIZE, SHADOW_CASTER_SIZE, 0, 1.0f);
                 else
                     DAT_10255f08->DrawShadow(&DAT_10836ec8, &DAT_108392d8, DAT_104bf8a4,
-                                             &DAT_10803ab8[caster % 2 + caster / 2 * 4], &lightPosition, DAT_1020c320,
+                                             &DAT_10803ab8[caster % 2 + caster / 2 * 4], &lightPosition, DAT_1020c2b0.cloudShadow1,
                                              SHADOW_SCALE, SHADOW_SIZE, SHADOW_CASTER_SIZE, 0, 1.0f);
             }
         }

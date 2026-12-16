@@ -40,7 +40,7 @@
         } while (character != 0); \
     }
 
-// 0x1001e4b0 (StatusPanel_UpdateText). Steps the panel's counter DAT_1020c330 (1..14 opening, 15 open, 16..29 closing, then
+// 0x1001e4b0 (StatusPanel_UpdateText). Steps the panel's counter DAT_1020c2b0.panelState (1..14 opening, 15 open, 16..29 closing, then
 // 0 and no record shown) and keeps it open while `recordFlag` names a map record (flags 0x4b0..0x4ef) and flag 297 is clear;
 // otherwise it closes it. When a different record comes up, builds the text lines from the record's decimal digits:
 // enemies defeated / total, containers opened / total, game-overs, the time as minutes : seconds and the grade letter
@@ -48,27 +48,27 @@
 // Returns 0.
 extern "C" int FUN_1001e4b0(int recordFlag, int notCleared)
 {
-    if (((DAT_1020c330 > 0 && DAT_1020c330 < PANEL_OPEN) || (DAT_1020c330 > PANEL_OPEN && DAT_1020c330 < PANEL_STATES)) &&
-        (DAT_1020c330 = DAT_1020c330 + 1, DAT_1020c330 == PANEL_STATES))
+    if (((DAT_1020c2b0.panelState > 0 && DAT_1020c2b0.panelState < PANEL_OPEN) || (DAT_1020c2b0.panelState > PANEL_OPEN && DAT_1020c2b0.panelState < PANEL_STATES)) &&
+        (DAT_1020c2b0.panelState = DAT_1020c2b0.panelState + 1, DAT_1020c2b0.panelState == PANEL_STATES))
     {
-        DAT_1020c330 = 0;
-        DAT_1020c334 = NO_RECORD_SHOWN;
+        DAT_1020c2b0.panelState = 0;
+        DAT_1020c2b0.panelRecord = NO_RECORD_SHOWN;
     }
     if (recordFlag < RECORD_FIRST_FLAG || recordFlag > RECORD_LAST_FLAG || DAT_10874848.m_3ee694[FLAG_PANEL_BLOCKED] != 0)
     {
-        DAT_1020c334 = NO_RECORD_SHOWN;
-        if (DAT_1020c330 == PANEL_OPEN)
-            DAT_1020c330 = PANEL_CLOSING_START;
-        else if (DAT_1020c330 < PANEL_OPEN && DAT_1020c330 > 0)
-            DAT_1020c330 = PANEL_STATES - DAT_1020c330;
+        DAT_1020c2b0.panelRecord = NO_RECORD_SHOWN;
+        if (DAT_1020c2b0.panelState == PANEL_OPEN)
+            DAT_1020c2b0.panelState = PANEL_CLOSING_START;
+        else if (DAT_1020c2b0.panelState < PANEL_OPEN && DAT_1020c2b0.panelState > 0)
+            DAT_1020c2b0.panelState = PANEL_STATES - DAT_1020c2b0.panelState;
     }
     else
     {
-        if (DAT_1020c330 == 0)
-            DAT_1020c330 = PANEL_OPENING_START;
-        else if (DAT_1020c330 > PANEL_OPEN)
-            DAT_1020c330 = PANEL_STATES - DAT_1020c330;
-        if (DAT_1020c334 != recordFlag)
+        if (DAT_1020c2b0.panelState == 0)
+            DAT_1020c2b0.panelState = PANEL_OPENING_START;
+        else if (DAT_1020c2b0.panelState > PANEL_OPEN)
+            DAT_1020c2b0.panelState = PANEL_STATES - DAT_1020c2b0.panelState;
+        if (DAT_1020c2b0.panelRecord != recordFlag)
         {
             char numberText[64];
             char enemiesLine[64];
@@ -79,7 +79,7 @@ extern "C" int FUN_1001e4b0(int recordFlag, int notCleared)
             char gradeLine[64];
             char scratch[256];
 
-            DAT_1020c334 = recordFlag;
+            DAT_1020c2b0.panelRecord = recordFlag;
             int enemiesTotal = DAT_10874848.m_3ee694[FLAG_ENEMIES_TOTAL];
             int itemsTotalA = DAT_10874848.m_3ee694[FLAG_ITEMS_TOTAL_A];
             int itemsTotalB = DAT_10874848.m_3ee694[FLAG_ITEMS_TOTAL_B];

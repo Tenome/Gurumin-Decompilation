@@ -127,8 +127,8 @@ int Enemy_RoamAndSpit(int index)
         FUN_1001c090(index, 1);
     }
     int motion = ROAM_UNSET;
-    if ((DAT_1020c2b0 == 0 || DAT_1020c2b0 == 2 || DAT_1020c2b0 == 3) && DAT_1020c2c4 < ROAM_PATH_CHAPTER_LIMIT &&
-        DAT_1020b430[index].talk + ROAM_PATH_BASE + DAT_1020c2c4 * ROAM_PATH_CHAPTER_FRAMES <
+    if ((DAT_1020c2b0.state == 0 || DAT_1020c2b0.state == 2 || DAT_1020c2b0.state == 3) && DAT_1020c2b0.roamPathChapter < ROAM_PATH_CHAPTER_LIMIT &&
+        DAT_1020b430[index].talk + ROAM_PATH_BASE + DAT_1020c2b0.roamPathChapter * ROAM_PATH_CHAPTER_FRAMES <
             DAT_1021c620->frameMatrixCount)
     {
         if (DAT_1020b430[index].state != ROAM_STEP_SPIT)
@@ -142,11 +142,11 @@ int Enemy_RoamAndSpit(int index)
     if (DAT_1020b430[index].state == ROAM_STEP_FOLLOW)
     {
         Vec4 trail;
-        if (DAT_1020b430[index].talk + ROAM_PATH_BASE + DAT_1020c2c4 * ROAM_PATH_CHAPTER_FRAMES <
+        if (DAT_1020b430[index].talk + ROAM_PATH_BASE + DAT_1020c2b0.roamPathChapter * ROAM_PATH_CHAPTER_FRAMES <
             DAT_1021c620->frameMatrixCount)
             trail.Copy(DAT_1021c620
                            ->frameMatrices[DAT_1020b430[index].talk + ROAM_PATH_BASE +
-                                           DAT_1020c2c4 * ROAM_PATH_CHAPTER_FRAMES]
+                                           DAT_1020c2b0.roamPathChapter * ROAM_PATH_CHAPTER_FRAMES]
                            .GetTranslation());
         if (!((self - trail).LengthSquared3() < ROAM_PATH_FAR_SQUARED))
         {

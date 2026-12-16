@@ -25,7 +25,7 @@
 #define DODGE_KIND_FAST_DIAGONAL_RIGHT 11
 #define DODGE_KIND_FAST_DIAGONAL_LEFT 12
 
-// DAT_1020c2b0 (DodgeGame state): 0 = set up on the first frame, 1 = running, 2 = over.
+// MapWorkWords::state in the dodge game: 0 = set up on the first frame, 1 = running, 2 = over.
 #define DODGE_STATE_SETUP 0
 #define DODGE_STATE_RUNNING 1
 #define DODGE_STATE_OVER 2
@@ -44,9 +44,6 @@ struct DodgeArena
     float pad_001c;
 };
 
-extern "C" int DAT_1020c2b0;                        // DodgeGame state (DODGE_STATE_*)
-extern "C" int DAT_1020c2b4;                        // frames since the game started (raises the obstacle speed over time)
-extern "C" int DAT_1020c2b8;                        // frames since the last obstacle was spawned
 extern "C" int DAT_1020c6b0;                        // 2 once the player was hit
 extern "C" DodgeArena DAT_10803a78;
 

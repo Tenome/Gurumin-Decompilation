@@ -146,7 +146,7 @@ int Partner_SpecialSkill(int index, Vec4 *position, int *found, Vec4 *steer)
     int motion = SKILL_MOTION_NONE;
     float distance;     // slot 16: distance to the enemy; slot 7: squared distance of the best enemy so far
     if ((DAT_1032d69c == 0 || DAT_104bfe6c != 0 ||
-         (DAT_10c62ed0 == SKILL_MAP_DODGE && DAT_10c655e0 != 0 && DAT_1020c2b8 == SKILL_DODGE_OVER &&
+         (DAT_10c62ed0 == SKILL_MAP_DODGE && DAT_10c655e0 != 0 && DAT_1020c2b0.spawnFrames == SKILL_DODGE_OVER &&
           DAT_10c64ed0 == 0)) &&
         DAT_1020b430[index].specialPhase < SKILL_PHASE_LOCKED)
         return SKILL_MOTION_NONE;

@@ -300,7 +300,7 @@ int Scene_Frame()
     {
         if (DAT_10c62ed0 == MAP_DODGE_GAME)
         {
-            if (DAT_1020c2b0 > 1)
+            if (DAT_1020c2b0.state > 1)
             {
                 for (int n = 0; n < GOLEM_PIECE_COUNT; n++)
                     if (DAT_1020b430[GOLEM_PIECE_FIRST + n].state != 0)

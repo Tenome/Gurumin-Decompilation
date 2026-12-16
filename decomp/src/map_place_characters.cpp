@@ -151,12 +151,13 @@ extern "C" int FUN_1005def0(void)
         if (DAT_10faaa88[i] != 0)
             DAT_10faaa88[i]->hasCollision = 0;
     }
-    for (int parked = 1; parked < END_MODEL_SLOT; parked++)
-        DAT_10db6ee8[parked].Teleport((float)parked * PARK_SPACING - FAR_AWAY, FAR_AWAY, FAR_AWAY);
+    int index; // one counter for the parking loop and for both placement-record loops
+    for (index = 1; index < END_MODEL_SLOT; index++)
+        DAT_10db6ee8[index].Teleport((float)index * PARK_SPACING - FAR_AWAY, FAR_AWAY, FAR_AWAY);
     memset(DAT_10c62e50, 0, sizeof(DAT_10c62e50));
     memset(DAT_1021f3fa, 0, 0x22);
     int slot = FIRST_CHARACTER_SLOT;
-    for (int index = 0; index < DAT_10993f6c; index++)
+    for (index = 0; index < DAT_10993f6c; index++)
     {
         if (DAT_1093e2ec[index].map != PLACEMENT_ANY_MAP && DAT_1093e2ec[index].map != DAT_10c62ed0)
             continue;
@@ -318,7 +319,7 @@ extern "C" int FUN_1005def0(void)
             character++;
         } while (value != '\0');
     }
-    for (int index = 0; index < DAT_1093e2e8; index++)
+    for (index = 0; index < DAT_1093e2e8; index++)
     {
         if (DAT_1092eee8[index].map != PLACEMENT_ANY_MAP && DAT_1092eee8[index].map != DAT_10c62ed0)
             continue;
