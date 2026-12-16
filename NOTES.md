@@ -1736,3 +1736,20 @@ from the compiler. Seven scratch matches applied:
   `if (flag != 0) { long block } else { draw }` puts it after (MeshData::Draw). Same for a two-arm colour test in a
   loop (TextureObject::DrawFill: the arm with more code first). Arms with identical code that end in the same label
   are folded by cl even when written out twice, so separate copies in the original must differ in their tails.
+
+### Round BH and Fable round 8 (batch 500)
+
+- Fable round 8: Enemy_StalkAndClaw (`side = angle > 0 ? LEFT : RIGHT`, a SetClawEffectSize helper storing the
+  size in each arm, `wait = 0` at the end of both arms), Enemy_StalkAndStrike (the repeat attack as an if/else on
+  `variant` with one named count per kind, both 3: written as one statement, `variant` is not read and the divisor
+  moves), FontRenderer::Init (pixel buffer allocated and cleared in each arm with its own size; the file fallback as
+  `if (opened == 0) opened = file.Open(...)` chains instead of a goto).
+- H1/H2/H3, block layout: the heavy arm first and `!= 0` tests moved blocks in Scene_Frame, Enemy_FlockDiver,
+  Map18_UpdateFootballGame, Prince_Update, Bs001_Update, FUN_10093cc0 and Enemy_UpdateFighter. A three-way
+  `switch` gave Bs001's WALK/LUNGE/SHOUT order. Bs001's attack picks: the original clears the pick register and
+  jumps into the table when the first attack's target is too far, so the source sets `pick = 0` there.
+  Render_ComposeFrame: coordinates written as expressions at their stores (locals made cl reuse their slots).
+- rerank5.measure cuts a function at its lowest same-section DIR32 target, which for a function with a jump table
+  is the first case label: its struct number then covers only a prefix. Lane H3's m2.py cuts at the first jump table.
+- Headline counts are the count under the rules from batch 500 on: Npc_Greet (file-local Vec4/Character views,
+  rule 2) matches bytes but is not counted.

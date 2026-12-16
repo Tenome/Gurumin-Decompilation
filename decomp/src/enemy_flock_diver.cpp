@@ -625,22 +625,24 @@ int Enemy_FlockDiver(int index)
         moveMode = MOVE_STEP;
         if (phase >= 0)
         {
-            if (phase < RISE_PHASE_SLOW)
+            if (phase < RISE_PHASE_FAST)
             {
-                if (phase < RISE_PHASE_FAST)
-                {
-                    motion = FLOCK_MOTION_FLY;
-                    move.y = RISE_SPEED_Y;
-                    move.RotateZ(-DAT_10db6ee8[index].heading);
-                    move.z = (DAT_104bfe24 + RISE_LIFT) / RISE_FAST_DIVISOR;
-                }
-                else
-                {
-                    motion = FLOCK_MOTION_GLIDE;
-                    move.y = RISE_SPEED_Y;
-                    move.RotateZ(-DAT_10db6ee8[index].heading);
-                    move.z = (DAT_104bfe24 + RISE_LIFT) / RISE_SLOW_DIVISOR;
-                }
+                motion = FLOCK_MOTION_FLY;
+                move.y = RISE_SPEED_Y;
+                move.RotateZ(-DAT_10db6ee8[index].heading);
+                move.z = (DAT_104bfe24 + RISE_LIFT) / RISE_FAST_DIVISOR;
+                DAT_10db6ee8[index].targetHeading =
+                    atan2f(playerPosition.x - selfPosition.x, playerPosition.y - selfPosition.y) + FLOCK_PI;
+                float ceiling = DAT_104bfe24 - CEILING_MARGIN;
+                if (selfPosition.z + move.z > ceiling)
+                    move.z = ceiling - selfPosition.z;
+            }
+            else if (phase < RISE_PHASE_SLOW)
+            {
+                motion = FLOCK_MOTION_GLIDE;
+                move.y = RISE_SPEED_Y;
+                move.RotateZ(-DAT_10db6ee8[index].heading);
+                move.z = (DAT_104bfe24 + RISE_LIFT) / RISE_SLOW_DIVISOR;
                 DAT_10db6ee8[index].targetHeading =
                     atan2f(playerPosition.x - selfPosition.x, playerPosition.y - selfPosition.y) + FLOCK_PI;
                 float ceiling = DAT_104bfe24 - CEILING_MARGIN;

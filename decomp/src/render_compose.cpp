@@ -97,12 +97,11 @@ extern "C" void FUN_101493f0(void)
                 FUN_10143b80();
                 DAT_10f1fcf0->SetTexture(2, 0);
                 DAT_10f1fcf0->SetTexture(3, 0);
-                float low;
                 float right;
                 float bottom;
                 if (DAT_10f65498 == FRAME_EFFECT_BLEND)
                 {
-                    low = HALF_TEXEL / DAT_10202b18;
+                    float low = HALF_TEXEL / DAT_10202b18;
                     quad[0].tex[3].u = quad[0].tex[2].u = quad[0].tex[1].u = quad[0].tex[0].u = low;
                     quad[0].tex[3].v = quad[0].tex[2].v = quad[0].tex[1].v = quad[0].tex[0].v = low;
                     quad[1].tex[3].v = quad[1].tex[2].v = quad[1].tex[1].v = quad[1].tex[0].v = low;
@@ -112,7 +111,7 @@ extern "C" void FUN_101493f0(void)
                 }
                 else
                 {
-                    low = BLEND_INSET / DAT_10202b18;
+                    float low = BLEND_INSET / DAT_10202b18;
                     quad[0].tex[3].u = quad[0].tex[2].u = quad[0].tex[1].u = quad[0].tex[0].u = low;
                     quad[0].tex[3].v = quad[0].tex[2].v = quad[0].tex[1].v = quad[0].tex[0].v = low;
                     quad[1].tex[3].v = quad[1].tex[2].v = quad[1].tex[1].v = quad[1].tex[0].v = low;
@@ -259,21 +258,20 @@ extern "C" void FUN_101493f0(void)
                 FUN_10143b80();
                 DAT_10f1fcf0->SetTexture(2, 0);
                 DAT_10f1fcf0->SetTexture(3, 0);
+                // Texture coordinates sample the texel centres (half a texel in from every edge); the other stages are
+                // shifted by BLUR_STEP.
                 quad[0].y = quad[0].x = 0;
                 quad[1].y = 0;
                 quad[3].x = quad[1].x = (float)DAT_10202b24;
                 quad[2].x = 0;
                 quad[3].y = quad[2].y = (float)DAT_10202b28;
-                float half = HALF_TEXEL / DAT_10202b18;
-                float right = ((float)clampedWidth - HALF_TEXEL) / DAT_10202b18;
-                float bottom = ((float)clampedHeight - HALF_TEXEL) / DAT_10202b18;
-                quad[0].tex[2].v = quad[0].tex[3].u = quad[0].tex[0].v = quad[0].tex[0].u = half;
-                quad[1].tex[2].v = quad[1].tex[0].v = half;
-                quad[2].tex[3].u = quad[2].tex[0].u = half;
-                quad[1].tex[3].u = quad[1].tex[0].u = right;
-                quad[3].tex[3].u = quad[3].tex[0].u = right;
-                quad[2].tex[2].v = quad[2].tex[0].v = bottom;
-                quad[3].tex[2].v = quad[3].tex[0].v = bottom;
+                quad[0].tex[2].v = quad[0].tex[3].u = quad[0].tex[0].v = quad[0].tex[0].u = HALF_TEXEL / DAT_10202b18;
+                quad[1].tex[2].v = quad[1].tex[0].v = HALF_TEXEL / DAT_10202b18;
+                quad[2].tex[3].u = quad[2].tex[0].u = HALF_TEXEL / DAT_10202b18;
+                quad[1].tex[3].u = quad[1].tex[0].u = ((float)clampedWidth - HALF_TEXEL) / DAT_10202b18;
+                quad[3].tex[3].u = quad[3].tex[0].u = ((float)clampedWidth - HALF_TEXEL) / DAT_10202b18;
+                quad[2].tex[2].v = quad[2].tex[0].v = ((float)clampedHeight - HALF_TEXEL) / DAT_10202b18;
+                quad[3].tex[2].v = quad[3].tex[0].v = ((float)clampedHeight - HALF_TEXEL) / DAT_10202b18;
                 quad[0].tex[2].u = quad[0].tex[1].u = quad[0].tex[0].u + BLUR_STEP;
                 quad[0].tex[3].v = quad[0].tex[1].v = quad[0].tex[0].v + BLUR_STEP;
                 quad[1].tex[2].u = quad[1].tex[1].u = quad[1].tex[0].u + BLUR_STEP;
@@ -365,16 +363,13 @@ extern "C" void FUN_101493f0(void)
         quad[3].x = quad[1].x = (float)DAT_10202b24;
         quad[2].x = 0;
         quad[3].y = quad[2].y = (float)DAT_10202b28;
-        float half = HALF_TEXEL / DAT_10202b18;
-        float right = ((float)clampedWidth - HALF_TEXEL) / DAT_10202b18;
-        float bottom = ((float)clampedHeight - HALF_TEXEL) / DAT_10202b18;
-        quad[0].tex[2].v = quad[0].tex[3].u = quad[0].tex[0].v = quad[0].tex[0].u = half;
-        quad[1].tex[2].v = quad[1].tex[0].v = half;
-        quad[2].tex[3].u = quad[2].tex[0].u = half;
-        quad[1].tex[3].u = quad[1].tex[0].u = right;
-        quad[3].tex[3].u = quad[3].tex[0].u = right;
-        quad[2].tex[2].v = quad[2].tex[0].v = bottom;
-        quad[3].tex[2].v = quad[3].tex[0].v = bottom;
+        quad[0].tex[2].v = quad[0].tex[3].u = quad[0].tex[0].v = quad[0].tex[0].u = HALF_TEXEL / DAT_10202b18;
+        quad[1].tex[2].v = quad[1].tex[0].v = HALF_TEXEL / DAT_10202b18;
+        quad[2].tex[3].u = quad[2].tex[0].u = HALF_TEXEL / DAT_10202b18;
+        quad[1].tex[3].u = quad[1].tex[0].u = ((float)clampedWidth - HALF_TEXEL) / DAT_10202b18;
+        quad[3].tex[3].u = quad[3].tex[0].u = ((float)clampedWidth - HALF_TEXEL) / DAT_10202b18;
+        quad[2].tex[2].v = quad[2].tex[0].v = ((float)clampedHeight - HALF_TEXEL) / DAT_10202b18;
+        quad[3].tex[2].v = quad[3].tex[0].v = ((float)clampedHeight - HALF_TEXEL) / DAT_10202b18;
         quad[0].tex[2].u = quad[0].tex[1].u = quad[0].tex[0].u + BLUR_STEP;
         quad[0].tex[3].v = quad[0].tex[1].v = quad[0].tex[0].v + BLUR_STEP;
         quad[1].tex[2].u = quad[1].tex[1].u = quad[1].tex[0].u + BLUR_STEP;

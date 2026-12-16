@@ -114,6 +114,12 @@ static __forceinline int DifficultyIsHard()
     return DAT_10874848.TestScriptFlag(PRINCE_SCRIPT_FLAG_DIFFICULTY) == 1;
 }
 
+// Both players are on the hard setting.
+static __forceinline int BothPlayersHard()
+{
+    return DAT_10c635f8 == 2 && DAT_10c66cc0 == 2;
+}
+
 // The node `which` of the prince, or 0 when it is not attached.
 static __forceinline Node *PrinceNode(int index, int which)
 {
@@ -521,7 +527,7 @@ int Prince_Update(int index)
                     endingB.alpha = 0.0f;
                 }
                 timer = DAT_1020b430[index].kind43.age;
-                if (timer > 0x3c)
+                if (timer >= 0x3d)
                 {
                     if (timer < 0xb4)
                     {
@@ -536,9 +542,9 @@ int Prince_Update(int index)
                         DAT_10db6ee8[index].alpha = 0.0f;
                     }
                 }
-                if (timer >= 0x3d && timer < 0x8c)
+                if (timer > 0x3c && timer < 0x8c)
                 {
-                    float lift = (float)(0x28 - (timer > 100 ? timer - 100 : 100 - timer));
+                    float lift = (float)(0x28 - abs(100 - timer));
                     DAT_10db6ee8[index].SetPosition(DAT_10db6ee8[index].matrix.translation.x, DAT_10db6ee8[index].matrix.translation.y,
                                       DAT_10db6ee8[index].matrix.translation.z + (lift * 5.0f) / 40.0f);
                 }
@@ -553,7 +559,7 @@ int Prince_Update(int index)
                     FUN_100b9bb0(index, 0x4f, 1, 0);
                 }
                 timer = DAT_1020b430[index].kind43.age;
-                if (timer > 0x3c)
+                if (timer >= 0x3d)
                 {
                     if (timer < 0x96)
                     {
@@ -687,31 +693,27 @@ int Prince_Update(int index)
         DAT_1020b430[index].kind43.hurt = 1;
         if (level > 7)
             DAT_102550e0[index] = 7;
-        int bothHard = DAT_10c635f8 == 2 && DAT_10c66cc0 == 2;
-        int skipAdjust = 0;
-        if (DAT_10db6ee8[index].holding == 0 || ((!bothHard || DAT_102550e0[index] < 3) && DAT_102550e0[index] < 8))
+        if (DAT_10db6ee8[index].holding != 0 && ((BothPlayersHard() && DAT_102550e0[index] > 2) || DAT_102550e0[index] > 7))
         {
-            if (((bothHard && DAT_102550e0[index] > 2) || DAT_102550e0[index] > 5) &&
+            DAT_102550e0[index] = 7;
+            if (BothPlayersHard())
+                DAT_102550e0[index] = 2;
+        }
+        else
+        {
+            if (((BothPlayersHard() && DAT_102550e0[index] > 2) || DAT_102550e0[index] > 5) &&
                 (DAT_1020b430[index].kind43.state == PRINCE_STATE_CHARGE_A || DAT_1020b430[index].kind43.state == PRINCE_STATE_CHARGE_B ||
                  DAT_1020b430[index].kind43.state == PRINCE_STATE_SWAP_WEAPON))
             {
-                if (DifficultyIsHard() && FUN_1013f880() % 100 > 4)
-                    skipAdjust = 1;
-                if (!skipAdjust)
+                if (!DifficultyIsHard() || FUN_1013f880() % 100 < 5)
                 {
                     DAT_102550e0[index] = 5;
-                    if (bothHard)
+                    if (BothPlayersHard())
                         DAT_102550e0[index] = 2;
                     DAT_1020b430[index].kind43.state = PRINCE_STATE_STRAFE;
                     DAT_1020b430[index].kind43.frames = 0;
                 }
             }
-        }
-        else
-        {
-            DAT_102550e0[index] = 7;
-            if (bothHard)
-                DAT_102550e0[index] = 2;
         }
         if (DAT_10db6ee8[index].holding == 0 && DAT_1020b430[index].kind43.state != PRINCE_STATE_LOCK_ON &&
             (!DifficultyIsHard() || FUN_1013f880() % 100 < 5))
@@ -764,23 +766,23 @@ int Prince_Update(int index)
     DAT_10db6ee8[index].mode = 0;
     DAT_1101dddc = 100.0f;
     DAT_1020344c = 1.0f;
-    if (phase / 1000 == 0)
-    {
-        phase++;
-        DAT_1020b430[index].kind43.heightPhase = phase;
-        if (phase % 1000 == 0x32)
-        {
-            phase += 1000;
-            DAT_1020b430[index].kind43.heightPhase = phase;
-        }
-    }
-    else
+    if (phase / 1000 != 0)
     {
         phase--;
         DAT_1020b430[index].kind43.heightPhase = phase;
         if (phase % 1000 == 0)
         {
             phase -= 1000;
+            DAT_1020b430[index].kind43.heightPhase = phase;
+        }
+    }
+    else
+    {
+        phase++;
+        DAT_1020b430[index].kind43.heightPhase = phase;
+        if (phase % 1000 == 0x32)
+        {
+            phase += 1000;
             DAT_1020b430[index].kind43.heightPhase = phase;
         }
     }
@@ -882,13 +884,8 @@ int Prince_Update(int index)
             DAT_1020b430[index].kind43.wobble = 1;
         wantMotion = PRINCE_MOTION_IDLE;
         DAT_10db6ee8[index].targetHeading = atan2f(playerPos.x - ownPos.x, playerPos.y - ownPos.y) + PRINCE_PI;
-        if (FUN_1013f880() % DAT_1020b430[index].kind43.frames <= 0x96)
-        {
-            Vec4 away = playerPos - ownPos;
-            if (away.Length() >= 500.0f)
-                goto finish;
-        }
-        DAT_1020b430[index].kind43.state = PRINCE_STATE_PICK;
+        if (FUN_1013f880() % DAT_1020b430[index].kind43.frames > 0x96 || (playerPos - ownPos).Length() < 500.0f)
+            DAT_1020b430[index].kind43.state = PRINCE_STATE_PICK;
     }
     else if (DAT_1020b430[index].kind43.state == PRINCE_STATE_STRAFE)
     {
@@ -954,7 +951,7 @@ int Prince_Update(int index)
             else
                 elevation = 0.0f;
             elevation -= 0.25f;
-            if (elevation <= 0.0f)
+            if (0.0f > elevation)
                 elevation = 0.0f;
             reached = ApproachValue(DAT_10255160[index][0], elevation, 0.06f);
             LeanBody(index, DAT_10255160[index][0]);
@@ -1015,13 +1012,7 @@ int Prince_Update(int index)
         else if (DAT_1020b430[index].kind43.frames < PRINCE_FRAMES_PART_FOUR)
         {
             DampStep(index, moveMode, move, 0.8f);
-            if (DAT_10255160[index][0] <= 0.0f)
-            {
-                DAT_10255160[index][0] = 0.0f;
-                DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_FOUR;
-                DAT_10db6ee8[index].root->matrix = RotationX(0.0f);
-            }
-            else
+            if (!(DAT_10255160[index][0] <= 0.0f))
             {
                 DAT_10255160[index][0] -= 0.07f;
                 if (DAT_10255160[index][0] < 0.0f)
@@ -1030,6 +1021,12 @@ int Prince_Update(int index)
                     DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_FOUR;
                 }
                 LeanBody(index, DAT_10255160[index][0]);
+            }
+            else
+            {
+                DAT_10255160[index][0] = 0.0f;
+                DAT_1020b430[index].kind43.frames = PRINCE_FRAMES_PART_FOUR;
+                DAT_10db6ee8[index].root->matrix = RotationX(0.0f);
             }
             DAT_1020b430[index].kind43.frames++;
             goto finish;
@@ -2387,10 +2384,10 @@ int Prince_Update(int index)
         do
         {
             roll -= weight[picked];
-            if (roll < 2)
+            if (roll <= 1)
             {
                 DAT_1020b430[index].kind43.state = picked;
-                goto finish;
+                break;
             }
             picked++;
         } while (picked < PRINCE_STATE_COUNT);

@@ -160,23 +160,22 @@ Matrix4 RotationX(float angle);   // 0x101b1ad0
 #define CLAW_SLAM_RING_TO 0x196
 #define CLAW_SLAM_END 0x1a1
 
-// The size of the streak: behaviours 1 to 4 use `strong`, 0 uses `weak`, 5 and above `normal`.
-static __forceinline float ClawEffectSize(int behaviour, float strong, float normal, float weak)
+// Sets the size of the streak: behaviours 1 to 4 use `strong`, 0 uses `weak`, 5 and above `normal`.
+static __forceinline void SetClawEffectSize(EffectOptions &options, int behaviour, float strong, float normal,
+                                            float weak)
 {
-    float size;
     if (behaviour != 0 && behaviour < 5)
-        size = strong;
+        options.m_0008 = strong;
     else
     {
-        size = normal;
+        options.m_0008 = normal;
         if (behaviour <= 4)
-            size = weak;
+            options.m_0008 = weak;
     }
-    return size;
 }
 
 // 0x100aa820 (Enemy_StalkAndClaw). The same skeleton as Enemy_StalkAndStrike with other tuning. The player counts
-// as "in front" when his offset turned by his own heading lies in a narrow box (side 1 or 2; the original's wrap loop
+// as "in front" when his offset turned by his own heading lies in a narrow box (side 1 or 2; the wrap loop
 // ends above pi, so side is always 1), and a behaviour number (DAT_1020b230) that notices him sends a stalking or
 // circling enemy to the retreat step. A reaction request (DAT_10210b30) picks a claw attack at random. Step 1 turns to
 // the player and walks up to him (a blocked step jumps, then retreats), step 2 circles him, steps 3 and 4 are
@@ -210,9 +209,7 @@ int Enemy_StalkAndClaw(int index, int variant)
                 angle = angle - CLAW_TURN_FULL;
             while (angle < CLAW_PI)
                 angle = angle + CLAW_TURN_FULL;
-            side = CLAW_SIDE_LEFT;
-            if (!(angle > 0.0f))
-                side = CLAW_SIDE_RIGHT;
+            side = (angle > 0.0f) ? CLAW_SIDE_LEFT : CLAW_SIDE_RIGHT;
         }
     }
     DAT_10255a88[index] = 0;
@@ -228,10 +225,13 @@ int Enemy_StalkAndClaw(int index, int variant)
                     DAT_1020b430[index].state = DAT_1020b430[index].state % 2 + CLAW_ATTACK_SWIPE_FIRST;
                 else
                     DAT_1020b430[index].state = DAT_1020b430[index].state - CLAW_ATTACK_OTHER_BASE;
+                DAT_1020b430[index].wait = 0;
             }
             else
+            {
                 DAT_1020b430[index].state = CLAW_STEP_STALK;
-            DAT_1020b430[index].wait = 0;
+                DAT_1020b430[index].wait = 0;
+            }
         }
         else
             DAT_1020b430[index].state = CLAW_STEP_RETREAT;
@@ -394,7 +394,7 @@ int Enemy_StalkAndClaw(int index, int variant)
                 Vec4 offset;
                 options.m_0000 = 0;
                 options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-                options.m_0008 = ClawEffectSize(DAT_1020b230[index], 1.3f, 1.0f, 0.75f);
+                SetClawEffectSize(options, DAT_1020b230[index], 1.3f, 1.0f, 0.75f);
                 options.m_000e = CLAW_TRAIL_MODE;
                 if (DAT_1021bdf8[index][CLAW_LEFT_HAND] != 0)
                 {
@@ -449,7 +449,7 @@ int Enemy_StalkAndClaw(int index, int variant)
                 Vec4 offset;
                 options.m_0000 = 0;
                 options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-                options.m_0008 = ClawEffectSize(DAT_1020b230[index], 1.3f, 1.0f, 0.75f);
+                SetClawEffectSize(options, DAT_1020b230[index], 1.3f, 1.0f, 0.75f);
                 options.m_000e = CLAW_TRAIL_MODE;
                 if (DAT_1021bdf8[index][CLAW_RIGHT_HAND] != 0)
                 {
@@ -496,7 +496,7 @@ int Enemy_StalkAndClaw(int index, int variant)
                 Vec4 offset;
                 options.m_0000 = 0;
                 options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-                options.m_0008 = ClawEffectSize(DAT_1020b230[index], 1.5f, 1.2f, 1.0f);
+                SetClawEffectSize(options, DAT_1020b230[index], 1.5f, 1.2f, 1.0f);
                 options.m_000e = CLAW_TRAIL_MODE;
                 if (DAT_1021bdf8[index][CLAW_LEFT_HAND] != 0)
                 {
@@ -563,7 +563,7 @@ int Enemy_StalkAndClaw(int index, int variant)
                 Vec4 offset;
                 options.m_0000 = 0;
                 options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-                options.m_0008 = ClawEffectSize(DAT_1020b230[index], 2.3f, 1.8f, 1.5f);
+                SetClawEffectSize(options, DAT_1020b230[index], 2.3f, 1.8f, 1.5f);
                 options.m_000e = CLAW_TRAIL_MODE;
                 if (DAT_1021bdf8[index][CLAW_RIGHT_HAND] != 0)
                 {

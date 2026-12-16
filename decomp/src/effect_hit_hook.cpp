@@ -918,19 +918,19 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                             if (DAT_104686b0[slot] == 0)
                                             {
                                                 DAT_104686b0[slot] = 8;
-                                                if (negativeHit == 0)
+                                                if (negativeHit != 0)
                                                 {
                                                     if (DAT_104c00f8 != 0)
                                                         DAT_10f08080[slot].Copy(DAT_10836c74 -
                                                                                 DAT_10db6ee8[slot].matrix.GetTranslation());
-                                                    DAT_1020d4c0[slot] = 4;
+                                                    DAT_1020d4c0[slot] = 6;
                                                 }
                                                 else
                                                 {
                                                     if (DAT_104c00f8 != 0)
                                                         DAT_10f08080[slot].Copy(DAT_10836c74 -
                                                                                 DAT_10db6ee8[slot].matrix.GetTranslation());
-                                                    DAT_1020d4c0[slot] = 6;
+                                                    DAT_1020d4c0[slot] = 4;
                                                 }
                                                 Vec4 hitPosition = DAT_10db6ee8[slot].matrix.GetTranslation();
                                                 Vec4 raw = hitPosition;
@@ -988,16 +988,7 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                                         DAT_102550e0[slot] = 0x1e;
                                                         if (DAT_10c635f8 == 2 && DAT_10c66cc0 == 2)
                                                             DAT_102550e0[slot] = 4;
-                                                        if (DAT_102239d0[slot] == 0)
-                                                        {
-                                                            // The enemy starts to fade out where it stands.
-                                                            DAT_108377c8[slot].x = DAT_10db6ee8[slot].matrix._41;
-                                                            DAT_108377c8[slot].y = DAT_10db6ee8[slot].matrix._42;
-                                                            DAT_108377c8[slot].z = DAT_10db6ee8[slot].matrix._43;
-                                                            DAT_10467f28[slot] = 0;
-                                                            DAT_10467ba0[slot] = (char)0x9b;
-                                                        }
-                                                        else
+                                                        if (DAT_102239d0[slot] != 0)
                                                         {
                                                             Vec4 coinOrigin;
                                                             coinOrigin.Copy(DAT_10db6ee8[slot].matrix.GetTranslation());
@@ -1019,6 +1010,15 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                                                     DAT_10864ce8.Copy(coinOrigin);
                                                                 }
                                                             }
+                                                        }
+                                                        else
+                                                        {
+                                                            // The enemy starts to fade out where it stands.
+                                                            DAT_108377c8[slot].x = DAT_10db6ee8[slot].matrix._41;
+                                                            DAT_108377c8[slot].y = DAT_10db6ee8[slot].matrix._42;
+                                                            DAT_108377c8[slot].z = DAT_10db6ee8[slot].matrix._43;
+                                                            DAT_10467f28[slot] = 0;
+                                                            DAT_10467ba0[slot] = (char)0x9b;
                                                         }
                                                         DAT_102239d0[slot] = 0x1e;
                                                         if (DAT_10467f28[slot] >= FADE_STEP_LIMIT)
@@ -1148,16 +1148,16 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                                              (int)DAT_104d29f8.y))
                                 {
                                     int hurt;
-                                    if ((DAT_10daaae8[i].m_0144 & 4) == 0)
+                                    if ((DAT_10daaae8[i].m_0144 & 4) != 0)
+                                    {
+                                        FUN_10011aa0(i, 1);
+                                        hurt = 1;
+                                    }
+                                    else
                                     {
                                         hurt = options->m_0004;
                                         if (hurt < 0)
                                             hurt = -hurt;
-                                    }
-                                    else
-                                    {
-                                        FUN_10011aa0(i, 1);
-                                        hurt = 1;
                                     }
                                     if (DAT_104686b0[i] == 0)
                                     {

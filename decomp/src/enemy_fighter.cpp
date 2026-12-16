@@ -568,13 +568,7 @@ int Enemy_UpdateFighter(int index)
     if (roll > 0 && (DAT_10210d30[0x3d] != 0 || DAT_10db6ee8[61].matrix._41 < -50000.0f || DAT_10210d30[0x40] != 0 ||
                      DAT_10db6ee8[64].matrix._41 < -50000.0f))
         DAT_1020b49c[index].value = roll - 1;
-    if (DAT_102550e0[index] == 0)
-    {
-        MODEL.locked = 0;
-        DAT_1020b490[index].value = 0;
-        roll = index;
-    }
-    else
+    if (DAT_102550e0[index] != 0)
     {
         if (index == FIGHTER_FIRST_SLOT && (DAT_1020c2b0.fighterPhase == 0 || DAT_1020c2b0.fighterCallTimer == 0) &&
             DAT_10daaae8[FIGHTER_FIRST_SLOT].stats[STAT_HEALTH] < DAT_10daaae8[FIGHTER_FIRST_SLOT].stats[STAT_MAX_HEALTH] / 2)
@@ -763,6 +757,12 @@ int Enemy_UpdateFighter(int index)
             DAT_10874848.TestScriptFlag(FIGHTER_VOICE_FLAG);
             FUN_100b9bb0(index, (FUN_1013f880() % 2) + 0x3c, 0, 0);
         }
+    }
+    else
+    {
+        MODEL.locked = 0;
+        DAT_1020b490[index].value = 0;
+        roll = index;
     }
     if (DAT_10210b30[index] != 0 || (W(FIGHTER_WORD_HEALTH_MARK) != 0 && W(FIGHTER_WORD_HEALTH_MARK) != SLOT.stats[STAT_HEALTH]))
     {
@@ -1646,7 +1646,9 @@ int Enemy_UpdateFighter(int index)
         else
         {
             motion = 2;
-            if (roll > 0x1d)
+            if (roll < 0x1e)
+                MODEL.alpha = (float)(roll - 0xf) / 15.0f;
+            else
             {
                 MODEL.alpha = 1.0f;
                 SLOT.stats[FIGHTER_STAGGER_STAT] = 0;
@@ -1654,8 +1656,6 @@ int Enemy_UpdateFighter(int index)
                 STATE_STEP = 0x13;
                 finished = 1;
             }
-            else
-                MODEL.alpha = (float)(roll - 0xf) / 15.0f;
         }
         break;
     default:

@@ -713,14 +713,14 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
                         }
                         if (found == 0)
                             DAT_11af3e28.Copy(wallEye);
-                        bool retry = false;
+                        int retry = 0;
                         if (!retried)
                         {
                             if (DAT_1101de3c == 0 || DAT_118e6cc8.Distance(DAT_11af3e68) > DAT_11af3e28.Distance(DAT_118e6c78))
                             {
                                 if (moved != 0 && DAT_11af3ef8.x != DAT_11af3f58.x)
                                 {
-                                    retry = true;
+                                    retry = 1;
                                     retried = true;
                                     DAT_11af3e28.Copy(playerTop + (DAT_118e6cc8 - DAT_11af3e68));
                                     DAT_118e6c78.Copy(playerTop);

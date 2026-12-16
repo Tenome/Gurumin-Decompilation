@@ -68,6 +68,8 @@ Matrix4 RotationZ(float angle);   // 0x101b1b40
 #define STRIKE_ATTACK_FIRST 3
 #define STRIKE_ATTACK_COUNT 3          // a reaction picks one of the three dash attacks
 #define STRIKE_VARIANT_ATTACK_COUNT 4  // ... or, for the variant, also the slam
+#define STRIKE_AGAIN_ATTACK_COUNT 3    // an attack straight after stalking picks one of the three dash attacks
+#define STRIKE_VARIANT_AGAIN_ATTACK_COUNT 3  // ... and so does the variant (no slam here)
 #define STRIKE_ROLL_RANGE 10000
 #define STRIKE_REACT_ROLL 9000         // a reaction picks an attack with this chance (out of STRIKE_ROLL_RANGE)
 #define STRIKE_ALARM_ROLL 200
@@ -662,9 +664,12 @@ int Enemy_StalkAndStrike(int index, int variant)
     if (DAT_1020b430[index].state == STRIKE_STEP_STALK && DAT_1020b430[index].wait == STRIKE_FRAME_UNSTARTED &&
         amount < STRIKE_REACT_FAR && FUN_1013f880() % STRIKE_ATTACK_AGAIN_ODDS != 0)
     {
-        int pick = FUN_1013f880();
+        // Each kind picks its attack as in the reaction above; here both counts leave the variant's slam out.
+        if (variant != 0)
+            DAT_1020b430[index].state = FUN_1013f880() % STRIKE_VARIANT_AGAIN_ATTACK_COUNT + STRIKE_ATTACK_FIRST;
+        else
+            DAT_1020b430[index].state = FUN_1013f880() % STRIKE_AGAIN_ATTACK_COUNT + STRIKE_ATTACK_FIRST;
         DAT_1020b430[index].wait = 0;
-        DAT_1020b430[index].state = pick % STRIKE_ATTACK_COUNT + STRIKE_ATTACK_FIRST;
     }
     if (DAT_1020b430[index].retreatFrames != 0)
     {

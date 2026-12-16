@@ -452,30 +452,27 @@ int Scene_Frame()
     }
     else if (DAT_1032d69c != 0)
         DAT_10453008[0] = 0;
-    if (DAT_104c01e0 == 0)
-    {
-        if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_448) != 0)
-        {
-            DAT_10c635dc = 0;
-            if (DAT_104c01b0 == 0)
-            {
-                if (DAT_104477b0 != -11)
-                {
-                    FUN_10001c50(DAT_104477b0);
-                    DAT_104477b0 = -11;
-                }
-                if (DAT_104c01b0 == 0 && DAT_104477ae != -11)
-                {
-                    FUN_10001c50(DAT_104477ae);
-                    DAT_104477ae = -11;
-                }
-            }
-            DAT_10c635d4 = -1;
-            DAT_10c635d8 = -1;
-        }
-    }
-    else
+    if (DAT_104c01e0 != 0)
         FUN_1004fbe0();
+    else if (DAT_10874848.TestScriptFlag(SCRIPT_FLAG_448) != 0)
+    {
+        DAT_10c635dc = 0;
+        if (DAT_104c01b0 == 0)
+        {
+            if (DAT_104477b0 != -11)
+            {
+                FUN_10001c50(DAT_104477b0);
+                DAT_104477b0 = -11;
+            }
+            if (DAT_104c01b0 == 0 && DAT_104477ae != -11)
+            {
+                FUN_10001c50(DAT_104477ae);
+                DAT_104477ae = -11;
+            }
+        }
+        DAT_10c635d4 = -1;
+        DAT_10c635d8 = -1;
+    }
     if (DAT_104c036c != 0)
         FUN_100ba040();
     FUN_1001d920();
@@ -720,7 +717,23 @@ int Scene_Frame()
                     if (DAT_10453008[index] > -1000 && DAT_10453008[index] < 10000)
                         DAT_10453008[index]++;
                     int timer = DAT_10453008[index];
-                    if (timer <= PARTNER_LINK_BASE)
+                    if (timer > PARTNER_LINK_BASE)
+                    {
+                        if (DAT_10210d30[timer - PARTNER_LINK_BASE] == 2)
+                        {
+                            DAT_10254090[index] = DAT_10254090[timer - PARTNER_LINK_BASE];
+                            DAT_1021b4c8[index] = DAT_1021b4c8[timer - PARTNER_LINK_BASE];
+                            DAT_1020d540[index] = DAT_1020d540[timer - PARTNER_LINK_BASE];
+                            DAT_10256420[index] = DAT_10256420[timer - PARTNER_LINK_BASE];
+                            DAT_10867e18[index].Copy(DAT_10867e18[timer - PARTNER_LINK_BASE]);
+                            int partner = DAT_10453008[index] - PARTNER_LINK_BASE;
+                            DAT_10453008[partner] = PARTNER_PARKED_WAIT;
+                            DAT_10254390[index] = DAT_10254390[partner];
+                            DAT_104c4438[partner].x = PARTNER_PARK_X;
+                            DAT_10453008[index] = PARTNER_WOKEN_WAIT;
+                        }
+                    }
+                    else
                     {
                         int delayClass = DAT_10daaae8[index].m_00d8 % 10 - 1;
                         if (DAT_10daaae8[index].m_00d8 % 10 != 0 && DAT_101d6564[delayClass > 0 ? delayClass : 0] <= timer &&
@@ -839,19 +852,6 @@ int Scene_Frame()
                             else
                                 woken.SetPosition(SLOT_NOT_IN_PLAY, 0.0f, 0.0f);
                         }
-                    }
-                    else if (DAT_10210d30[timer - PARTNER_LINK_BASE] == 2)
-                    {
-                        DAT_10254090[index] = DAT_10254090[timer - PARTNER_LINK_BASE];
-                        DAT_1021b4c8[index] = DAT_1021b4c8[timer - PARTNER_LINK_BASE];
-                        DAT_1020d540[index] = DAT_1020d540[timer - PARTNER_LINK_BASE];
-                        DAT_10256420[index] = DAT_10256420[timer - PARTNER_LINK_BASE];
-                        DAT_10867e18[index].Copy(DAT_10867e18[timer - PARTNER_LINK_BASE]);
-                        int partner = DAT_10453008[index] - PARTNER_LINK_BASE;
-                        DAT_10453008[partner] = PARTNER_PARKED_WAIT;
-                        DAT_10254390[index] = DAT_10254390[partner];
-                        DAT_104c4438[partner].x = PARTNER_PARK_X;
-                        DAT_10453008[index] = PARTNER_WOKEN_WAIT;
                     }
                 }
             }
@@ -1022,156 +1022,156 @@ int Scene_Frame()
         DAT_102028d4++;
 
     // The camera: DAT_104c0354 selects how the camera target (DAT_118e6cb8) and position (DAT_118e69e8) move.
-    if (DAT_104c0354 == 0)
+    if (DAT_104c0354 != 0)
     {
-        if (DAT_104c0358 != 0)
+        if (DAT_104c0354 == 1)
         {
-            FUN_1016a8e0();
-            DAT_104c0358 = 0;
+            if (DAT_104c0358 == 0)
+            {
+                FUN_1016a8d0();
+                DAT_104c0358 = 1;
+            }
+            DAT_118e6cb8.Copy(DAT_118e6cb8 + (DAT_10edbd48 - DAT_118e6cb8) * CAMERA_FOLLOW_GOAL +
+                              (DAT_10f08aa0 - DAT_118e6cb8) * CAMERA_FOLLOW_KEEP);
+            DAT_118e69e8.Copy(DAT_118e69e8 + (DAT_10866d98 - DAT_118e69e8) * CAMERA_FOLLOW_GOAL +
+                              (DAT_104d29d8 - DAT_118e69e8) * CAMERA_FOLLOW_KEEP);
+            DAT_118e6c78.Copy(DAT_118e6cb8);
+            DAT_11af3e28.Copy(DAT_118e69e8);
+            DAT_10f668e8.Copy(DAT_118e6cb8);
+            DAT_10f65688.Copy(DAT_118e69e8);
+            DAT_104d29d8.Copy(DAT_118e69e8);
+            DAT_10f08aa0.Copy(DAT_118e6cb8);
+            if ((DAT_118e69e8 - DAT_10866d98).Length() < CAMERA_NEAR_DISTANCE &&
+                (DAT_118e6cb8 - DAT_10edbd48).Length() < CAMERA_NEAR_DISTANCE)
+                DAT_104c0354 = 4;
         }
-    }
-    else if (DAT_104c0354 == 1)
-    {
-        if (DAT_104c0358 == 0)
+        else if (DAT_104c0354 == 2)
         {
-            FUN_1016a8d0();
-            DAT_104c0358 = 1;
+            if (DAT_104c0358 == 0)
+            {
+                FUN_1016a8d0();
+                DAT_104c0358 = 1;
+            }
+            DAT_11af3e28.Copy(DAT_10866d98);
+            DAT_118e6c78.Copy(DAT_10edbd48);
+            DAT_118e69e8.Copy(DAT_10866d98);
+            DAT_118e6cb8.Copy(DAT_10edbd48);
+            DAT_10f668e8.Copy(DAT_118e6cb8);
+            DAT_10f65688.Copy(DAT_118e69e8);
         }
-        DAT_118e6cb8.Copy(DAT_118e6cb8 + (DAT_10edbd48 - DAT_118e6cb8) * CAMERA_FOLLOW_GOAL +
-                          (DAT_10f08aa0 - DAT_118e6cb8) * CAMERA_FOLLOW_KEEP);
-        DAT_118e69e8.Copy(DAT_118e69e8 + (DAT_10866d98 - DAT_118e69e8) * CAMERA_FOLLOW_GOAL +
-                          (DAT_104d29d8 - DAT_118e69e8) * CAMERA_FOLLOW_KEEP);
-        DAT_118e6c78.Copy(DAT_118e6cb8);
-        DAT_11af3e28.Copy(DAT_118e69e8);
-        DAT_10f668e8.Copy(DAT_118e6cb8);
-        DAT_10f65688.Copy(DAT_118e69e8);
-        DAT_104d29d8.Copy(DAT_118e69e8);
-        DAT_10f08aa0.Copy(DAT_118e6cb8);
-        if ((DAT_118e69e8 - DAT_10866d98).Length() < CAMERA_NEAR_DISTANCE &&
-            (DAT_118e6cb8 - DAT_10edbd48).Length() < CAMERA_NEAR_DISTANCE)
-            DAT_104c0354 = 4;
-    }
-    else if (DAT_104c0354 == 2)
-    {
-        if (DAT_104c0358 == 0)
+        else if (DAT_104c0354 == 3)
+            DAT_11af3e28.z = DAT_10866d98.z;
+        else if (DAT_104c0354 == 4)
         {
-            FUN_1016a8d0();
-            DAT_104c0358 = 1;
         }
-        DAT_11af3e28.Copy(DAT_10866d98);
-        DAT_118e6c78.Copy(DAT_10edbd48);
-        DAT_118e69e8.Copy(DAT_10866d98);
-        DAT_118e6cb8.Copy(DAT_10edbd48);
-        DAT_10f668e8.Copy(DAT_118e6cb8);
-        DAT_10f65688.Copy(DAT_118e69e8);
-    }
-    else if (DAT_104c0354 == 3)
-        DAT_11af3e28.z = DAT_10866d98.z;
-    else if (DAT_104c0354 == 4)
-    {
-    }
-    else if (DAT_104c0354 == 5)
-    {
-        if (DAT_10ff1df0 == 0)
-            DAT_104c0354 = 0;
-        Vec4 targetStep;
-        Vec4 eyeOffset;
-        Vec4 eyeToGoal;
-        Vec4 goalOffset;
-        targetStep.Copy(DAT_118e6c78 - DAT_10f08aa0);
-        eyeOffset.Copy(DAT_104d29d8 - DAT_10f08aa0);
-        eyeToGoal.Copy(DAT_11af3e28 - DAT_118e6c78);
-        goalOffset.Copy(DAT_10866d98 - DAT_10edbd48);
-        float goalDistance = goalOffset.LengthSquared3();
-        float eyeDistance = eyeToGoal.LengthSquared3();
-        eyeOffset.Length2D();
-        if (goalDistance > eyeDistance)
+        else if (DAT_104c0354 == 5)
         {
-            float targetAngle = atan2f(targetStep.x, targetStep.y);
-            float eyeAngle = atan2f(eyeOffset.x, eyeOffset.y);
-            float turn = FoldAngle(eyeAngle - targetAngle);
-            if (turn < 0.0f)
-                eyeOffset.RotateZ(turn > -CAMERA_TURN_STEP ? -turn : CAMERA_TURN_STEP);
-            else
-                eyeOffset.RotateZ(turn < CAMERA_TURN_STEP ? -turn : -CAMERA_TURN_STEP);
-            DAT_104d29d8.Copy(DAT_10f08aa0 + eyeOffset);
-            DAT_11af3f48.Copy(DAT_104d29d8);
-            DAT_11af3e28.Copy(DAT_104d29d8);
+            if (DAT_10ff1df0 == 0)
+                DAT_104c0354 = 0;
+            Vec4 targetStep;
+            Vec4 eyeOffset;
+            Vec4 eyeToGoal;
+            Vec4 goalOffset;
+            targetStep.Copy(DAT_118e6c78 - DAT_10f08aa0);
+            eyeOffset.Copy(DAT_104d29d8 - DAT_10f08aa0);
+            eyeToGoal.Copy(DAT_11af3e28 - DAT_118e6c78);
+            goalOffset.Copy(DAT_10866d98 - DAT_10edbd48);
+            float goalDistance = goalOffset.LengthSquared3();
+            float eyeDistance = eyeToGoal.LengthSquared3();
+            eyeOffset.Length2D();
+            if (goalDistance > eyeDistance)
+            {
+                float targetAngle = atan2f(targetStep.x, targetStep.y);
+                float eyeAngle = atan2f(eyeOffset.x, eyeOffset.y);
+                float turn = FoldAngle(eyeAngle - targetAngle);
+                if (turn < 0.0f)
+                    eyeOffset.RotateZ(turn > -CAMERA_TURN_STEP ? -turn : CAMERA_TURN_STEP);
+                else
+                    eyeOffset.RotateZ(turn < CAMERA_TURN_STEP ? -turn : -CAMERA_TURN_STEP);
+                DAT_104d29d8.Copy(DAT_10f08aa0 + eyeOffset);
+                DAT_11af3f48.Copy(DAT_104d29d8);
+                DAT_11af3e28.Copy(DAT_104d29d8);
+            }
+            DAT_104d29d8.Copy(DAT_11af3e28);
+            DAT_10f08aa0.Copy(DAT_118e6c78);
         }
-        DAT_104d29d8.Copy(DAT_11af3e28);
-        DAT_10f08aa0.Copy(DAT_118e6c78);
-    }
-    else if (DAT_104c0354 == 6)
-    {
-        DAT_10db6ee8[0].matrix.translation.x = DAT_10866d98.x;
-        DAT_10db6ee8[0].matrix.translation.y = DAT_10866d98.y;
-        DAT_10db6ee8[0].matrix.translation.z = DAT_10866d98.z;
-    }
-    else if (DAT_104c0354 == 7)
-    {
-        if (DAT_104c0358 == 0)
+        else if (DAT_104c0354 == 6)
         {
-            FUN_1016a8d0();
-            DAT_104c0358 = 1;
+            DAT_10db6ee8[0].matrix.translation.x = DAT_10866d98.x;
+            DAT_10db6ee8[0].matrix.translation.y = DAT_10866d98.y;
+            DAT_10db6ee8[0].matrix.translation.z = DAT_10866d98.z;
         }
-        DAT_11af3e28.Copy(DAT_118e69e8 * CAMERA_FOLLOW_KEEP + DAT_10866d98 * CAMERA_FOLLOW_GOAL);
-        DAT_118e69e8.Copy(DAT_11af3e28);
-        DAT_10f65688.Copy(DAT_118e69e8);
-        DAT_10edbd48.Copy(DAT_10edbd48 * CAMERA_FOLLOW_KEEP +
-                          DAT_10db6ee8[0].matrix.GetTranslation() * CAMERA_FOLLOW_GOAL);
-        DAT_118e6c78.Copy(DAT_10edbd48);
-        DAT_118e6cb8.Copy(DAT_10edbd48);
-        DAT_10f668e8.Copy(DAT_118e6cb8);
-    }
-    else if (DAT_104c0354 == 8)
-    {
-        if (DAT_104c0358 == 0)
+        else if (DAT_104c0354 == 7)
         {
-            FUN_1016a8d0();
-            DAT_104c0358 = 1;
+            if (DAT_104c0358 == 0)
+            {
+                FUN_1016a8d0();
+                DAT_104c0358 = 1;
+            }
+            DAT_11af3e28.Copy(DAT_118e69e8 * CAMERA_FOLLOW_KEEP + DAT_10866d98 * CAMERA_FOLLOW_GOAL);
+            DAT_118e69e8.Copy(DAT_11af3e28);
+            DAT_10f65688.Copy(DAT_118e69e8);
+            DAT_10edbd48.Copy(DAT_10edbd48 * CAMERA_FOLLOW_KEEP +
+                              DAT_10db6ee8[0].matrix.GetTranslation() * CAMERA_FOLLOW_GOAL);
+            DAT_118e6c78.Copy(DAT_10edbd48);
+            DAT_118e6cb8.Copy(DAT_10edbd48);
+            DAT_10f668e8.Copy(DAT_118e6cb8);
         }
-        DAT_118e6cb8.Copy(DAT_118e6cb8 + (DAT_10868838[0][0].GetTranslation() - DAT_118e6cb8) * CAMERA_FOLLOW_GOAL +
-                          (DAT_10f08aa0 - DAT_118e6cb8) * CAMERA_FOLLOW_KEEP);
-        DAT_10f668e8.Copy(DAT_118e6cb8);
-        DAT_118e6c78.Copy(DAT_118e69e8);
-        DAT_10f08aa0.Copy(DAT_118e6cb8);
-        DAT_10f65688.Copy(DAT_118e69e8);
-        DAT_11af3e28.Copy(DAT_118e69e8);
-        DAT_118e69e8.Copy(DAT_118e69e8 + (DAT_10866d98 - DAT_118e69e8) * CAMERA_FOLLOW_GOAL +
-                          (DAT_104d29d8 - DAT_118e69e8) * CAMERA_FOLLOW_KEEP);
-        DAT_104d29d8.Copy(DAT_118e69e8);
-        if (DAT_10255160[0][0] > 0.0f)
+        else if (DAT_104c0354 == 8)
         {
-            DAT_10255160[0][0] += 0.015f;
-            DAT_10868838[0][0].translation.z += DAT_10255160[0][0];
+            if (DAT_104c0358 == 0)
+            {
+                FUN_1016a8d0();
+                DAT_104c0358 = 1;
+            }
+            DAT_118e6cb8.Copy(DAT_118e6cb8 + (DAT_10868838[0][0].GetTranslation() - DAT_118e6cb8) * CAMERA_FOLLOW_GOAL +
+                              (DAT_10f08aa0 - DAT_118e6cb8) * CAMERA_FOLLOW_KEEP);
+            DAT_10f668e8.Copy(DAT_118e6cb8);
+            DAT_118e6c78.Copy(DAT_118e69e8);
+            DAT_10f08aa0.Copy(DAT_118e6cb8);
+            DAT_10f65688.Copy(DAT_118e69e8);
+            DAT_11af3e28.Copy(DAT_118e69e8);
+            DAT_118e69e8.Copy(DAT_118e69e8 + (DAT_10866d98 - DAT_118e69e8) * CAMERA_FOLLOW_GOAL +
+                              (DAT_104d29d8 - DAT_118e69e8) * CAMERA_FOLLOW_KEEP);
+            DAT_104d29d8.Copy(DAT_118e69e8);
+            if (DAT_10255160[0][0] > 0.0f)
+            {
+                DAT_10255160[0][0] += 0.015f;
+                DAT_10868838[0][0].translation.z += DAT_10255160[0][0];
+            }
         }
+        else if (DAT_104c0354 == 9)
+            FUN_100184e0();
+        else if (DAT_104c0354 == 10)
+            FUN_10018870();
+        else if (DAT_104c0354 == 0xb)
+            FUN_10018fb0();
+        else if (DAT_104c0354 == 0xc)
+            FUN_10019210();
+        else if (DAT_104c0354 == 0xd)
+        {
+            DAT_10802ac8.Copy(DAT_10866d98);
+            FUN_100165e0(1);
+        }
+        else if (DAT_104c0354 == 0xe)
+            FUN_10019310();
+        else if (DAT_104c0354 == 0xf)
+            FUN_10019670();
+        else if (DAT_104c0354 == 0x10)
+            FUN_10019d80();
+        else if (DAT_104c0354 == 0x11)
+        {
+            int chased = (int)(DAT_10866d98.x + 0.5f);
+            FUN_10035050(&DAT_10db6ee8[0].matrix.GetTranslation(), &DAT_10db6ee8[chased].matrix.GetTranslation(), chased);
+        }
+        else if (DAT_104c0354 == 0x12)
+            FUN_1001a0d0();
     }
-    else if (DAT_104c0354 == 9)
-        FUN_100184e0();
-    else if (DAT_104c0354 == 10)
-        FUN_10018870();
-    else if (DAT_104c0354 == 0xb)
-        FUN_10018fb0();
-    else if (DAT_104c0354 == 0xc)
-        FUN_10019210();
-    else if (DAT_104c0354 == 0xd)
+    else if (DAT_104c0358 != 0)
     {
-        DAT_10802ac8.Copy(DAT_10866d98);
-        FUN_100165e0(1);
+        FUN_1016a8e0();
+        DAT_104c0358 = 0;
     }
-    else if (DAT_104c0354 == 0xe)
-        FUN_10019310();
-    else if (DAT_104c0354 == 0xf)
-        FUN_10019670();
-    else if (DAT_104c0354 == 0x10)
-        FUN_10019d80();
-    else if (DAT_104c0354 == 0x11)
-    {
-        int chased = (int)(DAT_10866d98.x + 0.5f);
-        FUN_10035050(&DAT_10db6ee8[0].matrix.GetTranslation(), &DAT_10db6ee8[chased].matrix.GetTranslation(), chased);
-    }
-    else if (DAT_104c0354 == 0x12)
-        FUN_1001a0d0();
 
     // Heading of the camera, and how far each person turns and stands from it.
     Vec4 aim;

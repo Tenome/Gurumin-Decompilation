@@ -579,20 +579,19 @@ int FontRenderer::Init(HWND window, const char *path)
 {
     useAlt = 0;
     GameFile file;
-    int opened;
+    // The main font file: `path` as given, then `path` in the data folder, then ddfont8s.dat. Each one is tried
+    // only while nothing is open yet.
+    int opened = 0;
     if (path != 0)
     {
         opened = file.Open(path, "rb");
-        if (opened != 0)
-            goto loadFont;
-        opened = file.Open(FUN_1013f8a0(path, 0), "rb");
-        if (opened != 0)
-            goto loadFont;
+        if (opened == 0)
+            opened = file.Open(FUN_1013f8a0(path, 0), "rb");
     }
-    opened = file.Open(FUN_1013f8a0("ddfont8s.dat", 0), "rb");
+    if (opened == 0)
+        opened = file.Open(FUN_1013f8a0("ddfont8s.dat", 0), "rb");
     if (opened != 0)
     {
-    loadFont:
         glyphs = (unsigned short *)DAT_11b0b938(0x211080, "m_lpFont");
         file.Read(glyphs, 1, 0x211080);
         file.Close();
@@ -648,21 +647,17 @@ int FontRenderer::Init(HWND window, const char *path)
         alphas[i] = 0;
         recency[i] = 0;
         texts[i][0] = 0;
-        unsigned int *buffer;
-        int words;
+        // The pixel buffer, allocated and cleared with its own size in each arm.
         if (DAT_10f654a4 != 0)
         {
-            buffer = (unsigned int *)DAT_11b0b938(0x14000, "m_fontbuff");
-            words = 0x5000;
+            buffers[i] = (unsigned short *)DAT_11b0b938(0x14000, "m_fontbuff");
+            memset(buffers[i], 0, 0x14000);
         }
         else
         {
-            buffer = (unsigned int *)DAT_11b0b938(0xc000, "m_fontbuff");
-            words = 0x3000;
+            buffers[i] = (unsigned short *)DAT_11b0b938(0xc000, "m_fontbuff");
+            memset(buffers[i], 0, 0xc000);
         }
-        buffers[i] = (unsigned short *)buffer;
-        for (; words != 0; words--)
-            *buffer++ = 0;
         char name[0x80];
         sprintf(name, "tex%02d", i);
         int creating = DAT_1101d878;

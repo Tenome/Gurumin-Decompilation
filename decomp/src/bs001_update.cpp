@@ -454,15 +454,7 @@ int Bs001_Update(int index)
         if (DAT_10daaae8[index].m_00a8 != 0)
             partnerModel.m_0294 = 0;
     }
-    if (DAT_102550e0[index] == 0)
-    {
-        DAT_1020b430[index + 1].bs001Aux.lastHitLevel = 0;
-        if (DAT_1020b430[index + 1].bs001Aux.m_0004 > 0)
-            ;
-        if (DAT_1020b430[index].bs001.hurtLevel > 0)
-            DAT_1020b430[index].bs001.hurtLevel--;
-    }
-    else
+    if (DAT_102550e0[index] != 0)
     {
         int state = DAT_1020b430[index].bs001.state;
         if (state == BS001_STAGGER || state == BS001_DOWN || state == BS001_HURT_STAGGER)
@@ -520,6 +512,14 @@ int Bs001_Update(int index)
                 DAT_1020b430[index + 1].bs001Aux.lastHitLevel = DAT_102550e0[index];
             }
         }
+    }
+    else
+    {
+        DAT_1020b430[index + 1].bs001Aux.lastHitLevel = 0;
+        if (DAT_1020b430[index + 1].bs001Aux.m_0004 > 0)
+            ;
+        if (DAT_1020b430[index].bs001.hurtLevel > 0)
+            DAT_1020b430[index].bs001.hurtLevel--;
     }
 
     Vec4 moveDir;
@@ -1162,7 +1162,7 @@ int Bs001_Update(int index)
                 self.motion = BS001_MOTION_DOWN;
                 restartMotion = 1;
             }
-            else if (self.frame > 9)
+            else if (self.frame >= 10)
             {
                 if (self.frame < 0x1e)
                     model.SetPosition(selfPos.x, selfPos.y, selfPos.z + 50.0f);
@@ -1516,8 +1516,18 @@ int Bs001_Update(int index)
                     int last = aux.lastState;
                     if (last == BS001_REST || last == BS001_STAND_TURN || last == BS001_WALK)
                     {
-                        int pick = FUN_1013f880() % 3;
-                        self.state = pick == 0 ? BS001_WALK : pick == 1 ? BS001_LUNGE : BS001_SHOUT;
+                        switch (FUN_1013f880() % 3)
+                        {
+                        case 0:
+                            self.state = BS001_WALK;
+                            break;
+                        case 1:
+                            self.state = BS001_LUNGE;
+                            break;
+                        case 2:
+                            self.state = BS001_SHOUT;
+                            break;
+                        }
                     }
                     else
                     {
@@ -1527,28 +1537,29 @@ int Bs001_Update(int index)
                 }
                 else
                 {
-                    if (aux.attackCount < 7 || FUN_1013f880() % 100 >= (aux.attackCount - 4) * 5)
+                    if (aux.attackCount <= 6 || FUN_1013f880() % 100 >= (aux.attackCount - 4) * 5)
                     {
                         int pick = FUN_1013f880() % 4;
-                        if (aux.attackCount != 1 || (moveDir - selfPos).Length2D() <= 650.0f)
+                        // On the first attack a target that is too far away gets the first arm of the table.
+                        if (aux.attackCount == 1 && (moveDir - selfPos).Length2D() > 650.0f)
+                            pick = 0;
+                        switch (pick)
                         {
-                            switch (pick)
-                            {
-                            case 1:
-                                self.state = BS001_LUNGE;
-                                break;
-                            case 2:
+                        case 0:
+                            self.state = BS001_WALK;
+                            break;
+                        case 1:
+                            self.state = BS001_LUNGE;
+                            break;
+                        case 2:
+                            self.state = BS001_SHOUT;
+                            break;
+                        case 3:
+                            if ((moveDir - selfPos).Length2D() < 400.0f)
+                                self.state = BS001_SMASH;
+                            else
                                 self.state = BS001_SHOUT;
-                                break;
-                            case 3:
-                                if ((moveDir - selfPos).Length2D() >= 400.0f)
-                                    self.state = BS001_SHOUT;
-                                else
-                                    self.state = BS001_SMASH;
-                                break;
-                            default:
-                                self.state = BS001_WALK;
-                            }
+                            break;
                         }
                     }
                     else
@@ -1578,78 +1589,80 @@ int Bs001_Update(int index)
                     else
                     {
                         int pick = FUN_1013f880() % 7;
-                        if (aux.attackCount != 1 || (moveDir - selfPos).Length2D() <= 650.0f)
+                        // On the first attack a target that is too far away gets the first arm of the table.
+                        if (aux.attackCount == 1 && (moveDir - selfPos).Length2D() > 650.0f)
+                            pick = 0;
+                        switch (pick)
                         {
-                            switch (pick)
+                        case 0:
+                            if (aux.lastState == BS001_RUN)
                             {
-                            case 1:
-                                self.state = BS001_LUNGE;
-                                break;
-                            case 2:
-                                self.state = BS001_SHOUT;
-                                break;
-                            case 3:
-                            case 5:
-                                self.state = BS001_PUNCH;
-                                break;
-                            case 4:
-                            case 6:
-                                self.state = BS001_CLAW;
-                                break;
-                            default:
-                                if (aux.lastState == BS001_RUN)
-                                {
-                                    if ((moveDir - selfPos).Length2D() >= 500.0f)
-                                        self.state = BS001_PUNCH;
-                                    else
-                                        self.state = BS001_CLAW;
-                                }
+                                if ((moveDir - selfPos).Length2D() < 500.0f)
+                                    self.state = BS001_CLAW;
                                 else
-                                    self.state = BS001_RUN;
+                                    self.state = BS001_PUNCH;
                             }
+                            else
+                                self.state = BS001_RUN;
+                            break;
+                        case 1:
+                            self.state = BS001_LUNGE;
+                            break;
+                        case 2:
+                            self.state = BS001_SHOUT;
+                            break;
+                        case 3:
+                        case 5:
+                            self.state = BS001_PUNCH;
+                            break;
+                        case 4:
+                        case 6:
+                            self.state = BS001_CLAW;
+                            break;
                         }
                     }
                 }
                 else
                 {
-                    if (aux.attackCount < 7 || FUN_1013f880() % 100 >= (aux.attackCount - 5) * 5)
+                    if (aux.attackCount <= 6 || FUN_1013f880() % 100 >= (aux.attackCount - 5) * 5)
                     {
                         int pick = FUN_1013f880() % 9;
                         if (pick == 0 && FUN_1013f880() % 5 != 0)
                             pick = FUN_1013f880() % 8 + 1;
-                        if (aux.attackCount != 1 || (moveDir - selfPos).Length2D() <= 450.0f)
+                        // On the first attack a target that is too far away gets the first arm of the table.
+                        if (aux.attackCount == 1 && (moveDir - selfPos).Length2D() > 450.0f)
+                            pick = 0;
+                        switch (pick)
                         {
-                            switch (pick)
+                        case 0:
+                            if (aux.lastState == BS001_WALK)
                             {
-                            case 1:
-                                self.state = BS001_LUNGE;
-                                break;
-                            case 2:
-                                self.state = BS001_SHOUT;
-                                break;
-                            case 3:
-                            case 6:
-                                self.state = BS001_PUNCH;
-                                break;
-                            case 4:
-                            case 7:
-                                self.state = BS001_CLAW;
-                                break;
-                            case 5:
-                            case 8:
-                                self.state = BS001_SMASH;
-                                break;
-                            default:
-                                if (aux.lastState == BS001_WALK)
-                                {
-                                    if ((moveDir - selfPos).Length2D() >= 500.0f)
-                                        self.state = BS001_PUNCH;
-                                    else
-                                        self.state = BS001_CLAW;
-                                }
+                                if ((moveDir - selfPos).Length2D() < 500.0f)
+                                    self.state = BS001_CLAW;
                                 else
-                                    self.state = BS001_WALK;
+                                    self.state = BS001_PUNCH;
                             }
+                            else
+                                self.state = BS001_WALK;
+                            break;
+                        case 1:
+                            self.state = BS001_LUNGE;
+                            break;
+                        case 2:
+                            self.state = BS001_SHOUT;
+                            break;
+                        case 3:
+                        case 6:
+                            self.state = BS001_PUNCH;
+                            break;
+                        case 4:
+                        case 7:
+                            self.state = BS001_CLAW;
+                            break;
+                        case 5:
+                        case 8:
+                            self.state = BS001_SMASH;
+                            break;
                         }
                     }
                     else
@@ -1657,7 +1670,7 @@ int Bs001_Update(int index)
                         self.state = BS001_REST;
                         aux.attackCount = 0;
                     }
-                    if (aux.streak >= 4 && FUN_1013f880() % 0x32 < aux.streak * 4 - 12)
+                    if (aux.streak > 3 && FUN_1013f880() % 0x32 < aux.streak * 4 - 12)
                         self.state = BS001_STAGGER;
                 }
             }

@@ -452,7 +452,33 @@ int Map18_UpdateFootballGame()
     FootballRecordRole(DAT_1020c2b0.footballRoster[7], DAT_1020c2b0.footballRoster[7]);
     DAT_1020c2b0.footballRoster[FOOTBALL_ROSTER_FRAMES]++;
 
-    if (DAT_1020c2b0.goalTimeline < 0)
+    if (DAT_1020c2b0.goalTimeline >= 0)
+    {
+        DAT_10c6505c--;
+        if (DAT_10c6505c % FB_FORMATION_PERIOD == 0 && DAT_10c6505c != 0)
+        {
+            DAT_1020b430[DAT_1020c2b0.footballRoster[5]].soccer.role++;
+            DAT_1020b430[DAT_1020c2b0.footballRoster[6]].soccer.role++;
+            DAT_1020b430[DAT_1020c2b0.footballRoster[7]].soccer.role++;
+            if (DAT_1020b430[DAT_1020c2b0.footballRoster[5]].soccer.role == 4)
+            {
+                DAT_1020b430[DAT_1020c2b0.footballRoster[5]].soccer.role = 1;
+                DAT_1020b430[DAT_1020c2b0.footballRoster[5]].soccer.pursuing = 0;
+            }
+            if (DAT_1020b430[DAT_1020c2b0.footballRoster[6]].soccer.role == 4)
+            {
+                DAT_1020b430[DAT_1020c2b0.footballRoster[6]].soccer.role = 1;
+                DAT_1020b430[DAT_1020c2b0.footballRoster[6]].soccer.pursuing = 0;
+            }
+            if (DAT_1020b430[DAT_1020c2b0.footballRoster[7]].soccer.role == 4)
+            {
+                DAT_1020b430[DAT_1020c2b0.footballRoster[7]].soccer.role = 1;
+                DAT_1020b430[DAT_1020c2b0.footballRoster[7]].soccer.pursuing = 0;
+            }
+            FootballSay(FB_SLOT_E, FB_FORMATION_CHANGE);
+        }
+    }
+    else
     {
         if (DAT_1020c2b0.goalTimeline == FB_CELEBRATION_FRAMES)
         {
@@ -508,32 +534,6 @@ int Map18_UpdateFootballGame()
                 DAT_104482c8[index] = 0;
                 DAT_104bfbf8[index] = 0;
             }
-        }
-    }
-    else
-    {
-        DAT_10c6505c--;
-        if (DAT_10c6505c % FB_FORMATION_PERIOD == 0 && DAT_10c6505c != 0)
-        {
-            DAT_1020b430[DAT_1020c2b0.footballRoster[5]].soccer.role++;
-            DAT_1020b430[DAT_1020c2b0.footballRoster[6]].soccer.role++;
-            DAT_1020b430[DAT_1020c2b0.footballRoster[7]].soccer.role++;
-            if (DAT_1020b430[DAT_1020c2b0.footballRoster[5]].soccer.role == 4)
-            {
-                DAT_1020b430[DAT_1020c2b0.footballRoster[5]].soccer.role = 1;
-                DAT_1020b430[DAT_1020c2b0.footballRoster[5]].soccer.pursuing = 0;
-            }
-            if (DAT_1020b430[DAT_1020c2b0.footballRoster[6]].soccer.role == 4)
-            {
-                DAT_1020b430[DAT_1020c2b0.footballRoster[6]].soccer.role = 1;
-                DAT_1020b430[DAT_1020c2b0.footballRoster[6]].soccer.pursuing = 0;
-            }
-            if (DAT_1020b430[DAT_1020c2b0.footballRoster[7]].soccer.role == 4)
-            {
-                DAT_1020b430[DAT_1020c2b0.footballRoster[7]].soccer.role = 1;
-                DAT_1020b430[DAT_1020c2b0.footballRoster[7]].soccer.pursuing = 0;
-            }
-            FootballSay(FB_SLOT_E, FB_FORMATION_CHANGE);
         }
     }
 
@@ -640,17 +640,16 @@ int Map18_UpdateFootballGame()
         contact.Normalized3();
         landing.Copy(probe - contact * (sweepDistance - FB_BALL_RADIUS));
         reflection.Copy(landing - start);
-        if (velocity.Length() <= reflection.Length())
+        if (velocity.Length() > reflection.Length())
         {
-            velocity.Fill(0.0f);
-        }
-        else if (0.0f <= Vec3_Dot(&velocity, &reflection))
-        {
-            velocity.Copy(velocity - reflection);
+            if (Vec3_Dot(&velocity, &reflection) < 0.0f)
+                velocity.Copy(velocity + reflection);
+            else
+                velocity.Copy(velocity - reflection);
         }
         else
         {
-            velocity.Copy(velocity + reflection);
+            velocity.Fill(0.0f);
         }
         landing.z -= FB_BALL_RADIUS;
         if (landing.z < 0.0f)
@@ -1386,18 +1385,11 @@ int Map18_UpdateFootballGame()
                     }
                     else
                     {
-                        bool corner;
-                        if (member < 5 || (float)DAT_10211000[0].y <= DAT_10e40204._42)
-                        {
-                            corner = member < 5 && (float)DAT_10211000[3].y < DAT_10e40204._42 &&
-                                     fabsf(DAT_10e40204._41) < (float)DAT_10211000[1].x;
-                        }
-                        else
-                        {
-                            corner = fabsf(DAT_10e40204._41) < (float)DAT_10211000[1].x;
-                        }
                         // The original turns towards the target in both branches (two atan2f sites with their own angle wrap).
-                        if (corner)
+                        if ((member > 4 && DAT_10e40204._42 < (float)DAT_10211000[0].y &&
+                             fabsf(DAT_10e40204._41) < (float)DAT_10211000[1].x) ||
+                            (member < 5 && (float)DAT_10211000[3].y < DAT_10e40204._42 &&
+                             fabsf(DAT_10e40204._41) < (float)DAT_10211000[1].x))
                         {
                             target.Copy(DAT_10e40204.GetTranslation());
                             if (0.0f <= DAT_10e40204._41)
