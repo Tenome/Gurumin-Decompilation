@@ -4,43 +4,10 @@
 
 #include <math.h>
 
-struct Vec4
-{
-    float x;
-    float y;
-    float z;
-    float w;
-    Vec4();                                      // 0x101ac990: zero
-    void Copy(const Vec4 &source);               // 0x101acc20
-    float Length();                              // 0x101ac4e0: length of x/y/z
-    Vec4 operator-(const Vec4 &other) const;     // 0x101aca40
-};
+#include "anim_model.h"
+#include "char_tables.h"
+#include "char_vars.h"
 
-struct CharMatrix
-{
-    float m[16];
-    Vec4 GetTranslation();                       // 0x101ade80
-};
-
-// A character record (world.h Character), only the fields used here.
-struct Character
-{
-    char pad_0000[0x2338];
-    CharMatrix matrix;            // 0x2338: world matrix
-    char pad_2378[0x118];
-    float targetHeading;          // 0x2490: angle the character turns towards
-    char pad_2494[8];
-};
-
-extern "C" Character DAT_10db6ed8[0x80];
-extern "C" int DAT_104c00e0;                     // non-zero = greetings are on
-extern "C" int DAT_104c00e8;                     // the map area (greetings in areas 0x10, 0x14-0x19 and 0x28)
-extern "C" int DAT_10c62ed0;                     // current map
-extern "C" int DAT_10daabb8;                     // the player's costume
-extern "C" int DAT_10254390[0x80];               // greeting countdown per character (10000 = greet now)
-extern "C" int DAT_104bf8f8[0x7c];               // key prompt shown per character (app_0008.cpp)
-extern "C" int DAT_1021d138[0x7c];               // the prompt shown
-extern "C" int DAT_1021f740[0x7c];               // frames the prompt stays
 extern "C" int FUN_1013f880(void);               // the game's random number
 extern "C" int FUN_10065b10(int index, int sound, int always, int optional);  // Character_PlaySound
 
@@ -57,8 +24,8 @@ extern "C" int FUN_100b8220(int index)
     {
         Vec4 player;
         Vec4 self;
-        player.Copy(DAT_10db6ed8[0].matrix.GetTranslation());
-        self.Copy(DAT_10db6ed8[index].matrix.GetTranslation());
+        player.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
+        self.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
         if ((player - self).Length() < 1500.0f && DAT_10254390[index] <= 0)
             DAT_10254390[index] = FUN_1013f880() % 20 + 10020;
     }
@@ -68,9 +35,9 @@ extern "C" int FUN_100b8220(int index)
     {
         Vec4 player;
         Vec4 self;
-        player.Copy(DAT_10db6ed8[0].matrix.GetTranslation());
-        self.Copy(DAT_10db6ed8[index].matrix.GetTranslation());
-        DAT_10db6ed8[index].targetHeading = atan2f(player.x - self.x, player.y - self.y) + 3.1415f;
+        player.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
+        self.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
+        DAT_10db6ee8[index].targetHeading = atan2f(player.x - self.x, player.y - self.y) + 3.1415f;
     }
     int pick = FUN_1013f880() % 3;
     int balloon = 0;
