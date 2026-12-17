@@ -30,7 +30,7 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
   the root README, `decomp_en/`, `progress/en/`, `.github/`. No git stash, reset or branch switch. `git fetch` and
   `git merge --ff-only` before push. Kill processes only by PID; leave PID 13720 alone. Ask before installing.
   Commits end with "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>". Add one CRLF row to
-  `decomp/BATCHES.md` per batch (second column = round number; 82 at batch 510).
+  `decomp/BATCHES.md` per batch (second column = round number; 83 at batch 511).
 - **Line endings:** keep each file's own endings; never `sed -i` a CRLF file. Most sources are LF on disk; NOTES.md,
   BATCHES.md and HANDOFF.md are CRLF; char_move.cpp and obj_symbols.tsv are mixed. Process files as bytes. Bash
   heredocs mangle backslashes in Python strings: write scripts with the Write tool. Check that `git diff --stat`
@@ -41,7 +41,7 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
   FontRenderer::Init), 499 = 2a5def7 (round BG + Fable round 8 Map_SelectMovie, +1), 498 = f78bac4.
 - **Headline = count under the rules** (parent ruling 2026-12-16). Batch 501: 1296 of 1515, 32.32%, and the
   byte count is the same (Npc_Greet fixed with shared headers; include order matters, NOTES I1). Fuzzy 57.53%.
-- BATCHES round number: 82 at batch 510.
+- BATCHES round number: 83 at batch 511.
 - C: is nearly full: set TMP and TEMP to `scratchpad\jp_tmp` (E:) before any build, gate or lane, and put that in
   every lane brief. A C1088 "cannot flush" is that, not a lost match. Never delete anything on C:.
 - Fable owns (do not touch): node_world_ik.cpp, Game::DrawWindows, Enemy_PounceAndBreathe, Enemy_ChaseLungeAndSpit,
@@ -94,9 +94,12 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
   it: normalise to LF, replace, write back with the file's own ending).
 
 ## Open leads (in the order I would take them)
-- **Early-exit shape lever (batch 509, NOTES Lane P1):** nested tests with one final return, or a chain ending in
-  `!= last -> return`, moves shrink-wrapped pushes. Enemy_PlayVoice is 63 bytes off (push esi one block late),
-  Enemy_SeekShaga 306. Sweep it over open functions whose only residue is callee-saved push placement.
+- **Push placement rule (Fable round 10, IDEAS10 2a; replaces batch 509's early-exit lead):** each `return` reached
+  while a register is saved is one exit for it; registers leaving through several returns share one pop block and
+  are pushed together at the earliest save point. A register is pushed later only when all code after its first use
+  leaves through a single return. Enemy_PlayVoice matched this way (batch 511). Tool: `FN=<name> python
+  scratchpad/fable/c2re/pushtrace.py <source> "/I../../decomp/src"` prints save and restore points per register.
+  Next: Enemy_SeekShaga (306 bytes) and the other push-placement near-misses.
 - **/Ow lead: closed, the user ruled out per-file flags (2026-12-17); DrawWindows stays an open near-miss.** Was: Fable's
   source changes take Game::DrawWindows 0x100094e0 to 15 differing bytes (batch 502), and with /Ow
   on game_draw_windows.cpp alone it matches. /Ow tree-wide breaks 162 matched functions, but none of the 36 matched

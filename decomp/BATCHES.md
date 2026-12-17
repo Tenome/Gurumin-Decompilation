@@ -572,3 +572,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 508 | 80 | fable | lanes O1/O2: FUN_1005ce80 struct 111 -> 45 (PlayVoiceLine helper, argument order), FUN_10011520 31 -> 24; 6 near-misses classified; no match; 1297 of 1515 under the rules, 32.33% |
 | 509 | 81 | fable | lane P1: early-exit shape moves shrink-wrapped pushes (Enemy_PlayVoice 350 -> 63 bytes, Enemy_SeekShaga 369 -> 306); no match; 1297 of 1515 under the rules, 32.33%, fuzzy 57.83% |
 | 510 | 82 | fable | round BL (rerun after a reboot): Map_DrawMovie 180 -> 5 bytes; 14 near-misses classified; no match; 1297 of 1515 under the rules, 32.33%, fuzzy 57.84% |
+| 511 | 83 | fable | Fable round 10: Enemy_PlayVoice matched (push placement rule, one way out for esi); +1 match; 1298 of 1515 under the rules, 32.40%, fuzzy 57.86% |

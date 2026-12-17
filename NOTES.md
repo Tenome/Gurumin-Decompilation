@@ -1848,3 +1848,12 @@ from the compiler. Seven scratch matches applied:
   DrawGlyph (SJIS byte swap), DigitCounter_Update, DrawTextA, CompileStatement (tail merge), the two strafe
   functions: no lever (open.tsv notes). FUN_10016700 moves to struct 0 only when the weight expression is passed
   again as the argument, which re-evaluates it: not kept.
+
+### Fable round 10 (batch 511)
+
+- Enemy_PlayVoice FUN_100b9bb0 matched with the push placement rule: the cooldown test is one `if (a || b || c)`
+  around the voice call and the switch, every case ends in `break`, one `return 0` closes the function, and the kind
+  chain is `else if (kind == 0x43) slot = 15; else return 0;`. Rule: each `return` reached while a register is saved
+  is one exit for it; registers leaving through several returns share one pop block and are pushed together at the
+  earliest save point; a register is pushed later only when all code after its first use leaves through a single
+  return. Tool: `scratchpad/fable/c2re/pushtrace.py` (HANDOFF lead).

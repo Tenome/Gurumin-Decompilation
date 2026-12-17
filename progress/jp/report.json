@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 57.8358,
+  "fuzzy_match_percent": 57.8573,
   "total_code": "1835281",
-  "matched_code": "593377",
-  "matched_code_percent": 32.3317,
+  "matched_code": "594545",
+  "matched_code_percent": 32.3953,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1515,
-  "matched_functions": 1297,
-  "matched_functions_percent": 85.6106,
+  "matched_functions": 1298,
+  "matched_functions_percent": 85.6766,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 506,
-  "complete_units": 313,
-  "matched_rules_code": "593377",
-  "matched_rules_code_percent": 32.3317,
-  "matched_rules_functions": 1297,
-  "matched_rules_functions_percent": 85.6106
+  "complete_units": 314,
+  "matched_rules_code": "594545",
+  "matched_rules_code_percent": 32.3953,
+  "matched_rules_functions": 1298,
+  "matched_rules_functions_percent": 85.6766
  },
  "units": [
   {
@@ -9413,46 +9413,46 @@
   {
    "name": "app/enemy_voice",
    "measures": {
-    "fuzzy_match_percent": 94.6062,
+    "fuzzy_match_percent": 100.0,
     "total_code": "1168",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "1168",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1168",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "1168",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "1168",
-     "fuzzy_match_percent": 94.6062
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_100b9bb0",
      "size": "1168",
-     "fuzzy_match_percent": 94.6062,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "269196208"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/enemy_voice.cpp"
    }
   },
@@ -26695,7 +26695,7 @@
   {
    "name": "app/vec4",
    "measures": {
-    "fuzzy_match_percent": 77.9153,
+    "fuzzy_match_percent": 79.8609,
     "total_code": "17039",
     "matched_code": "11242",
     "matched_code_percent": 65.9781,
@@ -26720,7 +26720,7 @@
     {
      "name": ".text",
      "size": "17039",
-     "fuzzy_match_percent": 77.9153
+     "fuzzy_match_percent": 79.8609
     }
    ],
    "functions": [
@@ -26983,7 +26983,7 @@
     {
      "name": "?Sample@KeyBank@@QAEHMPAM000H@Z",
      "size": "1176",
-     "fuzzy_match_percent": 8.476,
+     "fuzzy_match_percent": 36.6667,
      "metadata": {
       "virtual_address": "270203232"
      }
