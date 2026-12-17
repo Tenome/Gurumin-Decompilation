@@ -1818,3 +1818,13 @@ from the compiler. Seven scratch matches applied:
   instead of `width`, and both ITP magic tests read it: 142 -> 83 differing bytes; a separate `magic` local adds a slot.
 - Map17_UpdateMoleGame, Enemy_HoverAndCallStrike, Node::SplitIntoCells, Regions_Build: no lever (open.tsv notes); all
   FUN_ callees as C++ moved nothing in these five units.
+
+### Lanes O1/O2 (batch 508)
+
+- FUN_1005ce80 (attack_start.cpp): the voice sets call one inline PlayVoiceLine(voice, position) with GetTranslation()
+  as the second argument; arguments evaluate right to left, so the translation is taken before the random call and
+  stays in esi as in the original (struct 111 -> 45). Also the finisher counter read once into a local, the
+  `DAT_104c0331 = 0` store before the increment, and `>= 1` compares.
+- FUN_10011520 (action_select.cpp): state/step read as the globals directly, the locked test first (struct 31 -> 24).
+- O1 (Texture_CreateFromPixels, Node::CollideModel, Node::Query FUN_101a1640, Camera_TrackPathFrame) and area_zone,
+  script_operators: register-allocation or zero-register walls, no lever (open.tsv notes).

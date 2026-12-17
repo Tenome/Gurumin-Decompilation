@@ -31,13 +31,9 @@ extern "C" int FUN_10011520(int unused, int *lockedFlag, int *resetRequest, int 
     int count = (DAT_104c0158[0] != 0) + (DAT_104c0158[1] != 0) + (DAT_104c0158[2] != 0) + (DAT_104c0158[3] != 0);
     if (restart == 0)
     {
-        int state = DAT_104c015c;
-        int step = DAT_104c0160;
-        do
+        while (DAT_104c01e0 == 0)
         {
-            if (DAT_104c01e0 != 0)
-                return 0x2f;
-            if (state == 0)
+            if (DAT_104c015c == 0)
             {
                 DAT_104c0164 = DEFAULT_STEP_LIMIT;
                 DAT_104c01ec = 0;
@@ -72,9 +68,8 @@ extern "C" int FUN_10011520(int unused, int *lockedFlag, int *resetRequest, int 
                         DAT_104c009c = 3;
                         return 0x25;
                     }
-                    step = 0;
-                    state = 8;
                     DAT_104c0160 = 0;
+                    DAT_104c015c = 8;
                 }
                 else
                 {
@@ -85,77 +80,70 @@ extern "C" int FUN_10011520(int unused, int *lockedFlag, int *resetRequest, int 
                         {
                             if (DAT_10c64ab4 != 0 && DAT_10c64ad4 >= 2)
                                 return 0x19;
-                            if (DAT_10c64ab8 != 0 && DAT_10c64ad4 > 0)
+                            if (DAT_10c64ab8 != 0 && DAT_10c64ad4 >= 1)
                                 return 0x16;
                             if (DAT_10c64aac == 0 || DAT_10c64ad4 < 0)
                                 return 0x18;
                             return 0x17;
                         }
-                        step = 0;
-                        state = 6;
                         DAT_104c0160 = 0;
+                        DAT_104c015c = 6;
                     }
                     else
                     {
                         if (DAT_10c64f10 == 0 && DAT_10c64ac0 != 0 && locked == 0 && count > 3)
                         {
-                            state = STATE_FINISHER;
-                            DAT_104c015c = state;
+                            DAT_104c015c = STATE_FINISHER;
                             if (DAT_10c64ac4 != 0)
                             {
-                                state = STATE_FINISHER_VARIANT;
-                                DAT_104c015c = state;
+                                DAT_104c015c = STATE_FINISHER_VARIANT;
                                 DAT_104c0164 = 1;
                                 DAT_104c0172 = 1;
                                 DAT_104c01ec = 3;
                             }
-                            step = 0;
                             DAT_104c0160 = 0;
                             goto check_limit;
                         }
-                        step = 0;
-                        state = (input1 == 0 && input2 == 0) ? 2 : 4;
                         DAT_104c0160 = 0;
+                        DAT_104c015c = (input1 == 0 && input2 == 0) ? 2 : 4;
                     }
                 }
-                DAT_104c015c = state;
             }
             else
             {
         check_limit:
-                if (DAT_104c0164 == step)
-                    return DAT_102024d0[state][step];
-                if (DAT_104c0164 < step)
+                if (DAT_104c0164 == DAT_104c0160)
+                    return DAT_102024d0[DAT_104c015c][DAT_104c0160];
+                if (DAT_104c0164 < DAT_104c0160)
                 {
-                    state = state / 2 * 2;
-                    DAT_104c015c = state;
+                    DAT_104c015c = DAT_104c015c / 2 * 2;
                 }
             }
-            if (DAT_102024d0[state][step] != MOTION_NONE)
+            if (DAT_102024d0[DAT_104c015c][DAT_104c0160] != MOTION_NONE)
             {
                 if (locked != 0)
                 {
-                    if (DAT_10db9274 == 0 && DAT_10db712a > 3)
+                    if (DAT_10db9274 != 0 || DAT_10db712a < 4)
                     {
-                        if (input3 == 0)
-                            return 0x31;
-                        return DAT_102024d0[state][step];
+                        if (DAT_104c02b4 == 0)
+                        {
+                            DAT_104c015c = 0;
+                            *resetRequest = 1;
+                            return 0x24;
+                        }
+                        DAT_104c0160 = 0;
+                        DAT_104c015c = 2;
+                        return DAT_10202510;
                     }
-                    if (DAT_104c02b4 == 0)
-                    {
-                        DAT_104c015c = 0;
-                        *resetRequest = 1;
-                        return 0x24;
-                    }
-                    DAT_104c0160 = 0;
-                    DAT_104c015c = 2;
-                    return DAT_10202510;
+                    if (input3 == 0)
+                        return 0x31;
+                    return DAT_102024d0[DAT_104c015c][DAT_104c0160];
                 }
-                return DAT_102024d0[state][step];
+                return DAT_102024d0[DAT_104c015c][DAT_104c0160];
             }
-            state = 0;
             DAT_104c015c = 0;
-        } while (true);
+        }
+        return 0x2f;
     }
     if (DAT_10db712a >= 3 && DAT_10db9274 == 0 && DAT_10db6f74 >= 2)
         return 0x31;

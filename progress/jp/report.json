@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 57.8073,
+  "fuzzy_match_percent": 57.8084,
   "total_code": "1835281",
   "matched_code": "593377",
   "matched_code_percent": 32.3317,
@@ -71,7 +71,7 @@
   {
    "name": "app/action_select",
    "measures": {
-    "fuzzy_match_percent": 36.387,
+    "fuzzy_match_percent": 35.7021,
     "total_code": "1188",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -96,14 +96,14 @@
     {
      "name": ".text",
      "size": "1188",
-     "fuzzy_match_percent": 36.387
+     "fuzzy_match_percent": 35.7021
     }
    ],
    "functions": [
     {
      "name": "_FUN_10011520",
      "size": "1188",
-     "fuzzy_match_percent": 36.387,
+     "fuzzy_match_percent": 35.7021,
      "metadata": {
       "virtual_address": "268506400"
      }
@@ -2341,7 +2341,7 @@
   {
    "name": "app/attack_start",
    "measures": {
-    "fuzzy_match_percent": 32.7273,
+    "fuzzy_match_percent": 33.5648,
     "total_code": "3429",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -2366,14 +2366,14 @@
     {
      "name": ".text",
      "size": "3429",
-     "fuzzy_match_percent": 32.7273
+     "fuzzy_match_percent": 33.5648
     }
    ],
    "functions": [
     {
      "name": "_FUN_1005ce80",
      "size": "3429",
-     "fuzzy_match_percent": 32.7273,
+     "fuzzy_match_percent": 33.5648,
      "metadata": {
       "virtual_address": "268816000"
      }

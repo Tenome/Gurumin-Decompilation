@@ -569,3 +569,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 505 | 77 | fable | Fable round 9: costume loader three sprintf calls, Game::UpdateWindows sort arrays of 16 (1937 -> 1826 bytes; Step helper left out); no match; 1297 of 1515 under the rules, 32.33%, fuzzy 57.80% |
 | 506 | 78 | fable | lane M1: Bs001_Update empty if removed (not in the original; bytes unchanged); costume reset wall documented; no match; 1297 of 1515 under the rules, 32.33% |
 | 507 | 79 | fable | lane N1: Texture_LoadIti 142 -> 83 bytes (magic read into `format`); 4 near-misses classified; no match; 1297 of 1515 under the rules, 32.33%, fuzzy 57.81% |
+| 508 | 80 | fable | lanes O1/O2: FUN_1005ce80 struct 111 -> 45 (PlayVoiceLine helper, argument order), FUN_10011520 31 -> 24; 6 near-misses classified; no match; 1297 of 1515 under the rules, 32.33% |

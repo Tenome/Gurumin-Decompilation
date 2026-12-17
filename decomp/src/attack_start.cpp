@@ -25,112 +25,49 @@ extern "C" int FUN_1003ad20(int sound, const Vec4 &position, float volume);
 #define ATTACK_QUEUE_BLEND 0x1e
 #define ATTACK_LONG_FRAMES 0x2d            // attacks this long queue a long event
 
+// Plays one of the player's voice lines at `position` unless the voices are muted (DAT_104c0332).
+static __forceinline void PlayVoiceLine(int voice, const Vec4 &position)
+{
+    if (DAT_104c0332 == 0)
+        FUN_1003ad20(voice, position, 1.0f);
+}
+
 // Plays the shout of the player's face variant for the heavy attacks.
 static __forceinline void PlayHeavyVoice()
 {
     if (DAT_104c033a == 0)
-    {
-        const Vec4 &position = DAT_10db6ee8[0].matrix.GetTranslation();
-        int voice = FUN_1013f880() % 4 + 0x69;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(voice, position, 1.0f);
-    }
+        PlayVoiceLine(FUN_1013f880() % 4 + 0x69, DAT_10db6ee8[0].matrix.GetTranslation());
     if (DAT_104c033a == 1)
-    {
-        const Vec4 &position = DAT_10db6ee8[0].matrix.GetTranslation();
-        int voice = FUN_1013f880() % 2 + 0x9a;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(voice, position, 1.0f);
-    }
+        PlayVoiceLine(FUN_1013f880() % 2 + 0x9a, DAT_10db6ee8[0].matrix.GetTranslation());
     if (DAT_104c033a == 2)
-    {
-        const Vec4 &position = DAT_10db6ee8[0].matrix.GetTranslation();
-        int voice = FUN_1013f880() % 2 + 0xa9;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(voice, position, 1.0f);
-    }
+        PlayVoiceLine(FUN_1013f880() % 2 + 0xa9, DAT_10db6ee8[0].matrix.GetTranslation());
     if (DAT_104c033a == 3)
-    {
-        const Vec4 &position = DAT_10db6ee8[0].matrix.GetTranslation();
-        int voice = FUN_1013f880() % 2 + 0xb8;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(voice, position, 1.0f);
-    }
+        PlayVoiceLine(FUN_1013f880() % 2 + 0xb8, DAT_10db6ee8[0].matrix.GetTranslation());
     if (DAT_104c033a == 4)
-    {
-        const Vec4 &position = DAT_10db6ee8[0].matrix.GetTranslation();
-        int voice = FUN_1013f880() % 2 + 0xc7;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(voice, position, 1.0f);
-    }
+        PlayVoiceLine(FUN_1013f880() % 2 + 0xc7, DAT_10db6ee8[0].matrix.GetTranslation());
     if (DAT_104c033a == 5)
-    {
-        const Vec4 &position = DAT_10db6ee8[0].matrix.GetTranslation();
-        int voice = FUN_1013f880() % 2 + 0xd6;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(voice, position, 1.0f);
-    }
+        PlayVoiceLine(FUN_1013f880() % 2 + 0xd6, DAT_10db6ee8[0].matrix.GetTranslation());
     if (DAT_104c033a == 6)
-    {
-        const Vec4 &position = DAT_10db6ee8[0].matrix.GetTranslation();
-        int voice = FUN_1013f880() % 3 + 0xe4;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(voice, position, 1.0f);
-    }
+        PlayVoiceLine(FUN_1013f880() % 3 + 0xe4, DAT_10db6ee8[0].matrix.GetTranslation());
 }
 
 // Plays the grunt of the player's face variant for the light attacks.
 static __forceinline void PlayLightVoice()
 {
     if (DAT_104c033a == 0)
-    {
-        const Vec4 &position = DAT_10db6ee8[0].matrix.GetTranslation();
-        int voice = FUN_1013f880() % 5 + 100;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(voice, position, 1.0f);
-    }
+        PlayVoiceLine(FUN_1013f880() % 5 + 100, DAT_10db6ee8[0].matrix.GetTranslation());
     if (DAT_104c033a == 1)
-    {
-        const Vec4 &position = DAT_10db6ee8[0].matrix.GetTranslation();
-        int voice = FUN_1013f880() % 3 + 0x97;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(voice, position, 1.0f);
-    }
+        PlayVoiceLine(FUN_1013f880() % 3 + 0x97, DAT_10db6ee8[0].matrix.GetTranslation());
     if (DAT_104c033a == 2)
-    {
-        const Vec4 &position = DAT_10db6ee8[0].matrix.GetTranslation();
-        int voice = FUN_1013f880() % 3 + 0xa6;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(voice, position, 1.0f);
-    }
+        PlayVoiceLine(FUN_1013f880() % 3 + 0xa6, DAT_10db6ee8[0].matrix.GetTranslation());
     if (DAT_104c033a == 3)
-    {
-        const Vec4 &position = DAT_10db6ee8[0].matrix.GetTranslation();
-        int voice = FUN_1013f880() % 3 + 0xb5;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(voice, position, 1.0f);
-    }
+        PlayVoiceLine(FUN_1013f880() % 3 + 0xb5, DAT_10db6ee8[0].matrix.GetTranslation());
     if (DAT_104c033a == 4)
-    {
-        const Vec4 &position = DAT_10db6ee8[0].matrix.GetTranslation();
-        int voice = FUN_1013f880() % 3 + 0xc4;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(voice, position, 1.0f);
-    }
+        PlayVoiceLine(FUN_1013f880() % 3 + 0xc4, DAT_10db6ee8[0].matrix.GetTranslation());
     if (DAT_104c033a == 5)
-    {
-        const Vec4 &position = DAT_10db6ee8[0].matrix.GetTranslation();
-        int voice = FUN_1013f880() % 3 + 0xd3;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(voice, position, 1.0f);
-    }
+        PlayVoiceLine(FUN_1013f880() % 3 + 0xd3, DAT_10db6ee8[0].matrix.GetTranslation());
     if (DAT_104c033a == 6)
-    {
-        const Vec4 &position = DAT_10db6ee8[0].matrix.GetTranslation();
-        int voice = FUN_1013f880() % 2 + 0xe2;
-        if (DAT_104c0332 == 0)
-            FUN_1003ad20(voice, position, 1.0f);
-    }
+        PlayVoiceLine(FUN_1013f880() % 2 + 0xe2, DAT_10db6ee8[0].matrix.GetTranslation());
 }
 
 // 0x1005ce80 (Player_StartAttack). Starts attack kind `attack` (the table DAT_108a6a58; `charged` is the held-button state (the selector reads it from the caller), `target` is the value the
@@ -187,9 +124,9 @@ extern "C" int FUN_1005ce80(int attack, char charged, int target, char flag)
             return 0;
         }
     }
-    else if ((DAT_104c0160 > 0 ||
+    else if ((DAT_104c0160 >= 1 ||
               (!(attack == 0x23 || attack == 0x26 || attack == 0x2a || attack == 0x2b) || DAT_104c00e8 == attack ||
-               DAT_104c023e > 2)) &&
+               DAT_104c023e >= 3)) &&
              target > ATTACK_TARGET_NONE && DAT_104c00e0 > 4)
         return 0;
     if (DAT_10db6ee8[0].m_229c != 0)
@@ -244,14 +181,15 @@ skipRestore:
     }
     if (attack == ATTACK_COMBO_FINISH)
     {
-        if (DAT_104c0330 == 0)
+        int finisherRun = DAT_104c0330;
+        if (finisherRun == 0)
             DAT_10db6ee8[0].PlayMotion(0x40, 1, 2, 1.0f);
-        else if (DAT_104c0330 == 1)
+        else if (finisherRun == 1)
             DAT_10db6ee8[0].PlayMotion(0x5e, 1, 2, 1.0f);
-        else if (DAT_104c0330 == 2)
+        else if (finisherRun == 2)
             DAT_10db6ee8[0].PlayMotion(0x5f, 1, 2, 1.0f);
-        DAT_104c0330 = DAT_104c0330 + 1;
         DAT_104c0331 = 0;
+        DAT_104c0330 = DAT_104c0330 + 1;
     }
     else
     {
