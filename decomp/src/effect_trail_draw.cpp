@@ -141,7 +141,7 @@ int EffectManager::DrawLightKind7(int index, const Matrix4 &view, const Matrix4 
         Vec4 normal;
         Vec4 previousNormal;
         previousNormal.Set(1.0f, 1.0f, 1.0f, 1.0f);
-        bool havePrevious = false;
+        int havePrevious = 0;
         int segment = 0;
         for (int i = first; i < DAT_118e99f8[index].pointCount - 1; i++)
         {
@@ -155,7 +155,7 @@ int EffectManager::DrawLightKind7(int index, const Matrix4 &view, const Matrix4 
                 float half = TRAIL_BLEND_WEIGHT;
                 side.Copy((side + previousNormal) * half);
             }
-            havePrevious = true;
+            havePrevious = 1;
             previousNormal.Copy(normal);
             float width = DAT_118e99f8[index].widths[i].x * TRAIL_WIDTH_SCALE;
             side.Copy(side * width);
@@ -361,7 +361,7 @@ int EffectManager::DrawLightKind23(int index, const Matrix4 &view, const Matrix4
         Vec4 normal;
         Vec4 previousNormal;
         previousNormal.Set(1.0f, 1.0f, 1.0f, 1.0f);
-        bool havePrevious = false;
+        int havePrevious = 0;
         int segment = 0;
         for (int i = first; i < DAT_118e99f8[index].pointCount - 1; i++)
         {
@@ -375,7 +375,7 @@ int EffectManager::DrawLightKind23(int index, const Matrix4 &view, const Matrix4
                 float half = TRAIL_BLEND_WEIGHT;
                 side.Copy((side + previousNormal) * half);
             }
-            havePrevious = true;
+            havePrevious = 1;
             previousNormal.Copy(normal);
             float width = DAT_118e99f8[index].widths[i].x * TRAIL_WIDTH_SCALE;
             side.Copy(side * width);

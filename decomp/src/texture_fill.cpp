@@ -24,7 +24,6 @@
 int TextureObject::DrawFill(int left, int top, int right, int bottom, float z, float alpha, int textured, int border)
 {
     PanelVertex vertices[FILL_POINTS];
-    int source;
     if (textured != 0)
     {
         BindStage0();
@@ -32,7 +31,7 @@ int TextureObject::DrawFill(int left, int top, int right, int bottom, float z, f
         FUN_1013ef90(0, 2, 2);
         FUN_1013ef90(0, 3, 0);
         FUN_1013ef90(0, 4, 4);
-        source = 2;                         //   texture
+        FUN_1013ef90(0, 5, 2);              //   texture
     }
     else
     {
@@ -41,9 +40,8 @@ int TextureObject::DrawFill(int left, int top, int right, int bottom, float z, f
         FUN_1013ef90(0, 2, 2);
         FUN_1013ef90(0, 3, 0);
         FUN_1013ef90(0, 4, 4);
-        source = 0;                         //   diffuse
+        FUN_1013ef90(0, 5, 0);              //   diffuse
     }
-    FUN_1013ef90(0, 5, source);
     FUN_1013ef90(0, 6, 0);                  //   diffuse
     float scaleX = (float)DAT_10202b34 / 640.0f;
     left += 8 - border;

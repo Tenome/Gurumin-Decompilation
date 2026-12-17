@@ -1947,3 +1947,9 @@ from the compiler. Seven scratch matches applied:
 
 - Unreduced-loop lever: a scan of all objects finds `0xaaaaaaab` only in Node::SplitIntoCells (the original has the same trip count) and matched node_mesh_build. HalveRgb24 and Image_HalveRgb already use full subscripts; their remaining diffs are register and spill choices.
 - Gimmick_Use: making Game::RaiseLeverEvents/RaiseOpenEvents inline in a header leaves Gimmick_Use unchanged (1359 diffs) and drops the out-of-line copies in app_0003.cpp (two MATCHes lost). Their callee Game::RegisterEvent stays opaque (its body is FlagOwner::M_100020d0 in flag_list.cpp), so cl still reloads DAT_104bf888. Reverted.
+
+## Round BW (batch 521)
+
+- DrawLightKind7/23: the original tests `havePrevious` as a dword (`test eax,eax`, `mov dword ptr [..],1`), so it is an `int`, not a `bool` (struct 74 -> 68). DrawFill: each arm sets texture stage 5 itself, as the original pushes 2 or 0 in each arm before the shared tail (88 -> 84).
+- Walls with no honest lever (open.tsv BW1/BW3 notes): World_HandleTouchEvent (ebp save placed at the respawn loop; the original shares the final return), Node::Query (whole Vec4 slots differ, frame 0x158 vs 0x15c), ShopMenu_Draw (a const-0 web hoists xor ebx), Player_StartAttack (target/const-1/DAT_104c0160 webs), Enemy_WispCaster (wisp base key must beat slot base key; the single arm keeps zero in esi).
+- Parked lead: Gimmick_Use needs Game::RegisterEvent modelled (HANDOFF lead 13).

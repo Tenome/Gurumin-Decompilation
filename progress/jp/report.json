@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 57.9467,
+  "fuzzy_match_percent": 57.9491,
   "total_code": "1835281",
   "matched_code": "596696",
   "matched_code_percent": 32.5125,
@@ -7621,7 +7621,7 @@
   {
    "name": "app/effect_trail_draw",
    "measures": {
-    "fuzzy_match_percent": 38.0614,
+    "fuzzy_match_percent": 38.2639,
     "total_code": "7368",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -7646,14 +7646,14 @@
     {
      "name": ".text",
      "size": "7368",
-     "fuzzy_match_percent": 38.0614
+     "fuzzy_match_percent": 38.2639
     }
    ],
    "functions": [
     {
      "name": "?DrawLightKind23@EffectManager@@QAEHHABUMatrix4@@PBU2@@Z",
      "size": "3682",
-     "fuzzy_match_percent": 27.7748,
+     "fuzzy_match_percent": 28.5022,
      "metadata": {
       "virtual_address": "269944192"
      }
@@ -7661,7 +7661,7 @@
     {
      "name": "?DrawLightKind7@EffectManager@@QAEHHABUMatrix4@@PBU2@@Z",
      "size": "3686",
-     "fuzzy_match_percent": 48.3369,
+     "fuzzy_match_percent": 48.015,
      "metadata": {
       "virtual_address": "269947888"
      }
@@ -25667,7 +25667,7 @@
   {
    "name": "app/texture_fill",
    "measures": {
-    "fuzzy_match_percent": 12.2664,
+    "fuzzy_match_percent": 14.1355,
     "total_code": "1685",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -25692,14 +25692,14 @@
     {
      "name": ".text",
      "size": "1685",
-     "fuzzy_match_percent": 12.2664
+     "fuzzy_match_percent": 14.1355
     }
    ],
    "functions": [
     {
      "name": "?DrawFill@TextureObject@@QAEHHHHHMMHH@Z",
      "size": "1685",
-     "fuzzy_match_percent": 12.2664,
+     "fuzzy_match_percent": 14.1355,
      "metadata": {
       "virtual_address": "269798976"
      }
