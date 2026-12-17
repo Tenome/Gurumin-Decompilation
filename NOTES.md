@@ -1929,3 +1929,16 @@ from the compiler. Seven scratch matches applied:
 - Rulings: FUN_100451c0 stays in its own unit (known limit, open.tsv). Never-used Vec4 locals are kept only where
   the original constructs them: FUN_10062e70 (six Vec4 constructors, two never touched) and Enemy_WanderHopAndSpit
   (four constructors, two never touched), renamed constructedOnly*.
+
+### Round BU and Fable round 10 (batch 519)
+
+- Region_WaveVertex 0x100211a0 matched (Fable): `flip &= 1;` as its own statement and the phase term written
+  `(float)flip * 3.1415f` in each of the three angles, no `phase` local.
+- Unreduced pixel loops: writing every subscript out in full (`pixels[y * width * 3 + x + k]`, no row or pointer
+  locals) keeps cl from strength-reducing the inner loop into a trip count (`mul 0xaaaaaaab`) or pointer inductions,
+  as in the original. Bmp_FlipVertical 0x10161200 183 -> 2 (left: the slot of the red byte temp),
+  FUN_10161770 298 -> 284, HalveRgb24 313 -> 286. Try it on other loops with a `mul 0xaaaaaaab` trip count.
+- Enemy_WanderHopAndSpit: the first of its four entry Vec4s holds the ground height in z (groundPoint); two are
+  never touched (constructedOnlyB/C). 4052 -> 3698.
+- Gimmick_Use uses the shared inline StoreScriptFlag (2144 -> 2128 bytes); the reload after RaiseLeverEvents needs
+  that callee's body visible (game.h), not done.

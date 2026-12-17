@@ -53,10 +53,10 @@ extern "C" int FUN_100211a0(int index, int point)
         flip = 1;
     if ((int)DAT_104c03c0[index].points[point].m_0064 / 100 & 1)
         flip++;
-    float phase = (float)(flip & 1) * 3.1415f;
-    float angleX = (float)(DAT_104bf8a4 % 240) * 0.026179167f + phase;
-    float angleY = (float)(DAT_104bf8a4 % 300) * 0.020943332f + phase;
-    float angleZ = (float)(DAT_104bf8a4 % 356) * 0.017648876f + phase;
+    flip &= 1;  // two odd values cancel out
+    float angleX = (float)(DAT_104bf8a4 % 240) * 0.026179167f + (float)flip * 3.1415f;
+    float angleY = (float)(DAT_104bf8a4 % 300) * 0.020943332f + (float)flip * 3.1415f;
+    float angleZ = (float)(DAT_104bf8a4 % 356) * 0.017648876f + (float)flip * 3.1415f;
     DAT_104c03c0[index].vertices[point].x += sinf(angleX) * 15.0f;
     DAT_104c03c0[index].vertices[point].y += sinf(angleY) * 15.0f;
     DAT_104c03c0[index].vertices[point].z += sinf(angleZ) * 10.0f;

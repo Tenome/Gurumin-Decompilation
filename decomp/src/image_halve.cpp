@@ -18,7 +18,7 @@ extern "C" int FUN_10161770(void *rgb, int width, int height)
     if (height > 0)
     {
         int rowBytes = halfWidth * RGB_BYTES;
-        unsigned char *src = (unsigned char *)rgb;
+        unsigned char *source = (unsigned char *)rgb;
         int y = 0;
         do
         {
@@ -27,12 +27,15 @@ extern "C" int FUN_10161770(void *rgb, int width, int height)
             {
                 do
                 {
-                    unsigned char *top = src + y * width * 6 + x * 2;
-                    unsigned char *bottom = src + (y * 2 + 1) * width * RGB_BYTES + x * 2;
-                    unsigned char *out = result + y * rowBytes + x;
-                    out[0] = (unsigned char)((top[0] + top[3] + bottom[0] + bottom[3]) / 4);
-                    out[1] = (unsigned char)((top[1] + top[4] + bottom[1] + bottom[4]) / 4);
-                    out[2] = (unsigned char)((top[2] + top[5] + bottom[2] + bottom[5]) / 4);
+                    result[y * rowBytes + x + 0] = (unsigned char)((source[y * width * 6 + x * 2 + 0] + source[y * width * 6 + x * 2 + 3] +
+                                                                     source[(y * 2 + 1) * width * RGB_BYTES + x * 2 + 0] +
+                                                                     source[(y * 2 + 1) * width * RGB_BYTES + x * 2 + 3]) / 4);
+                    result[y * rowBytes + x + 1] = (unsigned char)((source[y * width * 6 + x * 2 + 1] + source[y * width * 6 + x * 2 + 4] +
+                                                                     source[(y * 2 + 1) * width * RGB_BYTES + x * 2 + 1] +
+                                                                     source[(y * 2 + 1) * width * RGB_BYTES + x * 2 + 4]) / 4);
+                    result[y * rowBytes + x + 2] = (unsigned char)((source[y * width * 6 + x * 2 + 2] + source[y * width * 6 + x * 2 + 5] +
+                                                                     source[(y * 2 + 1) * width * RGB_BYTES + x * 2 + 2] +
+                                                                     source[(y * 2 + 1) * width * RGB_BYTES + x * 2 + 5]) / 4);
                     x += RGB_BYTES;
                 } while (x < rowBytes);
             }

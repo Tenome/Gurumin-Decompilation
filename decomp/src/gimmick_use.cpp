@@ -7,6 +7,7 @@
 #include "matrix4.h"
 #include "node.h"
 #include "game.h"
+#include "game_set_script_flag.h"
 #include "game_vars.h"
 #include "char_vars.h"
 #include "item_info.h"
@@ -96,7 +97,7 @@ extern "C" void FUN_1005ecb0(int unused)
             CURRENT_GIMMICK.frame = GIMMICK_LEVER_SHORT_FRAMES - 1;
             if (CURRENT_GIMMICK.node != 0)
                 CURRENT_GIMMICK.node->RestartColourPlugs(CURRENT_GIMMICK.motionOff, DAT_104bf8a4);
-            DAT_10874848.SetScriptFlag(CURRENT_GIMMICK.flag, 0);
+            StoreScriptFlag(DAT_10874848, CURRENT_GIMMICK.flag, 0);
             DAT_10874848.RaiseLeverEvents(CURRENT_GIMMICK.id, 0);
         }
     }
@@ -165,7 +166,7 @@ invalid_lever:
         {
             if (item >= GIMMICK_ITEM_FROM_FLAG_BASE)
             {
-                DAT_10874848.SetScriptFlag(item + GIMMICK_ITEM_FLAG_OFFSET, 1);
+                StoreScriptFlag(DAT_10874848, item + GIMMICK_ITEM_FLAG_OFFSET, 1);
                 item = GIMMICK_ITEM_REPLACEMENT;
             }
             int shown = item;

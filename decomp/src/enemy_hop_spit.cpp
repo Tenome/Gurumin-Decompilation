@@ -137,8 +137,9 @@ int Enemy_WanderHopAndSpit(int index)
     int state = DAT_1020b430[index].state;
     int step = DAT_1020b430[index].swoopStep;
     DAT_1020b430[index].updating = 1;
-    // constructedOnlyA..C: vectors constructed on entry that the rest of the function never reads or writes.
-    Vec4 constructedOnlyA;
+    // The ground point under the enemy: only its height (z) is used.
+    Vec4 groundPoint;
+    // constructedOnlyB/C: vectors constructed on entry that the rest of the function never reads or writes.
     Vec4 constructedOnlyB;
     Vec4 groundSpot;
     Vec4 constructedOnlyC;
@@ -207,7 +208,7 @@ int Enemy_WanderHopAndSpit(int index)
         }
         DAT_11b002c0 = 0;
     }
-    float groundHeight = (float)DAT_1020b430[index].groundHeight;
+    groundPoint.z = (float)DAT_1020b430[index].groundHeight;
     DAT_10db6ee8[index].m_238c = 0;
     if (DAT_10daaae8[index].stats[STAT_HEALTH] > 0)
         DAT_10db6ee8[index].mode = 0;
@@ -271,7 +272,7 @@ int Enemy_WanderHopAndSpit(int index)
             }
         }
     }
-    float aboveGround = place.z - groundHeight;
+    float aboveGround = place.z - groundPoint.z;
     diff.Copy(Vec3_Normalized(&diff));
     float turnError = DAT_10db6ee8[index].heading - atan2f(diff.x, diff.y) - HOPSPIT_PI;
     turnError = fabsf(turnError);

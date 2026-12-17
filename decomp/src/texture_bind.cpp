@@ -491,17 +491,16 @@ int TextureObject::HalveRgb24(unsigned char *pixels, int width, int height)
     int halfWidth = width / 2;
     int halfHeight = height / 2;
     unsigned char *half = (unsigned char *)DAT_11b0b938(halfHeight * halfWidth * 3, "a");
-    int pitch = width * 3;
     for (int y = 0; y < halfHeight; y++)
     {
         for (int x = 0; x < halfWidth * 3; x += 3)
         {
-            const unsigned char *top = pixels + y * 2 * pitch + x * 2;
-            const unsigned char *bottom = pixels + (y * 2 + 1) * pitch + x * 2;
-            unsigned char *out = half + y * halfWidth * 3 + x;
-            out[0] = (top[3] + bottom[3] + bottom[0] + top[0]) / 4;
-            out[1] = (top[4] + top[1] + bottom[4] + bottom[1]) / 4;
-            out[2] = (top[5] + top[2] + bottom[5] + bottom[2]) / 4;
+            half[y * halfWidth * 3 + x + 0] = (pixels[y * 2 * width * 3 + x * 2 + 0] + pixels[y * 2 * width * 3 + x * 2 + 3] +
+                                           pixels[(y * 2 + 1) * width * 3 + x * 2 + 0] + pixels[(y * 2 + 1) * width * 3 + x * 2 + 3]) / 4;
+            half[y * halfWidth * 3 + x + 1] = (pixels[y * 2 * width * 3 + x * 2 + 1] + pixels[y * 2 * width * 3 + x * 2 + 4] +
+                                           pixels[(y * 2 + 1) * width * 3 + x * 2 + 1] + pixels[(y * 2 + 1) * width * 3 + x * 2 + 4]) / 4;
+            half[y * halfWidth * 3 + x + 2] = (pixels[y * 2 * width * 3 + x * 2 + 2] + pixels[y * 2 * width * 3 + x * 2 + 5] +
+                                           pixels[(y * 2 + 1) * width * 3 + x * 2 + 2] + pixels[(y * 2 + 1) * width * 3 + x * 2 + 5]) / 4;
         }
     }
     DAT_11b07530(pixels, half, halfHeight * halfWidth * 3);
