@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 57.804,
+  "fuzzy_match_percent": 57.8073,
   "total_code": "1835281",
   "matched_code": "593377",
   "matched_code_percent": 32.3317,
@@ -25813,7 +25813,7 @@
   {
    "name": "app/texture_load_iti",
    "measures": {
-    "fuzzy_match_percent": 95.9475,
+    "fuzzy_match_percent": 97.6313,
     "total_code": "3491",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -25838,14 +25838,14 @@
     {
      "name": ".text",
      "size": "3491",
-     "fuzzy_match_percent": 95.9475
+     "fuzzy_match_percent": 97.6313
     }
    ],
    "functions": [
     {
      "name": "?FUN_10174ce0@@YAHPBDHH@Z",
      "size": "3491",
-     "fuzzy_match_percent": 95.9475,
+     "fuzzy_match_percent": 97.6313,
      "metadata": {
       "virtual_address": "269962464"
      }

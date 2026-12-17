@@ -42,7 +42,7 @@ int FUN_10174ce0(const char *path, int flags, int reload)
     int imageWidth;     // ITI size
     int imageHeight;
     int packed;     // ITI: 1 = the pixels are stored packed (compressed)
-    int format;     // ITI: the file magic, then 0 = no alpha image, 1 = alpha image follows
+    int format;     // the file magic (ITP or ITI); for ITI then 0 = no alpha image, 1 = alpha image follows
     int hasAlpha;
     unsigned char *rgb;
     unsigned char *alpha;
@@ -112,8 +112,8 @@ int FUN_10174ce0(const char *path, int flags, int reload)
     }
     if (stage != 0)
     {
-        file.Read(&width, 1, 4);   // the magic; width reads over it below
-        if (width == ITP_MAGIC_RGB555)
+        file.Read(&format, 1, 4);   // the magic
+        if (format == ITP_MAGIC_RGB555)
         {
             file.Read(&width, 1, 4);
             file.Read(&height, 1, 4);
@@ -168,7 +168,7 @@ int FUN_10174ce0(const char *path, int flags, int reload)
                 DAT_11b1ba40(alpha);
             return -1;
         }
-        if (width == ITP_MAGIC_PALETTE)
+        if (format == ITP_MAGIC_PALETTE)
         {
             file.Read(&width, 1, 4);
             file.Read(&height, 1, 4);

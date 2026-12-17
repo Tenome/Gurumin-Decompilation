@@ -1811,3 +1811,10 @@ from the compiler. Seven scratch matches applied:
   in that arm (`mov eax, [hurtLevel]; cmp eax, zero; mov [lastHitLevel], zero; jle`). Bytes unchanged.
 - Costume loader: the `DAT_10c655f0 = 0` after `costume = 0` stores the costume register (esi) in the original;
   every spelling (`DAT = costume = 0`, `costume = 0; DAT = costume`, unsigned, a helper) folds to a constant store.
+
+### Lane N1 (batch 507)
+
+- Texture_LoadIti FUN_10174ce0: the ITP magic is read into `format` (the variable that later holds the ITI format)
+  instead of `width`, and both ITP magic tests read it: 142 -> 83 differing bytes; a separate `magic` local adds a slot.
+- Map17_UpdateMoleGame, Enemy_HoverAndCallStrike, Node::SplitIntoCells, Regions_Build: no lever (open.tsv notes); all
+  FUN_ callees as C++ moved nothing in these five units.
