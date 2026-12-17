@@ -1910,3 +1910,10 @@ from the compiler. Seven scratch matches applied:
 - FUN_100451c0 (route_carrier): its four address-taken outs conflict with every float temporary because the callee
   FUN_1002f320 is compiled elsewhere; with the callee body in the same unit the frame becomes the original's 0xa8
   (816 -> 708 diffs). A unit-structure question, not applied.
+
+### Fable round 10, Playback::Advance (batch 517)
+
+- Playback::Advance 0x1016a480 matched: no `step` or `rewound` locals (the speed cast written in each direction),
+  both end checks as one if/else chain, the hold and follow arms written out, and the reverse stop as
+  `if (speed < 0 && ...) {...} else if (speed > 0 && ...) {...}` with the same four statements in each arm (two
+  different conditions, each with its own body).

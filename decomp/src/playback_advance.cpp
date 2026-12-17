@@ -72,21 +72,18 @@ int Playback::Advance()
             }
         }
     }
-    float step = (float)m_0bf0[current];
     if (m_0024 == 0)
     {
-        m_0004 = step * m_0008 + m_0004;
+        m_0004 = (float)m_0bf0[current] * m_0008 + m_0004;
         frame = (int)m_0004;
         if (m_0bf0[current] < 0 && frame < m_052c[current])
         {
             if (m_0e30[current] != -1)
             {
                 m_0bec = 0;
-                int rewound = frame;
-                rewound -= m_0bf0[current];
-                frame = rewound;
+                frame = frame - m_0bf0[current];
+                m_0004 = (float)frame;
                 layer = -1;
-                m_0004 = (float)rewound;
                 Playback *saved = DAT_1101d880;
                 DAT_1101d880 = 0;
                 Play(m_0e30[current], 0, PLAYBACK_CHAIN_BLEND_FRAMES, 1.0f);
@@ -100,7 +97,7 @@ int Playback::Advance()
                 frame = m_052c[current];
                 m_0024 = 1;
                 m_0004 = (float)frame;
-                m_0bec = m_09ac[current];
+                m_0bec = m_09ac[layer];
             }
             else
             {
@@ -112,12 +109,11 @@ int Playback::Advance()
                 }
                 else
                 {
-                    current = m_076c[current];
-                    layer = current;
-                    int first = m_02ec[current];
-                    frame = first;
-                    m_0004 = (float)first;
-                    m_0bec = m_09ac[current];
+                    layer = m_076c[current];
+                    current = layer;
+                    frame = m_02ec[current];
+                    m_0004 = (float)frame;
+                    m_0bec = m_09ac[layer];
                 }
             }
         }
@@ -126,11 +122,9 @@ int Playback::Advance()
             if (m_0e30[current] != -1)
             {
                 m_0bec = 0;
-                int rewound = frame;
-                rewound -= m_0bf0[current];
-                frame = rewound;
+                frame = frame - m_0bf0[current];
+                m_0004 = (float)frame;
                 layer = -1;
-                m_0004 = (float)rewound;
                 Playback *saved = DAT_1101d880;
                 DAT_1101d880 = 0;
                 Play(m_0e30[current], 0, PLAYBACK_CHAIN_BLEND_FRAMES_END, 1.0f);
@@ -140,41 +134,44 @@ int Playback::Advance()
             int follow = m_076c[current];
             if (follow == PLAYBACK_FOLLOW_HOLD)
             {
-                int last = m_052c[layer];
+                frame = m_052c[layer];
                 m_0024 = 1;
-                frame = last;
                 m_0004 = (float)frame;
                 m_0bec = m_09ac[layer];
-                return 1;
             }
-            m_0024 = 0;
-            if (follow == PLAYBACK_FOLLOW_NONE)
+            else
             {
-                frame = frame - m_0bf0[current];
-                m_0004 = (float)frame;
-                return 1;
+                m_0024 = 0;
+                if (follow == PLAYBACK_FOLLOW_NONE)
+                {
+                    frame = frame - m_0bf0[current];
+                    m_0004 = (float)frame;
+                }
+                else
+                {
+                    layer = m_076c[current];
+                    frame = m_02ec[layer];
+                    m_0004 = (float)frame;
+                    m_0bec = m_09ac[layer];
+                }
             }
-            layer = m_076c[current];
-            frame = m_02ec[layer];
-            m_0004 = (float)frame;
-            m_0bec = m_09ac[layer];
         }
     }
     else
     {
-        m_0004 = m_0004 - step * m_0008;
+        m_0004 = m_0004 - (float)m_0bf0[current] * m_0008;
         frame = (int)m_0004;
         int speed = m_0bf0[current];
+        // Stop at the first frame: a negative speed that has run back past it, or a positive speed that has
+        // run back below it.
         if (speed < 0 && frame > m_02ec[current])
         {
-            int first = m_02ec[layer];
+            frame = m_02ec[layer];
             m_0024 = 0;
-            frame = first;
             m_0004 = (float)frame;
             m_0bec = m_09ac[layer];
-            return 1;
         }
-        if (speed > 0 && frame < m_02ec[current])
+        else if (speed > 0 && frame < m_02ec[current])
         {
             frame = m_02ec[layer];
             m_0024 = 0;
