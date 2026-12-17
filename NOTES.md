@@ -1804,3 +1804,10 @@ from the compiler. Seven scratch matches applied:
   that only adds is a steering spelling. /Ow makes UpdateWindows worse on every variant (weakens the /Ow lead).
 - DAT_10202a48 is DAT_102028e8[LOCKED_PAGE_SLOT] (same bytes); use the array form when tutorial_open.cpp or
   tutorial_page_next.cpp is next touched.
+
+### Lane M1 (batch 506)
+
+- Bs001_Update: the empty `if (DAT_1020b430[index + 1].bs001Aux.m_0004 > 0) ;` is gone; the original has no such test
+  in that arm (`mov eax, [hurtLevel]; cmp eax, zero; mov [lastHitLevel], zero; jle`). Bytes unchanged.
+- Costume loader: the `DAT_10c655f0 = 0` after `costume = 0` stores the costume register (esi) in the original;
+  every spelling (`DAT = costume = 0`, `costume = 0; DAT = costume`, unsigned, a helper) folds to a constant store.

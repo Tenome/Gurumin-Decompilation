@@ -516,8 +516,6 @@ int Bs001_Update(int index)
     else
     {
         DAT_1020b430[index + 1].bs001Aux.lastHitLevel = 0;
-        if (DAT_1020b430[index + 1].bs001Aux.m_0004 > 0)
-            ;
         if (DAT_1020b430[index].bs001.hurtLevel > 0)
             DAT_1020b430[index].bs001.hurtLevel--;
     }
