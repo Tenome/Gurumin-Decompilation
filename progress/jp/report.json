@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 57.7172,
+  "fuzzy_match_percent": 57.7109,
   "total_code": "1835281",
-  "matched_code": "593200",
-  "matched_code_percent": 32.322,
+  "matched_code": "593377",
+  "matched_code_percent": 32.3317,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1515,
-  "matched_functions": 1296,
-  "matched_functions_percent": 85.5446,
+  "matched_functions": 1297,
+  "matched_functions_percent": 85.6106,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 506,
-  "complete_units": 312,
-  "matched_rules_code": "593200",
-  "matched_rules_code_percent": 32.322,
-  "matched_rules_functions": 1296,
-  "matched_rules_functions_percent": 85.5446
+  "complete_units": 313,
+  "matched_rules_code": "593377",
+  "matched_rules_code_percent": 32.3317,
+  "matched_rules_functions": 1297,
+  "matched_rules_functions_percent": 85.6106
  },
  "units": [
   {
@@ -12477,7 +12477,7 @@
   {
    "name": "app/ime_draw",
    "measures": {
-    "fuzzy_match_percent": 98.0,
+    "fuzzy_match_percent": 58.75,
     "total_code": "313",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -12502,14 +12502,14 @@
     {
      "name": ".text",
      "size": "313",
-     "fuzzy_match_percent": 98.0
+     "fuzzy_match_percent": 58.75
     }
    ],
    "functions": [
     {
      "name": "_FUN_1015fbf0",
      "size": "313",
-     "fuzzy_match_percent": 98.0,
+     "fuzzy_match_percent": 58.75,
      "metadata": {
       "virtual_address": "269876208"
      }
@@ -30168,32 +30168,32 @@
   {
    "name": "sound3d/sound_api",
    "measures": {
-    "fuzzy_match_percent": 99.8278,
+    "fuzzy_match_percent": 100.0,
     "total_code": "4819",
-    "matched_code": "4642",
-    "matched_code_percent": 96.327,
+    "matched_code": "4819",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 34,
-    "matched_functions": 33,
-    "matched_functions_percent": 97.0588,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 34,
+    "matched_functions_percent": 100.0,
+    "complete_code": "4819",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "4642",
-    "matched_rules_code_percent": 96.327,
-    "matched_rules_functions": 33,
-    "matched_rules_functions_percent": 97.0588
+    "complete_units": 1,
+    "matched_rules_code": "4819",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 34,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "4819",
-     "fuzzy_match_percent": 99.8278
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
@@ -30328,7 +30328,7 @@
     {
      "name": "?PlaySEExtended@@YAHPBDPAM11111HHM@Z",
      "size": "177",
-     "fuzzy_match_percent": 95.3125,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268474048"
      }
@@ -30471,7 +30471,7 @@
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp_sound3d/src/sound_api.cpp"
    }
   },

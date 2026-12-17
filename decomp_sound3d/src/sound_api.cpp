@@ -209,15 +209,17 @@ int PlaySEExtended(const char *name, float *x, float *y, float *z, float *vx, fl
         return 0;
     if (!g_ready)
         return 0;
-    EnterCriticalSection(&g_seLock);
-    for (int channel = 0; channel < SE_CHANNEL_COUNT; channel++) {
-        if (!g_seChannel[channel].IsPlaying()) {
-            g_seChannel[channel].PlaySE(name, loop, x, y, z, vx, vy, vz, hasPos, volume);
-            break;
+    else {
+        EnterCriticalSection(&g_seLock);
+        for (int channel = 0; channel < SE_CHANNEL_COUNT; channel++) {
+            if (!g_seChannel[channel].IsPlaying()) {
+                g_seChannel[channel].PlaySE(name, loop, x, y, z, vx, vy, vz, hasPos, volume);
+                break;
+            }
         }
+        LeaveCriticalSection(&g_seLock);
+        return -1;
     }
-    LeaveCriticalSection(&g_seLock);
-    return -1;
 }
 
 // ISetListen: queues the 3D listener position and orientation (ten floats).

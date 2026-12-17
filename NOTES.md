@@ -1769,3 +1769,15 @@ from the compiler. Seven scratch matches applied:
   needed if one of them gets close to a match (index and pointer forms mixed in one loop).
 - J3: Scene_Reset `side = 0` before `linkBase += 2` (358 -> 215 bytes). Game_LoadData's `cmp cl, bl` residue is a
   register allocation flip (the original keeps ebx = 0 for the whole function and spills `i`).
+
+### Round BJ (batch 503)
+
+- K3: PlaySEExtended (sound3d 0x100096c0) matched with the work after the second guard written as its `else` arm
+  (`if (!g_ready) return 0; else { ... }`): the original keeps the first `xor eax, eax; ret` copy and the ready test
+  jumps back to it. Nesting, `&&` and a switch all gave the same 85 diffs.
+- K1: Ime_DrawComposition FUN_1015fbf0 passed the selected colour to the last draw when DAT_10f66bc4 != 0; the
+  original passes the composing colour (param_10). Fixed for behaviour although the diff rose from 4 to 132 bytes:
+  the wrong colour had let cl merge the copies the way the original lays them out.
+- K1/K2 walls without a source lever (open.tsv notes): DrawQuad 1 byte (address operand order), Wave_Update 4 bytes
+  (reload order after the Matrix4 destructor), Node::UpdateWorld (EH state number of a temporary), register swaps in
+  FUN_1000f360, FUN_100211a0, Route_FollowGates, scheduling in Npc_ApproachPlayer and InverseMatrix.
