@@ -1887,3 +1887,16 @@ from the compiler. Seven scratch matches applied:
   Input::ReadControls (`axis` 24 before `this` 139). Not key-order walls (block layout, instruction selection, a
   zero-web split or a loop pad): DrawQuad, Message_DrawLabels, Ime_DrawComposition, UserFolder_FindNt, FUN_10169720,
   FUN_100157b0, Npc_RaiseAlarm, RemoveOwnedBy, RegisterBuiltin, RunStatements.
+
+### Round BR and Fable round 10 (batch 515)
+
+- FUN_1000fd50 (mouse_cursor.cpp, Fable) matched: the sprite arm ends in its own `return 1;` with the arrow test a
+  plain `if` (as in the sibling FUN_100225b0), and the script-scene test sets `arrow = 0` through `else` on the mode
+  test with the DAT_1032d69c check inside the mode block.
+- Enemy_HoverAndCallStrike 0x100ade30 106 -> 38 diffs (whatslot-guided): drift ceiling through HOVSTRIKE_CEILING with
+  no `limit` local, the atan2 result in its own `bearing` local, the anchor arm reading `anchor.x`. Left: RotateZ
+  argument order, two frame slots.
+- node_world.cpp no longer breaks rule 2 (shared node_channel.h types); Node::UpdateWorld still 1 byte (EH state).
+- FUN_10034210 (move_sweep): whatslot depth 4 reaches 6 bytes only if the z-block `low` and the ceiling `limit` share
+  a slot; no source form. Npc_GreetWhenFaced: whatkey 45 -> 9 needs the switch value six references heavier. Others
+  in the band: not key-order walls (open.tsv notes).

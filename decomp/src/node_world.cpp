@@ -6,17 +6,7 @@
 
 #include "node_data.h"
 
-struct Keys
-{
-    int M_101ad350(int value, int a, int b);   // 0x101ad350 (containers.cpp MotionList::FrameAt)
-};
-
-// A plug of a node (scene_node.cpp Channel).
-struct Channel
-{
-    int pad_0000;
-    Keys keys;
-};
+#include "node_channel.h"
 
 #include "node.h"
 
@@ -37,7 +27,7 @@ int Node::UpdateWorld(const Matrix4 &parent, int frame)
     for (int i = 6; i < 8; i++)
     {
         if (plugType[i] != 0 && DAT_11b044ec == 0 && plugType[i] == 0x4ee33)
-            frame = plugs[i]->keys.M_101ad350(DAT_11b044f8, 0, 0);
+            frame = plugs[i]->keys.FrameAt(DAT_11b044f8, 0, 0);
     }
     if (frame < 0)
     {

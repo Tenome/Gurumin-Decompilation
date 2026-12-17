@@ -75,8 +75,10 @@ extern "C" int FUN_1000fd50(int x, int y)
                     arrow = 0;
                 if (DAT_104bfe6c != 0)
                     arrow = 0;
+                if (DAT_1032d69c == 0)
+                    arrow = 0;
             }
-            if (DAT_104bf8c0 != MODE_SCRIPT_SCENE || DAT_1032d69c == 0)
+            else
                 arrow = 0;
             // The game cursor sprite: a plain 32 x 32 sprite with DAT_104c0204 set, else the arrow centred on the cursor and turned
             // by `angle`, or the pointer with its top-left corner near the cursor.
@@ -84,8 +86,9 @@ extern "C" int FUN_1000fd50(int x, int y)
             {
                 DAT_118d0ba8[DAT_104b7208].DrawTinted(x, y, x + POINTER_SIZE, y + POINTER_SIZE, CELL, CELL * 2, CELL * 2, CELL * 3, 0,
                                                       1.0f, 0, 0);
+                return 1;
             }
-            else if (arrow != 0)
+            if (arrow != 0)
                 DAT_118d0ba8[DAT_104b7208].DrawTinted(x - ARROW_HALF_SIZE, y - ARROW_HALF_SIZE, x + ARROW_HALF_SIZE,
                                                       y + ARROW_HALF_SIZE, CELL, CELL * 2, CELL * 2, CELL * 3, 0, 1.0f, angle, 0);
             else

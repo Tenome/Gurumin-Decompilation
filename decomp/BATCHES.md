@@ -576,3 +576,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 512 | 84 | fable | rounds BM/BN: KeyBank::Sample(float) 1069 -> 760 diffs; 22 near-misses classified; no match; 1298 of 1515 under the rules, 32.40%, fuzzy 57.86% |
 | 513 | 85 | fable | round BO: Route_StepPatrol 1066 -> 923, Npc_Lookout 916 -> 857, DrawMesh 1087 -> 1066; no match; 1298 of 1515 under the rules, 32.40%, fuzzy 57.87% |
 | 514 | 86 | fable | rounds BP/BQ: KeyTrack::Sample twins closer (`next` local); 23 near-misses classified with the c2re tools; no match; 1298 of 1515 under the rules, 32.40%, fuzzy 57.87% |
+| 515 | 87 | fable | round BR + Fable round 10: FUN_1000fd50 matched (mouse cursor return shape); HoverAndCallStrike 106 -> 38; node_world.cpp rule 2 clean; +1 match; 1299 of 1515 under the rules, 32.43%, fuzzy 57.88% |

@@ -252,9 +252,9 @@ int Enemy_HoverAndCallStrike(int index, int variant)
             float delta = player.y - self.y;
             action = HOVSTRIKE_MOVE_SET;
             float dx = player.x - self.x;
-            delta = (float)atan2((double)dx, (double)delta);
+            float bearing = (float)atan2((double)dx, (double)delta);
             motion = HOVSTRIKE_MOTION_HOVER;
-            DAT_10db6ee8[index].targetHeading = delta + HOVSTRIKE_PI;
+            DAT_10db6ee8[index].targetHeading = bearing + HOVSTRIKE_PI;
             if (FUN_1013f880() % HOVSTRIKE_CALL_ROLL_RANGE < HOVSTRIKE_CALL_ROLL)
             {
                 if ((player - self).Length() < HOVSTRIKE_CALL_RANGE && DAT_1030b8f8[index] != 0)
@@ -355,9 +355,8 @@ int Enemy_HoverAndCallStrike(int index, int variant)
             }
             Vec4 move;
             move.Copy(DAT_10802bf8[index].step * HOVSTRIKE_DRIFT_DRAG);
-            float limit = (float)DAT_1020b430[index].hoverBase + (float)HOVSTRIKE_HIGH_HEIGHT;
-            if (move.z + self.z > limit)
-                move.z = limit - self.z;
+            if (move.z + self.z > HOVSTRIKE_CEILING(HOVSTRIKE_HIGH_HEIGHT))
+                move.z = HOVSTRIKE_CEILING(HOVSTRIKE_HIGH_HEIGHT) - self.z;
             if (DAT_1020b430[index].hoverGrounded == 0)
             {
                 if (DAT_10db9274 != 0)
@@ -371,8 +370,8 @@ int Enemy_HoverAndCallStrike(int index, int variant)
                     }
                     else
                     {
-                        move.x = DAT_10802bf8[index].position.x - self.x;
-                        move.y = DAT_10802bf8[index].position.x - self.y;
+                        move.x = anchor.x - self.x;
+                        move.y = anchor.x - self.y;
                     }
                 }
                 else
