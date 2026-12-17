@@ -62,6 +62,8 @@ repository's `.claude/skills/`. Claude Code finds them automatically.
 **Toolchain:** Visual Studio .NET 2002, cl 13.00.9466 (the exact build in APP.dll's Rich header), flags
 `/O2 /Ob1 /Op /Gy /GS /GX`. `decomp/env.bat` has the author's install path; set `GURUMIN_VC` to your `Vc7` folder.
 Experiment flags go in `GURUMIN_CFLAGS`. Later compilers (VS .NET 2003) schedule differently and will not match.
+Every file builds with these same project flags: no per-file compiler options (user ruling, 2026-12-17). A
+function that matches only with an extra flag (for example /Ow) stays open.
 
 **Inputs you supply:** the retail JP `bin\APP.dll` copied to `re/bin/APP.dll` (never modify it), and a Ghidra export
 (`re\run_ghidra_export.bat` → `re/export/APP.dll/`) for `fn.py`. Both are gitignored.

@@ -97,7 +97,7 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
 - **Early-exit shape lever (batch 509, NOTES Lane P1):** nested tests with one final return, or a chain ending in
   `!= last -> return`, moves shrink-wrapped pushes. Enemy_PlayVoice is 63 bytes off (push esi one block late),
   Enemy_SeekShaga 306. Sweep it over open functions whose only residue is callee-saved push placement.
-- **/Ow lead (pending a user decision on per-file compiler options; do not add any flag until then):** Fable's
+- **/Ow lead: closed, the user ruled out per-file flags (2026-12-17); DrawWindows stays an open near-miss.** Was: Fable's
   source changes take Game::DrawWindows 0x100094e0 to 15 differing bytes (batch 502), and with /Ow
   on game_draw_windows.cpp alone it matches. /Ow tree-wide breaks 162 matched functions, but none of the 36 matched
   functions between 0x10007ce0 and 0x1000b9f0. So that original source file may have been built with /Ow
