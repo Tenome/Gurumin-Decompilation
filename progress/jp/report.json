@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 57.7109,
+  "fuzzy_match_percent": 57.7889,
   "total_code": "1835281",
   "matched_code": "593377",
   "matched_code_percent": 32.3317,
@@ -12477,7 +12477,7 @@
   {
    "name": "app/ime_draw",
    "measures": {
-    "fuzzy_match_percent": 58.75,
+    "fuzzy_match_percent": 98.0,
     "total_code": "313",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -12502,14 +12502,14 @@
     {
      "name": ".text",
      "size": "313",
-     "fuzzy_match_percent": 58.75
+     "fuzzy_match_percent": 98.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_1015fbf0",
      "size": "313",
-     "fuzzy_match_percent": 58.75,
+     "fuzzy_match_percent": 98.0,
      "metadata": {
       "virtual_address": "269876208"
      }
@@ -17175,7 +17175,7 @@
   {
    "name": "app/neo_galaxy_update",
    "measures": {
-    "fuzzy_match_percent": 31.6216,
+    "fuzzy_match_percent": 36.7506,
     "total_code": "25232",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -17200,14 +17200,14 @@
     {
      "name": ".text",
      "size": "25232",
-     "fuzzy_match_percent": 31.6216
+     "fuzzy_match_percent": 36.7506
     }
    ],
    "functions": [
     {
      "name": "?NeoGalaxy_Update@@YAHH@Z",
      "size": "25232",
-     "fuzzy_match_percent": 31.6216,
+     "fuzzy_match_percent": 36.7506,
      "metadata": {
       "virtual_address": "269382272"
      }
@@ -28395,7 +28395,7 @@
   {
    "name": "app/zone_roamer",
    "measures": {
-    "fuzzy_match_percent": 30.6356,
+    "fuzzy_match_percent": 30.7339,
     "total_code": "12379",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -28420,14 +28420,14 @@
     {
      "name": ".text",
      "size": "12379",
-     "fuzzy_match_percent": 30.6356
+     "fuzzy_match_percent": 30.7339
     }
    ],
    "functions": [
     {
      "name": "?Npc_RoamZones@@YAHH@Z",
      "size": "12379",
-     "fuzzy_match_percent": 30.6356,
+     "fuzzy_match_percent": 30.7339,
      "metadata": {
       "virtual_address": "268738240"
      }

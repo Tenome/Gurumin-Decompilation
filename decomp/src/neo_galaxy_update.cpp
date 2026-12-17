@@ -515,7 +515,7 @@ int NeoGalaxy_Update(int index)
             DAT_10e3c78c = (float)(fade - 0xf) / 15.0f;
             return 0;
         }
-        else if (fade == 0x1e)
+        if (fade == 0x1e)
         {
             DAT_10e3c78c = 1.0f;
             FUN_10056260(GALAXY_FIRST_SLOT, GALAXY_LINE_DAMN, GALAXY_LINE_DEFEAT, "", "");

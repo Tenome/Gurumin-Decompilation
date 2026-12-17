@@ -1775,9 +1775,22 @@ from the compiler. Seven scratch matches applied:
 - K3: PlaySEExtended (sound3d 0x100096c0) matched with the work after the second guard written as its `else` arm
   (`if (!g_ready) return 0; else { ... }`): the original keeps the first `xor eax, eax; ret` copy and the ready test
   jumps back to it. Nesting, `&&` and a switch all gave the same 85 diffs.
-- K1: Ime_DrawComposition FUN_1015fbf0 passed the selected colour to the last draw when DAT_10f66bc4 != 0; the
-  original passes the composing colour (param_10). Fixed for behaviour although the diff rose from 4 to 132 bytes:
-  the wrong colour had let cl merge the copies the way the original lays them out.
+- K1: Ime_DrawComposition FUN_1015fbf0's last draw was changed to the composing colour from Ghidra's pseudocode.
+  Reverted in batch 504: in the original's bc4 != 0 path, `mov eax, [esp+0x40]` (parameter 9, selectedColour)
+  then `jmp` into the shared final draw. Ghidra's merge of the paths was misleading; check the listing, not the
+  pseudocode, before a behaviour fix.
 - K1/K2 walls without a source lever (open.tsv notes): DrawQuad 1 byte (address operand order), Wave_Update 4 bytes
   (reload order after the Matrix4 destructor), Node::UpdateWorld (EH state number of a temporary), register swaps in
   FUN_1000f360, FUN_100211a0, Route_FollowGates, scheduling in Npc_ApproachPlayer and InverseMatrix.
+
+### Round BK (batch 504)
+
+- L2/L3: 12 near-misses (RegisterBuiltin, ProjectPlanarUVs, FUN_1015f4e0, FUN_10034210, FUN_100b4300, FUN_1000cf80,
+  AppendQuad, ItemDictionary_Update, Char_RollingBall, Npc_GreetWhenFaced, Kind43_UpdateShots, Event_RunTrigger):
+  register roles, scheduling and slot order only; no source lever (open.tsv notes).
+- L1: else-after-guard sweep over every open function of decomp (178), decomp_sound3d and decomp_packs (23): each `if (...) return K;`
+  with the rest of its block wrapped in `else { }`, and each existing `else` after a returning arm removed (tools in
+  scratchpad/l1_else: scan_tails.py, elsevar.py, greedy.py). The wrap changes nothing in almost every function: only
+  Npc_RoamZones (aligned diff 1444 -> 1368) and NeoGalaxy_Update (`else` removed before `if (fade == 0x1e)`, 1673 -> 1648)
+  moved. shaga_seek, listbank ReadToken, Enemy_PlayVoice and World_HandleTouchEvent have shared return tails like PlaySEExtended,
+  but their residue is the push order of the saved registers and register roles, which no `else` placement changed.

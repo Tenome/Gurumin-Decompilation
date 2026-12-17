@@ -30,7 +30,7 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
   the root README, `decomp_en/`, `progress/en/`, `.github/`. No git stash, reset or branch switch. `git fetch` and
   `git merge --ff-only` before push. Kill processes only by PID; leave PID 13720 alone. Ask before installing.
   Commits end with "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>". Add one CRLF row to
-  `decomp/BATCHES.md` per batch (second column = round number; 75 at batch 503).
+  `decomp/BATCHES.md` per batch (second column = round number; 76 at batch 504).
 - **Line endings:** keep each file's own endings; never `sed -i` a CRLF file. Most sources are LF on disk; NOTES.md,
   BATCHES.md and HANDOFF.md are CRLF; char_move.cpp and obj_symbols.tsv are mixed. Process files as bytes. Bash
   heredocs mangle backslashes in Python strings: write scripts with the Write tool. Check that `git diff --stat`
@@ -41,7 +41,7 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
   FontRenderer::Init), 499 = 2a5def7 (round BG + Fable round 8 Map_SelectMovie, +1), 498 = f78bac4.
 - **Headline = count under the rules** (parent ruling 2026-12-16). Batch 501: 1296 of 1515, 32.32%, and the
   byte count is the same (Npc_Greet fixed with shared headers; include order matters, NOTES I1). Fuzzy 57.53%.
-- BATCHES round number: 75 at batch 503.
+- BATCHES round number: 76 at batch 504.
 - C: is nearly full: set TMP and TEMP to `scratchpad\jp_tmp` (E:) before any build, gate or lane, and put that in
   every lane brief. A C1088 "cannot flush" is that, not a lost match. Never delete anything on C:.
 - Fable owns (do not touch): node_world_ik.cpp, Game::DrawWindows, Enemy_PounceAndBreathe, Enemy_ChaseLungeAndSpit,
@@ -100,7 +100,7 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
   source changes take Game::DrawWindows 0x100094e0 to 15 differing bytes (batch 502), and with /Ow
   on game_draw_windows.cpp alone it matches. /Ow tree-wide breaks 162 matched functions, but none of the 36 matched
   functions between 0x10007ce0 and 0x1000b9f0. So that original source file may have been built with /Ow
-  (unproven). Game::UpdateWindows is the second candidate (Fable). Fable also owns TutorialBook_Open 0x1004ed60.
+  (unproven). Weaker since Fable round 9: Game::UpdateWindows is clearly worse with /Ow on every variant. Fable also owns TutorialBook_Open 0x1004ed60.
 0. **IDEAS6 linkage lead (Fable round 6; tree-wide what-if rerun in round BD: no gain, not merged):** under /GX an `extern "C"` callee counts as never throwing, so a callee's
    linkage changes the caller's stack slots. Batch 495 merged one case: FUN_1001b670 (npc_route_walk.h,
    char_proximity.cpp) declared as C++ gave Npc_GestureWithNeighbour 0x100b9150 its match (Npc_PerformTricks moved 6
