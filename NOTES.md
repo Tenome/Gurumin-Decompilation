@@ -1953,3 +1953,11 @@ from the compiler. Seven scratch matches applied:
 - DrawLightKind7/23: the original tests `havePrevious` as a dword (`test eax,eax`, `mov dword ptr [..],1`), so it is an `int`, not a `bool` (struct 74 -> 68). DrawFill: each arm sets texture stage 5 itself, as the original pushes 2 or 0 in each arm before the shared tail (88 -> 84).
 - Walls with no honest lever (open.tsv BW1/BW3 notes): World_HandleTouchEvent (ebp save placed at the respawn loop; the original shares the final return), Node::Query (whole Vec4 slots differ, frame 0x158 vs 0x15c), ShopMenu_Draw (a const-0 web hoists xor ebx), Player_StartAttack (target/const-1/DAT_104c0160 webs), Enemy_WispCaster (wisp base key must beat slot base key; the single arm keeps zero in esi).
 - Parked lead: Gimmick_Use needs Game::RegisterEvent modelled (HANDOFF lead 13).
+
+## Round BX and Fable round 10 (batch 522)
+
+- Move_SweepToWorld (FUN_10034210) matched: each map-limit block declares its own `float limit` and `float overshoot` instead of one function-wide scratch `limit`.
+- Npc_GreetWhenFaced (FUN_100b7360) matched: the wave motion goes into the existing `motion` variable instead of a separate `variant` local.
+- Texture_CreateFromPixels (FUN_10175c90) matched: the shared success tail (`DAT_10fdeb90[slot] = 1; return slot;`) is written once after both arms, each failure returns -1 in its own `else`. Lever (reverse of arm tails): when both arms end in the same statements and the keys are a few units apart, write the tail once after the if; each removed copy takes 2 x C per reference off the keys.
+- ModelBank::PrepareFrame 1823 -> 1124: `keys[nearCount]` stored with the other three arrays before `nearCount++` (removes a strength-reduced pointer), zero arm first in the light loop, length in its own local, clamp written `reach > 0`.
+- Walls (open.tsv BX notes): Enemy_SpitAndCharge (a missing 4-byte local shifts every Vec4 slot), Enemy_LeapAndClimb, SoccerGame_UpdateCpuPlayer (block layout plus const-0 key), Enemy_PodLobber, FieldItemMenu_Update, CollideProbesWithMesh.

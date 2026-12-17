@@ -31,7 +31,6 @@ int FUN_10034210(const Vec4 *start, Vec4 *step, float unusedRadius, Vec4 *normal
     int arrived = 0;
     float penetration;
     float nodeDepth;
-    float limit;   // scratch for each map-limit test below: the limit, then how far past it the sphere is
     matrix.SetIdentity();
     position.Copy(*start);
     while ((position - *start).Length() < step->Length())
@@ -89,7 +88,7 @@ int FUN_10034210(const Vec4 *start, Vec4 *step, float unusedRadius, Vec4 *normal
         int outside = 0;
         {
             float low = position.x - SWEEP_RADIUS;
-            limit = (float)DAT_10210ff0;
+            float limit = (float)DAT_10210ff0;
             if (low < limit)
             {
                 contactNormal.x = 1.0f;
@@ -99,55 +98,55 @@ int FUN_10034210(const Vec4 *start, Vec4 *step, float unusedRadius, Vec4 *normal
         }
         {
             float high = position.x + SWEEP_RADIUS;
-            limit = (float)DAT_10210ff4;
+            float limit = (float)DAT_10210ff4;
             if (high > limit)
             {
                 contactNormal.x = -1.0f;
-                limit = limit - high;
+                float overshoot = limit - high;
                 outside = 1;
-                if (penetration < limit)
-                    penetration = limit;
+                if (penetration < overshoot)
+                    penetration = overshoot;
             }
         }
         {
             float low = position.y - SWEEP_RADIUS;
-            limit = (float)DAT_10210ffc;
+            float limit = (float)DAT_10210ffc;
             if (low < limit)
             {
                 contactNormal.y = 1.0f;
-                limit = limit - low;
+                float overshoot = limit - low;
                 outside = 1;
-                if (penetration < limit)
-                    penetration = limit;
+                if (penetration < overshoot)
+                    penetration = overshoot;
             }
         }
         {
             float high = position.y + SWEEP_RADIUS;
-            limit = (float)DAT_10210ff8;
+            float limit = (float)DAT_10210ff8;
             if (high > limit)
             {
                 contactNormal.y = -1.0f;
-                limit = limit - high;
+                float overshoot = limit - high;
                 outside = 1;
-                if (penetration < limit)
-                    penetration = limit;
+                if (penetration < overshoot)
+                    penetration = overshoot;
             }
         }
         float low = position.z - SWEEP_RADIUS;
         if (low < 0.0f)
         {
             contactNormal.z = 1.0f;
-            low = -low;
+            float overshoot = -low;
             outside = 1;
-            if (penetration < low)
-                penetration = low;
+            if (penetration < overshoot)
+                penetration = overshoot;
         }
         if (position.z + SWEEP_RADIUS > SWEEP_CEILING)
         {
             contactNormal.z = -1.0f;
-            limit = SWEEP_CEILING - (position.y + SWEEP_RADIUS);
-            if (penetration < limit)
-                penetration = limit;
+            float overshoot = SWEEP_CEILING - (position.y + SWEEP_RADIUS);
+            if (penetration < overshoot)
+                penetration = overshoot;
             outside = 1;
         }
         if (outside != 0)

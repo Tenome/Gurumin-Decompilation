@@ -165,8 +165,8 @@ int ModelBank::PrepareFrame(const Matrix4 *world, const Matrix4 *view, int a3, i
                 distances[nearCount] = distance;
                 nearLights[nearCount] = i;
                 ranges[nearCount] = range;
+                keys[nearCount] = (distance + distance) / range;
                 nearCount++;
-                keys[nearCount - 1] = (distance + distance) / range;
             }
         }
         if (nearCount != 0)
@@ -175,24 +175,25 @@ int ModelBank::PrepareFrame(const Matrix4 *world, const Matrix4 *view, int a3, i
             Vec4 *entryLights = &lighting[entry * LIGHT_VECTORS];
             for (int j = 0; j < LIGHTS_PER_MODEL; j++)
             {
-                if (j < nearCount)
-                {
-                    Vec4 offset;
-                    offset.Copy(lightPos[nearLights[j]] - origin);
-                    float reach = ranges[j] - offset.Length();
-                    float falloff;
-                    if (reach <= 0.0f)
-                        falloff = 0.0f;
-                    else
-                        falloff = reach;
-                    float scale = falloff / (ranges[j] + LIGHT_RANGE_MARGIN);
-                    entryLights[j * 2].Copy(Vec3_Normalized(&offset) * scale);
-                    entryLights[j * 2 + 1].Copy(lights[nearLights[j]]->fogColour);
-                }
-                else
+                if (j >= nearCount)
                 {
                     entryLights[j * 2].Set(0, 0, 0, 0);
                     entryLights[j * 2 + 1].Set(0, 0, 0, 0);
+                }
+                else
+                {
+                    Vec4 offset;
+                    offset.Copy(lightPos[nearLights[j]] - origin);
+                    float lightDistance = offset.Length();
+                    float reach = ranges[j] - lightDistance;
+                    float falloff;
+                    if (reach > 0.0f)
+                        falloff = reach;
+                    else
+                        falloff = 0.0f;
+                    float scale = falloff / (ranges[j] + LIGHT_RANGE_MARGIN);
+                    entryLights[j * 2].Copy(Vec3_Normalized(&offset) * scale);
+                    entryLights[j * 2 + 1].Copy(lights[nearLights[j]]->fogColour);
                 }
             }
             for (int j = 0; j < (nearCount > LIGHTS_PER_SPARE_ENTRY - 1 ? LIGHTS_PER_SPARE_ENTRY : nearCount); j++)

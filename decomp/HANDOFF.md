@@ -30,7 +30,7 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
   the root README, `decomp_en/`, `progress/en/`, `.github/`. No git stash, reset or branch switch. `git fetch` and
   `git merge --ff-only` before push. Kill processes only by PID; leave PID 13720 alone. Ask before installing.
   Commits end with "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>". Add one CRLF row to
-  `decomp/BATCHES.md` per batch (second column = round number; 93 at batch 521).
+  `decomp/BATCHES.md` per batch (second column = round number; 94 at batch 522).
 - **Line endings:** keep each file's own endings; never `sed -i` a CRLF file. Most sources are LF on disk; NOTES.md,
   BATCHES.md and HANDOFF.md are CRLF; char_move.cpp and obj_symbols.tsv are mixed. Process files as bytes. Bash
   heredocs mangle backslashes in Python strings: write scripts with the Write tool. Check that `git diff --stat`
@@ -41,7 +41,7 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
   FontRenderer::Init), 499 = 2a5def7 (round BG + Fable round 8 Map_SelectMovie, +1), 498 = f78bac4.
 - **Headline = count under the rules** (parent ruling 2026-12-16). Batch 501: 1296 of 1515, 32.32%, and the
   byte count is the same (Npc_Greet fixed with shared headers; include order matters, NOTES I1). Fuzzy 57.53%.
-- BATCHES round number: 93 at batch 521.
+- BATCHES round number: 94 at batch 522.
 - C: is nearly full: set TMP and TEMP to `scratchpad\jp_tmp` (E:) before any build, gate or lane, and put that in
   every lane brief. A C1088 "cannot flush" is that, not a lost match. Never delete anything on C:.
 - Fable owns (do not touch): node_world_ik.cpp, Game::DrawWindows, Enemy_PounceAndBreathe, Enemy_ChaseLungeAndSpit,
@@ -164,6 +164,10 @@ own: a new session needs nothing else from earlier conversations. Rewrite it at 
    walls turn out to depend on it (risk to the matched app_0003 functions).
 
 ## Levers that matched before (try on any near-miss)
+Shared tail written once (Fable round 10, Texture_CreateFromPixels): when both arms of an if end in the same statements
+and the keys are a few units apart, write the tail once after the if (the reverse of the arm-tail lever). Block-scoped
+locals per block instead of one function-wide scratch (Move_SweepToWorld); reuse an existing variable instead of a new
+local when the original has no extra slot (Npc_GreetWhenFaced).
 Script flags through the inline `Game::TestScriptFlag` (game_script_flag.h); reads placed before stores in the
 original's load order; variable identity; first-reference order for x87 operands; inline helpers with two returns
 (PackedWeapon, key_prompt.h FUN_1000d620); callee order in one file; a member read once into a local; a code

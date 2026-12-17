@@ -37,17 +37,19 @@ extern "C" int FUN_10175c90(const char *name, int width, int height, const unsig
             {
                 strcpy(DAT_10ffe5f8[slot], name);
                 DAT_11b1ba40(white);
-                DAT_10fdeb90[slot] = 1;
-                return slot;
             }
-            DAT_11b1ba40(white);
+            else
+            {
+                DAT_11b1ba40(white);
+                return -1;
+            }
         }
         else if (DAT_118d0ba8[slot].Create(width, height, pixels, alpha, flags))
-        {
             strcpy(DAT_10ffe5f8[slot], name);
-            DAT_10fdeb90[slot] = 1;
-            return slot;
-        }
+        else
+            return -1;
+        DAT_10fdeb90[slot] = 1;
+        return slot;
     }
     return -1;
 }

@@ -178,8 +178,8 @@ int FUN_100b7360(int index)
             DAT_1020b430[index].greetPending = 1;
         if (layer < GREET_FIRST_WAVE_MOTION || layer > GREET_LAST_WAVE_MOTION)
         {
-            int variant = FUN_1013f880() % GREET_WAVE_VARIANTS;
-            DAT_10db6ee8[index].PlayMotion(variant + GREET_FIRST_WAVE_MOTION, 1, 0, GREET_WAVE_SPEED);
+            motion = FUN_1013f880() % GREET_WAVE_VARIANTS + GREET_FIRST_WAVE_MOTION;
+            DAT_10db6ee8[index].PlayMotion(motion, 1, 0, GREET_WAVE_SPEED);
             motion = -1;
             Matrix4 matrix;
             Vec4 self;
