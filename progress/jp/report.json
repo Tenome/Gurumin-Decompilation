@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 57.8693,
+  "fuzzy_match_percent": 57.8688,
   "total_code": "1835281",
   "matched_code": "594545",
   "matched_code_percent": 32.3953,
@@ -26695,7 +26695,7 @@
   {
    "name": "app/vec4",
    "measures": {
-    "fuzzy_match_percent": 79.8609,
+    "fuzzy_match_percent": 79.8026,
     "total_code": "17039",
     "matched_code": "11242",
     "matched_code_percent": 65.9781,
@@ -26720,7 +26720,7 @@
     {
      "name": ".text",
      "size": "17039",
-     "fuzzy_match_percent": 79.8609
+     "fuzzy_match_percent": 79.8026
     }
    ],
    "functions": [
@@ -26991,7 +26991,7 @@
     {
      "name": "?Sample@KeyTrack@@QAEHHPAM000H@Z",
      "size": "1082",
-     "fuzzy_match_percent": 22.3346,
+     "fuzzy_match_percent": 21.4154,
      "metadata": {
       "virtual_address": "270204416"
      }

@@ -1875,3 +1875,15 @@ from the compiler. Seven scratch matches applied:
   (constant registers set through a SetShaderVector helper); left: stack slot order of tint/side/params.
 - DrawLightKind22: a running `nextVertex` pointer helps only with `other[-1]` written for `vertex` (steering), not kept.
 - QueueDraw/QueueDrawFading, DrawQuad (1 byte SIB order), DrawFillAlt, Upload, RunStatements: no lever.
+
+### Rounds BP and BQ (batch 514)
+
+- KeyTrack::Sample(float) 0x101b0240 and KeyTrack::Sample 0x101afe00: `int next = i + 1;` for the spline clamps
+  (57 -> 55 and 67 -> 57 side-by-side lines). Left: the `i == count` copy-last tail stays inline in the original
+  (the hold test jumps back to it); cl keeps the hold copy instead.
+- Round BQ ran whatkey/whatslot/webs on the 15 closest functions (struct distance 0-5: registers or slots only).
+  Single key moves that give 0 diffs, with no honest source found yet: Region_WaveVertex 0x100211a0 (`flip`, key 71,
+  after the points[point] address web, key 40), face change 0x1000f360 (`index` 24 before `frame` 25),
+  Input::ReadControls (`axis` 24 before `this` 139). Not key-order walls (block layout, instruction selection, a
+  zero-web split or a loop pad): DrawQuad, Message_DrawLabels, Ime_DrawComposition, UserFolder_FindNt, FUN_10169720,
+  FUN_100157b0, Npc_RaiseAlarm, RemoveOwnedBy, RegisterBuiltin, RunStatements.

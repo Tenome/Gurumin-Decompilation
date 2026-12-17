@@ -835,16 +835,17 @@ int KeyTrack::Sample(int frame, float *x, float *y, float *z, float *w, int rota
         // Spline through keys i - 2 .. i + 1, clamped to the first and last key. The blend factor is written inside
         // each call (cl 13.00 evaluates it once, after the key indices); a separate `t` statement makes it convert
         // `offset` before the linear/spline branch instead.
+int next = i + 1;
 #define SPLINE_T ((float)offset / (float)span)
         *x = this->Spline(SPLINE_T,
                     values[AT_LEAST_FIRST(i - 1 - 1)].x, values[AT_LEAST_FIRST(i - 1)].x, values[AT_MOST_LAST(i, count - 1)].x,
-                    values[AT_MOST_LAST(i + 1, count - 1)].x);
+                    values[AT_MOST_LAST(next, count - 1)].x);
         *y = this->Spline(SPLINE_T, values[AT_LEAST_FIRST(i - 1 - 1)].y, values[AT_LEAST_FIRST(i - 1)].y, values[AT_MOST_LAST(i, count - 1)].y,
-                    values[AT_MOST_LAST(i + 1, count - 1)].y);
+                    values[AT_MOST_LAST(next, count - 1)].y);
         *z = this->Spline(SPLINE_T, values[AT_LEAST_FIRST(i - 1 - 1)].z, values[AT_LEAST_FIRST(i - 1)].z, values[AT_MOST_LAST(i, count - 1)].z,
-                    values[AT_MOST_LAST(i + 1, count - 1)].z);
+                    values[AT_MOST_LAST(next, count - 1)].z);
         *w = this->Spline(SPLINE_T, values[AT_LEAST_FIRST(i - 1 - 1)].w, values[AT_LEAST_FIRST(i - 1)].w, values[AT_MOST_LAST(i, count - 1)].w,
-                    values[AT_MOST_LAST(i + 1, count - 1)].w);
+                    values[AT_MOST_LAST(next, count - 1)].w);
 #undef SPLINE_T
     }
     return 1;
@@ -929,16 +930,17 @@ int KeyTrack::Sample(float frame, float *x, float *y, float *z, float *w, int ro
         // Spline through keys i - 2 .. i + 1, clamped to the first and last key. The blend factor is written inside
         // each call (cl 13.00 evaluates it once, after the key indices); a separate `t` statement makes it convert
         // `offset` before the linear/spline branch instead.
+int next = i + 1;
 #define SPLINE_T (offset / span)
         *x = this->Spline(SPLINE_T,
                     values[AT_LEAST_FIRST(i - 1 - 1)].x, values[AT_LEAST_FIRST(i - 1)].x, values[AT_MOST_LAST(i, count - 1)].x,
-                    values[AT_MOST_LAST(i + 1, count - 1)].x);
+                    values[AT_MOST_LAST(next, count - 1)].x);
         *y = this->Spline(SPLINE_T, values[AT_LEAST_FIRST(i - 1 - 1)].y, values[AT_LEAST_FIRST(i - 1)].y, values[AT_MOST_LAST(i, count - 1)].y,
-                    values[AT_MOST_LAST(i + 1, count - 1)].y);
+                    values[AT_MOST_LAST(next, count - 1)].y);
         *z = this->Spline(SPLINE_T, values[AT_LEAST_FIRST(i - 1 - 1)].z, values[AT_LEAST_FIRST(i - 1)].z, values[AT_MOST_LAST(i, count - 1)].z,
-                    values[AT_MOST_LAST(i + 1, count - 1)].z);
+                    values[AT_MOST_LAST(next, count - 1)].z);
         *w = this->Spline(SPLINE_T, values[AT_LEAST_FIRST(i - 1 - 1)].w, values[AT_LEAST_FIRST(i - 1)].w, values[AT_MOST_LAST(i, count - 1)].w,
-                    values[AT_MOST_LAST(i + 1, count - 1)].w);
+                    values[AT_MOST_LAST(next, count - 1)].w);
 #undef SPLINE_T
     }
     return 1;

@@ -575,3 +575,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 511 | 83 | fable | Fable round 10: Enemy_PlayVoice matched (push placement rule, one way out for esi); +1 match; 1298 of 1515 under the rules, 32.40%, fuzzy 57.86% |
 | 512 | 84 | fable | rounds BM/BN: KeyBank::Sample(float) 1069 -> 760 diffs; 22 near-misses classified; no match; 1298 of 1515 under the rules, 32.40%, fuzzy 57.86% |
 | 513 | 85 | fable | round BO: Route_StepPatrol 1066 -> 923, Npc_Lookout 916 -> 857, DrawMesh 1087 -> 1066; no match; 1298 of 1515 under the rules, 32.40%, fuzzy 57.87% |
+| 514 | 86 | fable | rounds BP/BQ: KeyTrack::Sample twins closer (`next` local); 23 near-misses classified with the c2re tools; no match; 1298 of 1515 under the rules, 32.40%, fuzzy 57.87% |
