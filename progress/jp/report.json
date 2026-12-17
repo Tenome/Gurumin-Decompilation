@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 57.8084,
+  "fuzzy_match_percent": 57.8274,
   "total_code": "1835281",
   "matched_code": "593377",
   "matched_code_percent": 32.3317,
@@ -9413,7 +9413,7 @@
   {
    "name": "app/enemy_voice",
    "measures": {
-    "fuzzy_match_percent": 70.0342,
+    "fuzzy_match_percent": 94.6062,
     "total_code": "1168",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -9438,14 +9438,14 @@
     {
      "name": ".text",
      "size": "1168",
-     "fuzzy_match_percent": 70.0342
+     "fuzzy_match_percent": 94.6062
     }
    ],
    "functions": [
     {
      "name": "_FUN_100b9bb0",
      "size": "1168",
-     "fuzzy_match_percent": 70.0342,
+     "fuzzy_match_percent": 94.6062,
      "metadata": {
       "virtual_address": "269196208"
      }
@@ -23685,7 +23685,7 @@
   {
    "name": "app/shaga_seek",
    "measures": {
-    "fuzzy_match_percent": 59.5395,
+    "fuzzy_match_percent": 66.4474,
     "total_code": "906",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -23710,14 +23710,14 @@
     {
      "name": ".text",
      "size": "906",
-     "fuzzy_match_percent": 59.5395
+     "fuzzy_match_percent": 66.4474
     }
    ],
    "functions": [
     {
      "name": "_FUN_100d2110",
      "size": "906",
-     "fuzzy_match_percent": 59.5395,
+     "fuzzy_match_percent": 66.4474,
      "metadata": {
       "virtual_address": "269295888"
      }

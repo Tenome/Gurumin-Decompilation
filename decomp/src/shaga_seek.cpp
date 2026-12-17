@@ -59,95 +59,89 @@ extern "C" int FUN_100d2110(int index)
     if (DAT_102550e0[index] != 0)
         return 0;
     Enemy_StalkAndClaw(index, 0);
-    if (DAT_104c0380 % SHAGA_SEEK_PERIOD != index % SHAGA_SEEK_PERIOD)
-        return 0;
-    if (DAT_1020b430[index].state >= SHAGA_SEEK_MAX_STEP)
-        return 0;
-
-
-    ShagaCandidate candidates[SHAGA_CANDIDATE_LIMIT + 1];
-    int count = 0;
-    for (int slot = 0;
-         slot < SHAGA_SLOT_COUNT; slot++)
+    if (DAT_104c0380 % SHAGA_SEEK_PERIOD == index % SHAGA_SEEK_PERIOD && DAT_1020b430[index].state < SHAGA_SEEK_MAX_STEP)
     {
-        if (DAT_10446e00[slot] == 0)
-            continue;
-        if (DAT_1021d018[slot] <= SHAGA_TIMER_MIN || DAT_1021d018[slot] >= 0)
-            continue;
-        int kind = DAT_1042db08[slot];
-        if (kind <= -1 || kind == SHAGA_KIND_SKIP_A || kind == SHAGA_KIND_SKIP_B || kind == SHAGA_KIND_SKIP_C ||
-            kind == SHAGA_KIND_SKIP_D)
-            continue;
-        candidates[count].partner = SHAGA_NO_PARTNER;
-        if (kind / SHAGA_PAIR_BASE != 0)
+        ShagaCandidate candidates[SHAGA_CANDIDATE_LIMIT + 1];
+        int count = 0;
+        for (int slot = 0; slot < SHAGA_SLOT_COUNT; slot++)
         {
-            for (int other = 0; other < SHAGA_SLOT_COUNT; other++)
+            if (DAT_10446e00[slot] == 0)
+                continue;
+            if (DAT_1021d018[slot] <= SHAGA_TIMER_MIN || DAT_1021d018[slot] >= 0)
+                continue;
+            int kind = DAT_1042db08[slot];
+            if (kind <= -1 || kind == SHAGA_KIND_SKIP_A || kind == SHAGA_KIND_SKIP_B || kind == SHAGA_KIND_SKIP_C ||
+                kind == SHAGA_KIND_SKIP_D)
+                continue;
+            candidates[count].partner = SHAGA_NO_PARTNER;
+            if (kind / SHAGA_PAIR_BASE != 0)
             {
-                // The original tests the address of the node row, so this part of the test always passes.
-                if (DAT_1021bdf8[other] != 0 && DAT_1021d018[other] > SHAGA_TIMER_MIN &&
-                    DAT_1042db08[other] == kind % SHAGA_PAIR_BASE && DAT_1021d018[other] < 0 &&
-                    DAT_1042db08[other] > -1 && other != slot)
+                for (int other = 0; other < SHAGA_SLOT_COUNT; other++)
                 {
-                    candidates[count].target = other;
-                    candidates[count].partner = slot;
-                    count++;
-                    break;
+                    // The original tests the address of the node row, so this part of the test always passes.
+                    if (DAT_1021bdf8[other] != 0 && DAT_1021d018[other] > SHAGA_TIMER_MIN &&
+                        DAT_1042db08[other] == kind % SHAGA_PAIR_BASE && DAT_1021d018[other] < 0 &&
+                        DAT_1042db08[other] > -1 && other != slot)
+                    {
+                        candidates[count].target = other;
+                        candidates[count].partner = slot;
+                        count++;
+                        break;
+                    }
                 }
             }
+            else
+            {
+                candidates[count].target = slot;
+                count++;
+            }
+            if (count > SHAGA_CANDIDATE_LIMIT)
+                break;
         }
-        else
+        if (count != 0)
         {
-            candidates[count].target = slot;
-            count++;
+            int pick = FUN_1013f880() % count;
+            Vec4 eye;
+            Vec4 goal;
+            Vec4 hit;
+            eye.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
+            eye.z += SHAGA_EYE_HEIGHT;
+            int partner = candidates[pick].partner;
+            if (partner > -1)
+                goal.Copy(DAT_10446e00[partner]->worldMatrix.GetTranslation());
+            else
+                goal.Copy(DAT_10446e00[candidates[pick].target]->worldMatrix.GetTranslation());
+            goal.z += SHAGA_TARGET_HEIGHT;
+            if (DAT_10255f08 != 0 && DAT_10255f08->Collide(0, SHAGA_SIGHT_MASK, &eye, &goal, &hit) == 0)
+            {
+                if (partner > -1)
+                    DAT_1020b430[index].range = (DAT_1042db08[partner] % SHAGA_PAIR_BASE + SHAGA_PARTNER_CODE_BASE) * SHAGA_PAIR_BASE + partner;
+                else
+                    DAT_1020b430[index].range = SHAGA_NO_PARTNER;
+                int target = candidates[pick].target;
+                DAT_1020b430[index].talk = DAT_1042db08[target] % SHAGA_PAIR_BASE * SHAGA_PAIR_BASE + target;
+                if (DAT_1020b430[index].range > -1)
+                    DAT_1021bdf8[index][3] = DAT_10446e00[partner];
+                DAT_1021bdf8[index][2] = DAT_10446e00[target];
+
+                DAT_10daaae8[index].kind = CHAR_KIND_SHAGA_SEEKER;
+                for (int speed = 0; speed < 4; speed++)
+                    DAT_10255160[index][speed] = 0;
+                for (int word = 0; word < 0x10; word++)
+                {
+                    if (word != 2 && word != 3)
+                        DAT_1020b430[index].words[word] = 0;
+                }
+                for (int node = 0; node < 9; node++)
+                {
+                    if (node != 2 && node != 3)
+                        DAT_1021bdf8[index][node] = 0;
+                }
+                DAT_10802bf8[index].position.Fill(0.0f);
+                DAT_10802bf8[index].step.Fill(0.0f);
+                DAT_10255a88[index] = 1;
+            }
         }
-        if (count > SHAGA_CANDIDATE_LIMIT)
-            break;
     }
-    if (count == 0)
-        return 0;
-
-    int pick = FUN_1013f880() % count;
-    Vec4 eye;
-    Vec4 goal;
-    Vec4 hit;
-    eye.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
-    eye.z += SHAGA_EYE_HEIGHT;
-    int partner = candidates[pick].partner;
-    if (partner > -1)
-        goal.Copy(DAT_10446e00[partner]->worldMatrix.GetTranslation());
-    else
-        goal.Copy(DAT_10446e00[candidates[pick].target]->worldMatrix.GetTranslation());
-    goal.z += SHAGA_TARGET_HEIGHT;
-    if (DAT_10255f08 == 0)
-        return 0;
-    if (DAT_10255f08->Collide(0, SHAGA_SIGHT_MASK, &eye, &goal, &hit) != 0)
-        return 0;
-
-    if (partner > -1)
-        DAT_1020b430[index].range = (DAT_1042db08[partner] % SHAGA_PAIR_BASE + SHAGA_PARTNER_CODE_BASE) * SHAGA_PAIR_BASE + partner;
-    else
-        DAT_1020b430[index].range = SHAGA_NO_PARTNER;
-    int target = candidates[pick].target;
-    DAT_1020b430[index].talk = DAT_1042db08[target] % SHAGA_PAIR_BASE * SHAGA_PAIR_BASE + target;
-    if (DAT_1020b430[index].range > -1)
-        DAT_1021bdf8[index][3] = DAT_10446e00[partner];
-    DAT_1021bdf8[index][2] = DAT_10446e00[target];
-
-    DAT_10daaae8[index].kind = CHAR_KIND_SHAGA_SEEKER;
-    for (int speed = 0; speed < 4; speed++)
-        DAT_10255160[index][speed] = 0;
-    for (int word = 0; word < 0x10; word++)
-    {
-        if (word != 2 && word != 3)
-            DAT_1020b430[index].words[word] = 0;
-    }
-    for (int node = 0; node < 9; node++)
-    {
-        if (node != 2 && node != 3)
-            DAT_1021bdf8[index][node] = 0;
-    }
-    DAT_10802bf8[index].position.Fill(0.0f);
-    DAT_10802bf8[index].step.Fill(0.0f);
-    DAT_10255a88[index] = 1;
     return 0;
 }

@@ -33,10 +33,10 @@ extern "C" int FUN_100b9bb0(int index, int sound, int reset, int limited)
         slot = 1;
     else if (DAT_10daaae8[index].kind == 0x3f)
         slot = 9;
-    else if (DAT_10daaae8[index].kind == 0x43)
-        slot = 15;
+    else if (DAT_10daaae8[index].kind != 0x43)
+    return 0;
     else
-        return 0;
+    slot = 15;
     if (reset != 0)
     {
         if (DAT_10daaae8[index].kind == 0x69)

@@ -1828,3 +1828,11 @@ from the compiler. Seven scratch matches applied:
 - FUN_10011520 (action_select.cpp): state/step read as the globals directly, the locked test first (struct 31 -> 24).
 - O1 (Texture_CreateFromPixels, Node::CollideModel, Node::Query FUN_101a1640, Camera_TrackPathFrame) and area_zone,
   script_operators: register-allocation or zero-register walls, no lever (open.tsv notes).
+
+### Lane P1 (batch 509)
+
+- Shrink-wrapped pushes follow the shape of the early exits. Enemy_SeekShaga FUN_100d2110: the body under one
+  `if (frame % 50 == index % 50 && state < 3)` with nested tests and a single final `return 0` stages the pushes as
+  the original (369 -> 306 bytes; left: the pair arm's `inc ebx` cross-jumped). Enemy_PlayVoice FUN_100b9bb0: the
+  kind chain ends `else if (kind != 0x43) return 0; else slot = 15;` (350 -> 63 bytes; left: push esi one block
+  late). Not yet tried on other open functions.
