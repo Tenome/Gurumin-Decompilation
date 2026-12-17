@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 57.8764,
+  "fuzzy_match_percent": 57.8768,
   "total_code": "1835281",
   "matched_code": "595098",
   "matched_code_percent": 32.4254,
@@ -25005,7 +25005,7 @@
   {
    "name": "app/text_draw",
    "measures": {
-    "fuzzy_match_percent": 68.5227,
+    "fuzzy_match_percent": 68.8636,
     "total_code": "1758",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -25030,14 +25030,14 @@
     {
      "name": ".text",
      "size": "1758",
-     "fuzzy_match_percent": 68.5227
+     "fuzzy_match_percent": 68.8636
     }
    ],
    "functions": [
     {
      "name": "?DrawTextA@FontRenderer@@QAEHHHPBDHMMM@Z",
      "size": "1758",
-     "fuzzy_match_percent": 68.5227,
+     "fuzzy_match_percent": 68.8636,
      "metadata": {
       "virtual_address": "269812208"
      }

@@ -1900,3 +1900,13 @@ from the compiler. Seven scratch matches applied:
 - FUN_10034210 (move_sweep): whatslot depth 4 reaches 6 bytes only if the z-block `low` and the ceiling `limit` share
   a slot; no source form. Npc_GreetWhenFaced: whatkey 45 -> 9 needs the switch value six references heavier. Others
   in the band: not key-order walls (open.tsv notes).
+
+### Round BS (batch 516)
+
+- FontRenderer::DrawText 0x101501f0 554 -> 548 (textHeight declared before textWidth). The rest of the struct 12-22
+  band (Npc_PerformTricks, FUN_1019b280, Regions_Update, AssignValue, ShadeWaveCopy, Node::Collide, CastSegment,
+  Char_RollingBall, Kind43_UpdateShots, HoverAndShoot, KeyBank::Sample(int), FUN_10062e70, FUN_10044b10,
+  ClearMarkers_Create, FUN_10051190): no key or slot move reaches 0 (open.tsv notes).
+- FUN_100451c0 (route_carrier): its four address-taken outs conflict with every float temporary because the callee
+  FUN_1002f320 is compiled elsewhere; with the callee body in the same unit the frame becomes the original's 0xa8
+  (816 -> 708 diffs). A unit-structure question, not applied.

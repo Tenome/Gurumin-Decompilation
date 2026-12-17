@@ -65,8 +65,8 @@ int FontRenderer::DrawText(int x, int y, const char *text, int colour, float dep
         DAT_118d0ba8[textures[slot]].Write16(0, 0, widths[slot] + TEXT_END_PADDING, extent.cy, TEXT_TEXTURE_PITCH,
                                              buffers[slot]);
     drawnWindows:
-        float textWidth = (float)widths[slot];
         float textHeight = (float)heights[slot];
+        float textWidth = (float)widths[slot];
         DAT_118d0ba8[textures[slot]].DrawTinted(
             x, y, (int)(textWidth * scale + (float)x), (int)(textHeight * scale + (float)y), 0, 0,
             textWidth / TEXT_TEXTURE_WIDTH, textHeight / TEXT_TEXTURE_HEIGHT, depth, alpha, 0, 0);
@@ -95,8 +95,8 @@ int FontRenderer::DrawText(int x, int y, const char *text, int colour, float dep
         DAT_118d0ba8[textures[slot]].Write16(0, 0, widths[slot] + TEXT_END_PADDING, BITMAP_FONT_LINE_HEIGHT,
                                              TEXT_TEXTURE_PITCH, buffers[slot]);
     drawnFont:
-        float textWidth = (float)widths[slot];
         float textHeight = (float)heights[slot];
+        float textWidth = (float)widths[slot];
         DAT_118d0ba8[textures[slot]].DrawTinted(
             x, y, (int)(textWidth * scale + (float)x), (int)(textHeight * scale + (float)y),
             TEXEL_CENTRE / TEXT_TEXTURE_WIDTH, TEXEL_CENTRE / TEXT_TEXTURE_HEIGHT,
