@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 58.0127,
+  "fuzzy_match_percent": 58.0215,
   "total_code": "1835281",
   "matched_code": "600595",
   "matched_code_percent": 32.725,
@@ -8061,7 +8061,7 @@
   {
    "name": "app/enemy_chase_hop",
    "measures": {
-    "fuzzy_match_percent": 28.2035,
+    "fuzzy_match_percent": 33.2601,
     "total_code": "3186",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -8086,14 +8086,14 @@
     {
      "name": ".text",
      "size": "3186",
-     "fuzzy_match_percent": 28.2035
+     "fuzzy_match_percent": 33.2601
     }
    ],
    "functions": [
     {
      "name": "_FUN_100bcce0",
      "size": "3186",
-     "fuzzy_match_percent": 28.2035,
+     "fuzzy_match_percent": 33.2601,
      "metadata": {
       "virtual_address": "269208800"
      }

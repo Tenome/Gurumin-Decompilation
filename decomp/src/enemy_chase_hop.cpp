@@ -97,15 +97,10 @@ extern "C" int FUN_100bcce0(int index, int model, Vec4 *target, Vec4 *self)
         DAT_11b002c0 = DAT_10db6ee8[model].collisionFilter;
         offset.z = CHASE_GROUND_LIFT;
         if (FUN_10024750(model, &ground, CHASE_GROUND_DEPTH, 0, &offset, 1, 0) == 0)
-        {
             DAT_1020b430[index].airborne = 1;
-            DAT_11b002c0 = 0;
-        }
         else
-        {
             DAT_1020b430[index].airborne = 0;
-            DAT_11b002c0 = 0;
-        }
+        DAT_11b002c0 = 0;
     }
     Vec4 eye;
     Vec4 targetEye;

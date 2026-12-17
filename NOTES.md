@@ -1961,3 +1961,8 @@ from the compiler. Seven scratch matches applied:
 - Texture_CreateFromPixels (FUN_10175c90) matched: the shared success tail (`DAT_10fdeb90[slot] = 1; return slot;`) is written once after both arms, each failure returns -1 in its own `else`. Lever (reverse of arm tails): when both arms end in the same statements and the keys are a few units apart, write the tail once after the if; each removed copy takes 2 x C per reference off the keys.
 - ModelBank::PrepareFrame 1823 -> 1124: `keys[nearCount]` stored with the other three arrays before `nearCount++` (removes a strength-reduced pointer), zero arm first in the light loop, length in its own local, clamp written `reach > 0`.
 - Walls (open.tsv BX notes): Enemy_SpitAndCharge (a missing 4-byte local shifts every Vec4 slot), Enemy_LeapAndClimb, SoccerGame_UpdateCpuPlayer (block layout plus const-0 key), Enemy_PodLobber, FieldItemMenu_Update, CollideProbesWithMesh.
+
+## Round BY (batch 523)
+
+- Shared-tail / block-scoped-scratch sweep (BY1): the levers changed no bytes in Route_StepPatrol, TextInput_Update, Char_AreaZone or Game_FrameStep, and made Node::CollideModel and Enemy_HoverAndShoot worse (the original keeps both arms). Enemy_ChaseAndHop: `DAT_11b002c0 = 0` written once after the ground-probe if (2286 -> 2125); its wall is `index` enregistered where the original keeps it in memory.
+- Node::QueueDraw is 0x10199e20 (node_queue.cpp); 0x1019a6b0 is QueueDrawFading. In QueueDraw the argument webs view/colour/addColour drop out and const 0 takes ebp, where the original keeps view in ebp; no key-order move fixes it. EffectManager::DrawLight 0x10187520: whatkey/whatslot flat.
