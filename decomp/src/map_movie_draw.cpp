@@ -41,7 +41,7 @@ extern "C" int FUN_1001ed80(int mapNumber)
         movieFade = (float)abs(DAT_104bfe70 - MOVIE_FADE_OUT_CENTRE) / 15.0f;
     else
         movieFade = 1.0f;
-    float iconAlpha = movieFade * screenFade;
+    movieFade *= screenFade;   // from here on the movie's fade combined with the map screen's fade (the icon's alpha)
     FUN_1013f070(7, 1, 0);
     if (DAT_104bfe70 != 0 && DAT_10874848.TestScriptFlag(SCRIPT_FLAG_MOVIE_HIDDEN) == 0 && DAT_10f08ab0.m_004b != 0)
     {
@@ -67,10 +67,10 @@ extern "C" int FUN_1001ed80(int mapNumber)
         }
         int movieWidth = DAT_10f08ab0.width;
         int movieHeight = DAT_10f08ab0.height;
+        int iconCentreX = movieWidth / 4 + x;
         int iconCentreY = movieHeight * 3 / 8 + y;
         int cropLeft = 0;
         int cropTop = 0;
-        int iconCentreX = movieWidth / 4 + x;
         int drawWidth = movieWidth / 2;
         int drawHeight = movieHeight / 2;
         if (x < 0)
@@ -90,15 +90,15 @@ extern "C" int FUN_1001ed80(int mapNumber)
         if (DAT_1020b228 > -1)
             DAT_118d0ba8[DAT_1020b228].DrawTinted(iconCentreX - 0x40, iconCentreY - 0x40, iconCentreX + 0x40,
                                                   iconCentreY + 0x40, 1.0f / 256.0f, 1.0f / 256.0f, 255.0f / 256.0f,
-                                                  255.0f / 256.0f, 0.0f, iconAlpha, 0.0f, 0.0f);
+                                                  255.0f / 256.0f, 0.0f, movieFade, 0.0f, 0.0f);
         FUN_1013f070(0, 10, 0);
         float shadow = screenFade * MOVIE_SHADOW_GREY;
         float v1 = (float)(movieHeight - 2) / 512.0f;
-        int bottom = drawHeight - cropTop + y;
-        int right = drawWidth - cropLeft + x;
         float u1 = (float)(movieWidth - 2) / 1024.0f;
         float v0 = (float)(cropTop + 2) / 512.0f;
         float u0 = (float)(cropLeft + 2) / 1024.0f;
+        int bottom = drawHeight - cropTop + y;
+        int right = drawWidth - cropLeft + x;
         DAT_118d0ba8[DAT_10202478].DrawColoured(x - 4, y + 0xc, right - 4, bottom + 0xc, u0, v0, u1, v1, 0.0f, screenFade, 0.0f, shadow,
                            shadow, shadow);
         DAT_118d0ba8[DAT_10202478].DrawColoured(x + 4, y + 0xc, right + 4, bottom + 0xc, u0, v0, u1, v1, 0.0f, screenFade, 0.0f, shadow,

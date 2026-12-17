@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 57.8274,
+  "fuzzy_match_percent": 57.8358,
   "total_code": "1835281",
   "matched_code": "593377",
   "matched_code_percent": 32.3317,
@@ -14001,7 +14001,7 @@
   {
    "name": "app/map_movie_draw",
    "measures": {
-    "fuzzy_match_percent": 85.7595,
+    "fuzzy_match_percent": 98.0,
     "total_code": "1257",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -14026,14 +14026,14 @@
     {
      "name": ".text",
      "size": "1257",
-     "fuzzy_match_percent": 85.7595
+     "fuzzy_match_percent": 98.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_1001ed80",
      "size": "1257",
-     "fuzzy_match_percent": 85.7595,
+     "fuzzy_match_percent": 98.0,
      "metadata": {
       "virtual_address": "268561792"
      }

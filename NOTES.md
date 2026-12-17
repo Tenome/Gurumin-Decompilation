@@ -1836,3 +1836,15 @@ from the compiler. Seven scratch matches applied:
   the original (369 -> 306 bytes; left: the pair arm's `inc ebx` cross-jumped). Enemy_PlayVoice FUN_100b9bb0: the
   kind chain ends `else if (kind != 0x43) return 0; else slot = 15;` (350 -> 63 bytes; left: push esi one block
   late). Not yet tried on other open functions.
+
+### Round BL (batch 510)
+
+- Map_DrawMovie FUN_1001ed80: 180 -> 5 differing bytes. The fade is one variable (`movieFade *= screenFade`, no
+  separate icon alpha: the original shares the slot), `iconCentreX` declared before `iconCentreY`, and the float
+  locals declared in the order v1, u1, v0, u0, bottom, right. Left: `lea eax, [esi+0xc]` scheduled before the `right`
+  subtraction.
+- BL1/BL3: InitTrackedAllocator (pointer-form loop and /GS frame), Game::MarkKilled (induction base event+8),
+  FUN_1001b7b0 (fmul folded), FUN_1000fd50, FUN_10016700, EffectManager::Start, DrawStringToPixels, GlyphWidth /
+  DrawGlyph (SJIS byte swap), DigitCounter_Update, DrawTextA, CompileStatement (tail merge), the two strafe
+  functions: no lever (open.tsv notes). FUN_10016700 moves to struct 0 only when the weight expression is passed
+  again as the argument, which re-evaluates it: not kept.
