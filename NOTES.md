@@ -1857,3 +1857,12 @@ from the compiler. Seven scratch matches applied:
   is one exit for it; registers leaving through several returns share one pop block and are pushed together at the
   earliest save point; a register is pushed later only when all code after its first use leaves through a single
   return. Tool: `scratchpad/fable/c2re/pushtrace.py` (HANDOFF lead).
+
+### Rounds BM and BN (batch 512)
+
+- BM (push placement rule on six near-misses): KeyBank::Sample(float) 0x101af960 1069 -> 760 diffs with the count read
+  once into `keyCount` (pushes now start with esi; count lands in ebp where the original uses edi). Enemy_SeekShaga's
+  pushes already match (left: the pair arm's cross-jumped `inc ebx`). Player_StartAttack and Game_LoadData differ in
+  register allocation before push placement; BuildBuffers needs its early return to reach the exit without esi/edi
+  saved, no source form found.
+- BN (16 low-diff near-misses, 4-116 diffs): no lever; all register/schedule or stack-slot walls (open.tsv notes).

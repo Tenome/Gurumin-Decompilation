@@ -671,8 +671,9 @@ int KeyBank::Sample(int frame, float *x, float *y, float *z, float *w, int rotat
 // floats and the blend factor is offset / span in float. Returns 1 unless a key sat exactly at `frame`.
 int KeyBank::Sample(float frame, float *x, float *y, float *z, float *w, int rotation)
 {
+    int keyCount = count;
     int i;
-    for (i = 0; i < count; i++)
+    for (i = 0; i < keyCount; i++)
     {
         if ((float)frames[i] == frame)
         {
@@ -693,7 +694,7 @@ int KeyBank::Sample(float frame, float *x, float *y, float *z, float *w, int rot
         *w = values[0].w;
         return 1;
     }
-    if (i == count)
+    if (i == keyCount)
     {
         *x = values[i - 1].x;
         *y = values[i - 1].y;
@@ -742,14 +743,14 @@ int KeyBank::Sample(float frame, float *x, float *y, float *z, float *w, int rot
     // `offset` before the linear/spline branch instead.
 #define SPLINE_T (offset / span)
     *x = this->Spline(SPLINE_T,
-                values[AT_LEAST_FIRST(i - 2)].x, values[AT_LEAST_FIRST(i - 1)].x, values[AT_MOST_LAST(i, count - 1)].x,
-                values[AT_MOST_LAST(i + 1, count - 1)].x);
-    *y = this->Spline(SPLINE_T, values[AT_LEAST_FIRST(i - 2)].y, values[AT_LEAST_FIRST(i - 1)].y, values[AT_MOST_LAST(i, count - 1)].y,
-                values[AT_MOST_LAST(i + 1, count - 1)].y);
-    *z = this->Spline(SPLINE_T, values[AT_LEAST_FIRST(i - 2)].z, values[AT_LEAST_FIRST(i - 1)].z, values[AT_MOST_LAST(i, count - 1)].z,
-                values[AT_MOST_LAST(i + 1, count - 1)].z);
-    *w = this->Spline(SPLINE_T, values[AT_LEAST_FIRST(i - 2)].w, values[AT_LEAST_FIRST(i - 1)].w, values[AT_MOST_LAST(i, count - 1)].w,
-                values[AT_MOST_LAST(i + 1, count - 1)].w);
+                values[AT_LEAST_FIRST(i - 2)].x, values[AT_LEAST_FIRST(i - 1)].x, values[AT_MOST_LAST(i, keyCount - 1)].x,
+                values[AT_MOST_LAST(i + 1, keyCount - 1)].x);
+    *y = this->Spline(SPLINE_T, values[AT_LEAST_FIRST(i - 2)].y, values[AT_LEAST_FIRST(i - 1)].y, values[AT_MOST_LAST(i, keyCount - 1)].y,
+                values[AT_MOST_LAST(i + 1, keyCount - 1)].y);
+    *z = this->Spline(SPLINE_T, values[AT_LEAST_FIRST(i - 2)].z, values[AT_LEAST_FIRST(i - 1)].z, values[AT_MOST_LAST(i, keyCount - 1)].z,
+                values[AT_MOST_LAST(i + 1, keyCount - 1)].z);
+    *w = this->Spline(SPLINE_T, values[AT_LEAST_FIRST(i - 2)].w, values[AT_LEAST_FIRST(i - 1)].w, values[AT_MOST_LAST(i, keyCount - 1)].w,
+                values[AT_MOST_LAST(i + 1, keyCount - 1)].w);
 #undef SPLINE_T
     return 1;
 }
