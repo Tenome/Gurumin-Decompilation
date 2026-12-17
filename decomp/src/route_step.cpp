@@ -42,8 +42,8 @@
 extern "C" int FUN_10029730(int slot, int *lastPoint, int point, int *nextPoint, Vec4 *position, int *kind,
                             int *value, int *extra)
 {
-    float reach = DAT_10802bf8[slot].step.Length() + POINT_REACH_MARGIN;
     int record = DAT_10db6ee8[slot].bankIndex;
+    float reach = DAT_10802bf8[slot].step.Length() + POINT_REACH_MARGIN;
     int packedX = DAT_10210fc0[record].points[point].x / 10000;
     if (packedX > 5000)
         packedX -= 10000;

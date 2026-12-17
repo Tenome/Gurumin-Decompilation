@@ -191,6 +191,9 @@ extern "C" int FUN_100b7b10(int index)
                 DAT_10c63390 = 1;
                 DAT_1020b430[index].reactDelay = LOOKOUT_REACT_FRAMES;
             }
+            if (DAT_1020b430[index].reactDelay > 0 && --DAT_1020b430[index].reactDelay == 0)
+                DAT_10874848.RegisterEvent(LOOKOUT_EVENT);
+            goto finish;
         }
         else
         {

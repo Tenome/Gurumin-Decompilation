@@ -34,6 +34,13 @@ static inline void ResetStage0Modulate()
     FUN_1013ef90(0, 1, 4);
 }
 
+// Uploads one four-float vertex-shader constant register.
+static __forceinline void SetShaderVector(int shaderRegister, float x, float y, float z, float w)
+{
+    float vector[4] = {x, y, z, w};
+    DAT_10f1fcf0->SetVertexShaderConstantF(shaderRegister, vector, 1);
+}
+
 // 0x1014ddf0 (TextureObject::DrawMesh). Binds this texture to stage 0 (stage 1 and up off) and draws the indexed
 // triangle list (`vertexCount` vertices of 0x70 bytes, `indexCount` 16-bit indices) with the vertex shader
 // `shader` (a MeshShaderMode). Each mode first loads its constants: the outline pass uploads the world and
@@ -83,8 +90,7 @@ int TextureObject::DrawMesh(Matrix4 *world, Matrix4 *viewProjection, void *verti
         }
         float tint[4];
         Matrix4 matrix;
-        float params[4] = {0.0f, 0.1f, 0.5f, 0.8f};
-        DAT_10f1fcf0->SetVertexShaderConstantF(MESH_REGISTER_PARAMS, params, 1);
+        SetShaderVector(MESH_REGISTER_PARAMS, 0.0f, 0.1f, 0.5f, 0.8f);
         matrix = Transpose(*world);
         DAT_10f1fcf0->SetVertexShaderConstantF(MESH_REGISTER_WORLD, matrix.m, 4);
         matrix = Transpose(*viewProjection);
@@ -107,8 +113,7 @@ int TextureObject::DrawMesh(Matrix4 *world, Matrix4 *viewProjection, void *verti
     else if (shader == MESH_SHADER_SHADED)
     {
         Matrix4 matrix;
-        float params[4] = {0.0f, 0.1f, 0.5f, 0.8f};
-        DAT_10f1fcf0->SetVertexShaderConstantF(MESH_REGISTER_PARAMS, params, 1);
+        SetShaderVector(MESH_REGISTER_PARAMS, 0.0f, 0.1f, 0.5f, 0.8f);
         matrix = Transpose(*world * *viewProjection);
         DAT_10f1fcf0->SetVertexShaderConstantF(MESH_REGISTER_MATRIX, matrix.m, 4);
         float side[4];
@@ -135,8 +140,7 @@ int TextureObject::DrawMesh(Matrix4 *world, Matrix4 *viewProjection, void *verti
     else if (shader == MESH_SHADER_TEXTURED)
     {
         Matrix4 matrix;
-        float params[4] = {0.0f, 0.1f, 0.5f, 0.8f};
-        DAT_10f1fcf0->SetVertexShaderConstantF(MESH_REGISTER_PARAMS, params, 1);
+        SetShaderVector(MESH_REGISTER_PARAMS, 0.0f, 0.1f, 0.5f, 0.8f);
         matrix = Transpose(*world * *viewProjection);
         DAT_10f1fcf0->SetVertexShaderConstantF(MESH_REGISTER_MATRIX, matrix.m, 4);
         float tint[4] = {1.0f, 1.0f, 1.0f, 1.0f};
@@ -152,16 +156,12 @@ int TextureObject::DrawMesh(Matrix4 *world, Matrix4 *viewProjection, void *verti
     }
     else if (shader == MESH_SHADER_TOON)
     {
-        float params[4] = {0.5f, -0.5f, 1.0f, 1.0f};
-        DAT_10f1fcf0->SetVertexShaderConstantF(MESH_REGISTER_PARAMS, params, 1);
-        float scale[4] = {0.5f, 0.5f, 2.0f, 0.0f};
-        DAT_10f1fcf0->SetVertexShaderConstantF(5, scale, 1);
-        float bias[4] = {0.009f, 0.009f, 2.0f, 0.0f};
-        DAT_10f1fcf0->SetVertexShaderConstantF(6, bias, 1);
+        SetShaderVector(MESH_REGISTER_PARAMS, 0.5f, -0.5f, 1.0f, 1.0f);
+        SetShaderVector(5, 0.5f, 0.5f, 2.0f, 0.0f);
+        SetShaderVector(6, 0.009f, 0.009f, 2.0f, 0.0f);
         toonMatrix = Transpose(*world * *viewProjection);
         DAT_10f1fcf0->SetVertexShaderConstantF(MESH_REGISTER_MATRIX, toonMatrix.m, 4);
-        float white[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-        DAT_10f1fcf0->SetVertexShaderConstantF(MESH_REGISTER_TINT, white, 1);
+        SetShaderVector(MESH_REGISTER_TINT, 1.0f, 1.0f, 1.0f, 1.0f);
         if (DAT_10202b1c == 0)
             previousBlend = FUN_1013f070(RENDER_BLEND_MODE, BLEND_ADD, 0);
     }

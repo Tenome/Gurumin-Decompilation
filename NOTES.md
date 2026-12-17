@@ -1866,3 +1866,12 @@ from the compiler. Seven scratch matches applied:
   register allocation before push placement; BuildBuffers needs its early return to reach the exit without esi/edi
   saved, no source form found.
 - BN (16 low-diff near-misses, 4-116 diffs): no lever; all register/schedule or stack-slot walls (open.tsv notes).
+
+### Round BO (batch 513)
+
+- Route_StepPatrol 0x10029730 1066 -> 923 diffs (record index read before the step length: 10000 lands in ebp as in
+  the original). Npc_Lookout 0x100b7b10 916 -> 857 (mode 3 runs its own reactDelay countdown and leaves through
+  `finish`, like the other modes). TextureObject::DrawMesh 0x1014ddf0 1087 -> 1066, frame 0x140 as the original
+  (constant registers set through a SetShaderVector helper); left: stack slot order of tint/side/params.
+- DrawLightKind22: a running `nextVertex` pointer helps only with `other[-1]` written for `vertex` (steering), not kept.
+- QueueDraw/QueueDrawFading, DrawQuad (1 byte SIB order), DrawFillAlt, Upload, RunStatements: no lever.
