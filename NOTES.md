@@ -1917,3 +1917,15 @@ from the compiler. Seven scratch matches applied:
   both end checks as one if/else chain, the hold and follow arms written out, and the reverse stop as
   `if (speed < 0 && ...) {...} else if (speed > 0 && ...) {...}` with the same four statements in each arm (two
   different conditions, each with its own body).
+
+### Round BT and two rulings (batch 518)
+
+- FontRenderer::GlyphWidth 0x10145380 matched: the SJIS byte swap builds a separate `shiftJis` local from two byte
+  stores instead of writing back into the parameter (also in DrawGlyph, 392 -> 400 bytes left, index kept in memory
+  by the original).
+- Closer: Game_FrameStep 704 -> 652 (stamp copy walks the first byte of each pixel with offsets 0..11),
+  Player_UpdateFrame 2512 -> 2497 (blend sum operand order, named yaw), AnimModel::UpdateFrame 2182 -> 2091 (impulse
+  declared in its arm), Ground_Dig sort loop identical (fabs operands, int flag, no extra cellCount test).
+- Rulings: FUN_100451c0 stays in its own unit (known limit, open.tsv). Never-used Vec4 locals are kept only where
+  the original constructs them: FUN_10062e70 (six Vec4 constructors, two never touched) and Enemy_WanderHopAndSpit
+  (four constructors, two never touched), renamed constructedOnly*.

@@ -442,8 +442,8 @@ fly:
         toward.Copy(DAT_118e6cb8 * 0.5f + DAT_10803b08 * 0.5f - DAT_10803b08);
         // The blend factor is written out at both uses; a local float costs one more stack slot than the original.
         DAT_10803b38.Copy(
-            toward * (1.0f - (float)DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GUIDE_BEAM_SPEED) / GUIDE_BEAM_SPEED_SCALE) +
-            DAT_10803b38 * ((float)DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GUIDE_BEAM_SPEED) / GUIDE_BEAM_SPEED_SCALE));
+            DAT_10803b38 * ((float)DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GUIDE_BEAM_SPEED) / GUIDE_BEAM_SPEED_SCALE) +
+            toward * (1.0f - (float)DAT_10874848.TestScriptFlag(SCRIPT_FLAG_GUIDE_BEAM_SPEED) / GUIDE_BEAM_SPEED_SCALE));
         DAT_10803b08.Copy(DAT_10803b08 + DAT_10803b38);
         toward.Copy(DAT_10803b38);
         float pitch;
@@ -453,7 +453,8 @@ fly:
             pitch = acosf(toward.Length2D() / toward.Length());
         if (toward.z > 0.0f)
             pitch = pitch * -1.0f;
-        basis = RotationX(-pitch) * RotationZ(atan2f(toward.x, toward.y) + PLAYER_PI);
+        float yaw = atan2f(toward.x, toward.y) + PLAYER_PI;
+        basis = RotationX(-pitch) * RotationZ(yaw);
         basis.SetTranslation(DAT_10803b08);
         EffectOptions options;
         options.list = GUIDE_BEAM_LIST;

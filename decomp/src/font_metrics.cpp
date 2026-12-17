@@ -25,15 +25,13 @@ int FontRenderer::GlyphWidth(int color, int x, int y, unsigned short code, unsig
     if (useAlt == 1 && altGlyphs != 0)
         font = altGlyphs;
 
-    // Swap the two bytes of the character in place: lead byte becomes the high byte.
-    unsigned short raw = code;
-    unsigned char high = (unsigned char)(raw >> 8);
-    unsigned char low = (unsigned char)(raw & 0xff);
-    ((unsigned char *)&code)[0] = high;
-    ((unsigned char *)&code)[1] = low;
+    // Swap the two bytes of the character: lead byte becomes the high byte.
+    unsigned short shiftJis;
+    ((unsigned char *)&shiftJis)[0] = (unsigned char)(code >> 8);
+    ((unsigned char *)&shiftJis)[1] = (unsigned char)code;
 
     // 72 words per glyph; the first code in the font is 0x8141 (the ideographic comma).
-    int index = (code - 0x8141) * 72;
+    int index = (shiftJis - 0x8141) * 72;
     if (index < 0 || index > 0x108840)  // 0x108840 = 15,048 glyphs * 72 words (end of the table)
         index = 0x1c0;
     return ((font[index + 3] >> 9) & 0x1f) + 1;
@@ -48,17 +46,15 @@ int FontRenderer::DrawGlyph(unsigned short *pixels, int x, int y, unsigned short
     unsigned short *font = glyphs;
     if (useAlt == 1 && altGlyphs != 0)
         font = altGlyphs;
-    unsigned short raw = code;
-    unsigned char high = (unsigned char)(raw >> 8);
-    unsigned char low = (unsigned char)(raw & 0xff);
-    ((unsigned char *)&code)[0] = high;
-    ((unsigned char *)&code)[1] = low;
+    unsigned short shiftJis;
+    ((unsigned char *)&shiftJis)[0] = (unsigned char)(code >> 8);
+    ((unsigned char *)&shiftJis)[1] = (unsigned char)code;
     // the font skips the unused codes between 0x9ffc and 0xe040
     int index;
-    if (code >= 0xe040)
-        index = (code - 0x4043) * 72;
+    if (shiftJis >= 0xe040)
+        index = (shiftJis - 0x4043) * 72;
     else
-        index = (code - 0x8141) * 72;
+        index = (shiftJis - 0x8141) * 72;
     if (index < 0 || index > 0x108840)
         index = 0x1c0;
     int width = (font[index + 3] >> 9) & 0x1f;

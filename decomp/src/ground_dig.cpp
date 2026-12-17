@@ -129,7 +129,7 @@ extern "C" void FUN_1003bc60(int x, int y, int mode, int radius)
                         if (TREASURE_MARKER < TREASURE_LEVEL_BASE && level < (float)-TREASURE_MARKER ||
                             TREASURE_MARKER >= TREASURE_LEVEL_BASE && level < (float)(TREASURE_MARKER % TREASURE_LEVEL_MODULUS))
                         {
-                            if ((DAT_10c64ad0 != 0) + 2 <= DAT_10c64ad4)
+                            if (DAT_10c64ad4 >= (DAT_10c64ad0 != 0) + 2)
                                 FUN_1003ad20(TREASURE_SOUND, 0, 1.0f);
                             DAT_10c64ad8 += TREASURE_STAMINA;
                             FUN_1000e750();
@@ -160,15 +160,13 @@ extern "C" void FUN_1003bc60(int x, int y, int mode, int radius)
         return;
 
     DAT_10daaa80.Start(DIG_EFFECT, effectPosition, -1, -1, 0, 0, 0, 0, 0, 0);
-    bool swapped;
+    int swapped;
     do
     {
-        swapped = false;
-        if (cellCount - 1 < 1)
-            break;
+        swapped = 0;
         for (int i = 0; i < cellCount - 1; i++)
         {
-            if (fabs(dugDepth[i]) < fabs(dugDepth[i + 1]))
+            if (fabs(dugDepth[i + 1]) > fabs(dugDepth[i]))
             {
                 int column = dugColumn[i + 1];
                 int row = dugRow[i + 1];
@@ -179,7 +177,7 @@ extern "C" void FUN_1003bc60(int x, int y, int mode, int radius)
                 dugColumn[i] = column;
                 dugRow[i] = row;
                 dugDepth[i] = depth;
-                swapped = true;
+                swapped = 1;
             }
         }
     } while (swapped);

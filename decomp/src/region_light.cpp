@@ -69,8 +69,9 @@ int FUN_10062e70(const Vec4 *lights, int lightCount, int lighting)
     Vec4 point;
     Vec4 second;
     Vec4 result;
-    Vec4 unused1;
-    Vec4 unused2;
+    // Two vectors that are constructed with the others but never read or written.
+    Vec4 constructedOnlyA;
+    Vec4 constructedOnlyB;
     Vec4 lightPos;
     float lightX;
     float lightY;

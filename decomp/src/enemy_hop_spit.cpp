@@ -137,10 +137,11 @@ int Enemy_WanderHopAndSpit(int index)
     int state = DAT_1020b430[index].state;
     int step = DAT_1020b430[index].swoopStep;
     DAT_1020b430[index].updating = 1;
-    Vec4 unusedA;
-    Vec4 unusedB;
+    // constructedOnlyA..C: vectors constructed on entry that the rest of the function never reads or writes.
+    Vec4 constructedOnlyA;
+    Vec4 constructedOnlyB;
     Vec4 groundSpot;
-    Vec4 unusedC;
+    Vec4 constructedOnlyC;
     if (DAT_10210d30[index] != 0)
     {
         DAT_103086b0[index] = 1;

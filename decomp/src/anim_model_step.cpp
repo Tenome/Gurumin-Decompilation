@@ -208,7 +208,6 @@ int AnimModel::UpdateFrame(Matrix4 *view, int withView, int force, int frame, Ma
     {
         Vec4 oldPosition;
         oldPosition.Copy(matrix.GetTranslation());
-        Vec4 impulse;
         if (m_238c == 1)
             velocity.Copy(velocity * WALK_DAMPING);
         if (mode == 0)
@@ -235,6 +234,7 @@ int AnimModel::UpdateFrame(Matrix4 *view, int withView, int force, int frame, Ma
         }
         else
         {
+            Vec4 impulse;
             impulse.x = 0;
             impulse.y = 0;
             impulse.z = 0;

@@ -47,9 +47,9 @@
 #define STAMP_MARGIN_Y 0x24
 #define SCREENSHOT_JPEG_QUALITY 100
 
-// Copies pixel `offset` of the current group of four of the stamp (bytes ending at lastByte) to the screenshot
+// Copies pixel `offset` of the current group of four of the stamp (three bytes per pixel, starting at stampPixel) to the screenshot
 // unless it is black.
-#define STAMP_COPY_PIXEL(offset)     do     {         if (lastByte[(offset) * 3 - 2] != 0 || lastByte[(offset) * 3 - 1] != 0 || lastByte[(offset) * 3] != 0)         {             pixels[(top * width + x + left + (offset)) * 3] = lastByte[(offset) * 3 - 2];             pixels[(top * width + x + left + (offset)) * 3 + 1] = lastByte[(offset) * 3 - 1];             pixels[(top * width + x + left + (offset)) * 3 + 2] = lastByte[(offset) * 3];         }     } while (0)
+#define STAMP_COPY_PIXEL(offset)     do     {         if (stampPixel[(offset) * 3] != 0 || stampPixel[(offset) * 3 + 1] != 0 || stampPixel[(offset) * 3 + 2] != 0)         {             pixels[(top * width + x + left + (offset)) * 3] = stampPixel[(offset) * 3];             pixels[(top * width + x + left + (offset)) * 3 + 1] = stampPixel[(offset) * 3 + 1];             pixels[(top * width + x + left + (offset)) * 3 + 2] = stampPixel[(offset) * 3 + 2];         }     } while (0)
 
 int TitleScreen_Update();                    // 0x10114950 (title_screen.cpp)
 #include "game_frame.h"
@@ -210,19 +210,19 @@ extern "C" int FUN_10137b10(void)
                     fclose(file);
                     int left = width - STAMP_MARGIN_X;
                     int top = height - STAMP_MARGIN_Y;
-                    unsigned char *rowEnd = stamp + STAMP_HEADER_SIZE + (STAMP_HEIGHT - 1) * STAMP_ROW_BYTES + 2;
+                    unsigned char *rowStart = stamp + STAMP_HEADER_SIZE + (STAMP_HEIGHT - 1) * STAMP_ROW_BYTES;
                     for (int row = 0; row < STAMP_HEIGHT; row++)
                     {
-                        unsigned char *lastByte = rowEnd;
+                        unsigned char *stampPixel = rowStart;
                         for (int x = 0; x < STAMP_WIDTH; x += 4)
                         {
                             STAMP_COPY_PIXEL(0);
                             STAMP_COPY_PIXEL(1);
                             STAMP_COPY_PIXEL(2);
                             STAMP_COPY_PIXEL(3);
-                            lastByte += 12;
+                            stampPixel += 12;
                         }
-                        rowEnd -= STAMP_ROW_BYTES;
+                        rowStart -= STAMP_ROW_BYTES;
                         top++;
                     }
                     free(stamp);

@@ -579,3 +579,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 515 | 87 | fable | round BR + Fable round 10: FUN_1000fd50 matched (mouse cursor return shape); HoverAndCallStrike 106 -> 38; node_world.cpp rule 2 clean; +1 match; 1299 of 1515 under the rules, 32.43%, fuzzy 57.88% |
 | 516 | 88 | fable | round BS: DrawText 554 -> 548; 16 near-misses classified with the c2re tools; no match; 1299 of 1515 under the rules, 32.43%, fuzzy 57.88% |
 | 517 | 89 | fable | Fable round 10: Playback::Advance matched; +1 match; 1300 of 1515 under the rules, 32.48%, fuzzy 57.91% |
+| 518 | 90 | fable | round BT: GlyphWidth matched (shiftJis byte-swap local); FrameStep, UpdateFrame x2, Ground_Dig closer; rulings on route_carrier and constructed-only Vec4 locals; +1 match; 1301 of 1515 under the rules, 32.49%, fuzzy 57.91% |
