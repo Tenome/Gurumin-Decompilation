@@ -7,6 +7,7 @@
 #include "ui_vars.h"
 
 #define WINDOW_SLOTS 3
+#define SORT_CAPACITY 16                // room in the sort arrays
 #define OPACITY_FULL 0x20               // m_0098 counts up to this for the active window
 #define OPACITY_BACKGROUND 0x10         // inactive open windows fade down to this
 #define OPACITY_STEP 2
@@ -51,15 +52,14 @@
 // remember it is stored in m_0434 and the wheel state is saved in m_0000/m_0004. Returns 0.
 int Game::UpdateWindows()
 {
-    float fades[WINDOW_SLOTS];
-    int order[WINDOW_SLOTS];
+    float fades[SORT_CAPACITY];
+    int order[SORT_CAPACITY];
 
-    fades[0] = m_7668[0];
-    fades[1] = m_7668[1];
-    fades[2] = m_7668[2];
-    order[0] = 0;
-    order[1] = 1;
-    order[2] = 2;
+    for (int i = 0; i < WINDOW_SLOTS; i++)
+    {
+        order[i] = i;
+        fades[i] = m_7668[i];
+    }
     FUN_10165020(fades, 0, 0, order, WINDOW_SLOTS);
     int n = WINDOW_SLOTS - 1;
     do

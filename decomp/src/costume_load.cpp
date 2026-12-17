@@ -156,8 +156,13 @@ extern "C" void FUN_1003b6e0(int index, int variant)
                     DAT_10c655f0 = 0;
                     FUN_1000e750();
                 }
-                sprintf(path, costume == COSTUME_ALT_A ? "%sa1.it3" : costume == COSTUME_ALT_B ? "%sa2.it3" : "%s%d.it3",
-                        DAT_10daaae8[0].m_0165, costume);
+                // Every call passes the costume number; only the plain "%s%d.it3" name uses it.
+                if (costume == COSTUME_ALT_A)
+                    sprintf(path, "%sa1.it3", DAT_10daaae8[0].m_0165, costume);
+                else if (costume == COSTUME_ALT_B)
+                    sprintf(path, "%sa2.it3", DAT_10daaae8[0].m_0165, costume);
+                else
+                    sprintf(path, "%s%d.it3", DAT_10daaae8[0].m_0165, costume);
             }
             const char *secondName;
             if (DAT_10c655f0 == COSTUME_POPON)

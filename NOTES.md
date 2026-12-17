@@ -1794,3 +1794,13 @@ from the compiler. Seven scratch matches applied:
   Npc_RoamZones (aligned diff 1444 -> 1368) and NeoGalaxy_Update (`else` removed before `if (fade == 0x1e)`, 1673 -> 1648)
   moved. shaga_seek, listbank ReadToken, Enemy_PlayVoice and World_HandleTouchEvent have shared return tails like PlaySEExtended,
   but their residue is the push order of the saved registers and register roles, which no `else` placement changed.
+
+### Fable round 9 (batch 505)
+
+- Costume loader FUN_1003b6e0: three sprintf calls in if / else if / else, each passing the costume number, instead
+  of one call with a conditional format (Fable: marked lines 82 -> 39). Left: the `costume = 0` reset (zero register).
+- Game::UpdateWindows: the sort arrays hold 16 entries (`float fades[16]; int order[16];`) and are filled by a loop
+  (1937 -> 1826 differing bytes). Fable's `Step(int &, int)` helper for the scroll counters was left out: a helper
+  that only adds is a steering spelling. /Ow makes UpdateWindows worse on every variant (weakens the /Ow lead).
+- DAT_10202a48 is DAT_102028e8[LOCKED_PAGE_SLOT] (same bytes); use the array form when tutorial_open.cpp or
+  tutorial_page_next.cpp is next touched.

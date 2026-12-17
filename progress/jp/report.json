@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 57.7889,
+  "fuzzy_match_percent": 57.804,
   "total_code": "1835281",
   "matched_code": "593377",
   "matched_code_percent": 32.3317,
@@ -6313,7 +6313,7 @@
   {
    "name": "app/costume_load",
    "measures": {
-    "fuzzy_match_percent": 46.0,
+    "fuzzy_match_percent": 59.8214,
     "total_code": "1208",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -6338,14 +6338,14 @@
     {
      "name": ".text",
      "size": "1208",
-     "fuzzy_match_percent": 46.0
+     "fuzzy_match_percent": 59.8214
     }
    ],
    "functions": [
     {
      "name": "_FUN_1003b6e0",
      "size": "1208",
-     "fuzzy_match_percent": 46.0,
+     "fuzzy_match_percent": 59.8214,
      "metadata": {
       "virtual_address": "268678880"
      }
@@ -11399,7 +11399,7 @@
   {
    "name": "app/game_update_windows",
    "measures": {
-    "fuzzy_match_percent": 52.1492,
+    "fuzzy_match_percent": 54.8913,
     "total_code": "4014",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -11424,14 +11424,14 @@
     {
      "name": ".text",
      "size": "4014",
-     "fuzzy_match_percent": 52.1492
+     "fuzzy_match_percent": 54.8913
     }
    ],
    "functions": [
     {
      "name": "?UpdateWindows@Game@@QAEHXZ",
      "size": "4014",
-     "fuzzy_match_percent": 52.1492,
+     "fuzzy_match_percent": 54.8913,
      "metadata": {
       "virtual_address": "268476592"
      }
