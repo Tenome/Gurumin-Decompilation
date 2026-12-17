@@ -581,3 +581,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 517 | 89 | fable | Fable round 10: Playback::Advance matched; +1 match; 1300 of 1515 under the rules, 32.48%, fuzzy 57.91% |
 | 518 | 90 | fable | round BT: GlyphWidth matched (shiftJis byte-swap local); FrameStep, UpdateFrame x2, Ground_Dig closer; rulings on route_carrier and constructed-only Vec4 locals; +1 match; 1301 of 1515 under the rules, 32.49%, fuzzy 57.91% |
 | 519 | 91 | fable | round BU + Fable round 10: Region_WaveVertex matched; unreduced-loop lever (Bmp_FlipVertical 183 -> 2); WanderHopAndSpit Vec4 evidence; +1 match; 1302 of 1515 under the rules, 32.51%, fuzzy 57.95% |
+| 520 | 92 | fable | round BV: unreduced-loop lever has no further targets (0xaaaaaaab only in matched or original-shaped loops); Gimmick_Use with Raise*Events inline loses the out-of-line MATCHes and gains nothing (RegisterEvent opaque); notes only; 1302 of 1515 |

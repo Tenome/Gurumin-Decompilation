@@ -1942,3 +1942,8 @@ from the compiler. Seven scratch matches applied:
   never touched (constructedOnlyB/C). 4052 -> 3698.
 - Gimmick_Use uses the shared inline StoreScriptFlag (2144 -> 2128 bytes); the reload after RaiseLeverEvents needs
   that callee's body visible (game.h), not done.
+
+## Round BV (batch 520): lever limits
+
+- Unreduced-loop lever: a scan of all objects finds `0xaaaaaaab` only in Node::SplitIntoCells (the original has the same trip count) and matched node_mesh_build. HalveRgb24 and Image_HalveRgb already use full subscripts; their remaining diffs are register and spill choices.
+- Gimmick_Use: making Game::RaiseLeverEvents/RaiseOpenEvents inline in a header leaves Gimmick_Use unchanged (1359 diffs) and drops the out-of-line copies in app_0003.cpp (two MATCHes lost). Their callee Game::RegisterEvent stays opaque (its body is FlagOwner::M_100020d0 in flag_list.cpp), so cl still reloads DAT_104bf888. Reverted.
