@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 57.5318,
+  "fuzzy_match_percent": 57.7172,
   "total_code": "1835281",
   "matched_code": "593200",
   "matched_code_percent": 32.322,
@@ -7297,7 +7297,7 @@
   {
    "name": "app/effect_light",
    "measures": {
-    "fuzzy_match_percent": 34.8094,
+    "fuzzy_match_percent": 47.6738,
     "total_code": "3718",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -7322,14 +7322,14 @@
     {
      "name": ".text",
      "size": "3718",
-     "fuzzy_match_percent": 34.8094
+     "fuzzy_match_percent": 47.6738
     }
    ],
    "functions": [
     {
      "name": "?DrawLight@EffectManager@@QAEHHABUMatrix4@@PBU2@@Z",
      "size": "3718",
-     "fuzzy_match_percent": 34.8094,
+     "fuzzy_match_percent": 47.6738,
      "metadata": {
       "virtual_address": "270038304"
      }
@@ -7621,7 +7621,7 @@
   {
    "name": "app/effect_trail_draw",
    "measures": {
-    "fuzzy_match_percent": 30.2547,
+    "fuzzy_match_percent": 38.0614,
     "total_code": "7368",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -7646,14 +7646,14 @@
     {
      "name": ".text",
      "size": "7368",
-     "fuzzy_match_percent": 30.2547
+     "fuzzy_match_percent": 38.0614
     }
    ],
    "functions": [
     {
      "name": "?DrawLightKind23@EffectManager@@QAEHHABUMatrix4@@PBU2@@Z",
      "size": "3682",
-     "fuzzy_match_percent": 27.6401,
+     "fuzzy_match_percent": 27.7748,
      "metadata": {
       "virtual_address": "269944192"
      }
@@ -7661,7 +7661,7 @@
     {
      "name": "?DrawLightKind7@EffectManager@@QAEHHABUMatrix4@@PBU2@@Z",
      "size": "3686",
-     "fuzzy_match_percent": 32.8664,
+     "fuzzy_match_percent": 48.3369,
      "metadata": {
       "virtual_address": "269947888"
      }
@@ -10863,7 +10863,7 @@
   {
    "name": "app/game_draw_windows",
    "measures": {
-    "fuzzy_match_percent": 25.0,
+    "fuzzy_match_percent": 98.0,
     "total_code": "3023",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -10888,14 +10888,14 @@
     {
      "name": ".text",
      "size": "3023",
-     "fuzzy_match_percent": 25.0
+     "fuzzy_match_percent": 98.0
     }
    ],
    "functions": [
     {
      "name": "?DrawWindows@Game@@QAEHH@Z",
      "size": "3023",
-     "fuzzy_match_percent": 25.0,
+     "fuzzy_match_percent": 98.0,
      "metadata": {
       "virtual_address": "268473568"
      }
@@ -22971,7 +22971,7 @@
   {
    "name": "app/scene_reset",
    "measures": {
-    "fuzzy_match_percent": 88.5256,
+    "fuzzy_match_percent": 93.109,
     "total_code": "3108",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -22996,14 +22996,14 @@
     {
      "name": ".text",
      "size": "3108",
-     "fuzzy_match_percent": 88.5256
+     "fuzzy_match_percent": 93.109
     }
    ],
    "functions": [
     {
      "name": "_FUN_100fb7b0",
      "size": "3108",
-     "fuzzy_match_percent": 88.5256,
+     "fuzzy_match_percent": 93.109,
      "metadata": {
       "virtual_address": "269465520"
      }

@@ -1754,3 +1754,18 @@ from the compiler. Seven scratch matches applied:
 - Headline counts are the count under the rules from batch 500 on: Npc_Greet (file-local Vec4/Character views,
   rule 2) matches bytes but is not counted. Batch 501 (lane I1, below) fixed it with shared headers only.
 - I1: Npc_Greet 0x100b8220 matches with only shared headers (anim_model.h, char_tables.h, char_vars.h) when they are included in the order math.h, anim_model.h, char_tables.h, char_vars.h. The earlier ebx / union diagnosis was wrong: the result depends on how many function symbols are declared before the character table (DAT_10db6ee8) enters the compiler's symbol table. Eight unused `extern "C" int dummyN(void);` lines before that global flip the function between MATCH and 5 slot/ebx diffs, and the outcome changes pseudo-randomly with the count (1-4 ok, 5-24 bad, 31-33 ok, 40-48 bad, 63-128 ok, 200+ bad). Unused data declarations do not count. So an include order is a legitimate lever for a function whose only diff is an extra register for a CSE'd global address: try permutations of the header includes before touching the body.
+
+### Round BI and Fable round 8 DrawWindows (batch 502)
+
+- Game::DrawWindows 0x100094e0 (Fable): three source changes take it from 2280 to 15 differing bytes; with /Ow on
+  game_draw_windows.cpp alone it matches. No per-file flag added (user decision pending; HANDOFF /Ow lead).
+- J1, include order: permuting the project #include lines of 146 units with open functions changed no diff count
+  anywhere (project headers include each other, so the declaration order cl sees is almost always the same).
+  Npc_Greet (batch 501) was special: its file-local view had no headers at all before.
+- J2, loop pointer base: in toy loops cl bases the induction pointer on the second member referenced with a
+  non-zero offset, in source order, among references through the pointer; `table[i].field` references do not
+  count. The effect light loops (FUN_10187520, FUN_101713f0, FUN_10170580) now write the geometry by index and the
+  colours through `vertex`, which gives the original's +0x13 base and its displacement list. Reader-test check
+  needed if one of them gets close to a match (index and pointer forms mixed in one loop).
+- J3: Scene_Reset `side = 0` before `linkBase += 2` (358 -> 215 bytes). Game_LoadData's `cmp cl, bl` residue is a
+  register allocation flip (the original keeps ebx = 0 for the whole function and spills `i`).

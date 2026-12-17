@@ -49,18 +49,18 @@
 #define CAPTION_TEXT_X 0xa0
 #define CAPTION_TEXT_Y 0x1ae
 
-// Draws a list entry's text at column `columnX` of row `row`: dimmed when its state bits are set, white under the
-// cursor, cream otherwise.
-#define DRAW_ENTRY_IN(columnX, colour)                                                                                \
-    textRenderer->DrawOutlined(m_00b0[w] + (columnX), m_0128[w] * row + ENTRY_TOP + m_00bc[w], text, colour, m_7668[w],\
-                               (float)m_0098[w] / WINDOW_OPACITY_STEPS, 1.0f)
-#define DRAW_ENTRY(columnX)                                                                                           \
+// Draws the text `shown` of a list entry at column `columnX` of row `row`: dimmed when its state bits are set, white
+// under the cursor, cream otherwise.
+#define DRAW_ENTRY_IN(columnX, shown, colour)                                                                         \
+    textRenderer->DrawOutlined(m_00b0[w] + (columnX), m_0128[w] * row + ENTRY_TOP + m_00bc[w], shown, colour,         \
+                               m_7668[w], (float)m_0098[w] / WINDOW_OPACITY_STEPS, 1.0f)
+#define DRAW_ENTRY(columnX, shown)                                                                                    \
     if ((*state & ENTRY_STATE_MASK) != 0)                                                                             \
-        DRAW_ENTRY_IN(columnX, COLOUR_ENTRY_DISABLED);                                                                \
+        DRAW_ENTRY_IN(columnX, shown, COLOUR_ENTRY_DISABLED);                                                         \
     else if (m_0140[w] == entry && m_010c == PAGE_TAB_NONE)                                                           \
-        DRAW_ENTRY_IN(columnX, COLOUR_ENTRY_SELECTED);                                                                \
+        DRAW_ENTRY_IN(columnX, shown, COLOUR_ENTRY_SELECTED);                                                         \
     else                                                                                                              \
-        DRAW_ENTRY_IN(columnX, COLOUR_ENTRY)
+        DRAW_ENTRY_IN(columnX, shown, COLOUR_ENTRY)
 
 // 0x100094e0 (Game_DrawWindows). Draws every open window, the one with the smallest fade first in the sort and
 // drawn last: its panel, the page tabs (page number, previous and next page) when it has pages, its extra value, the
@@ -79,12 +79,12 @@ int Game::DrawWindows(int frame)
     const char *text;
     int (*describeEntry)(int cursor, char *caption);
 
-    fades[0] = m_7668[0];
-    fades[1] = m_7668[1];
-    fades[2] = m_7668[2];
-    order[0] = 0;
-    order[1] = 1;
-    order[2] = 2;
+    // The slot numbers and their fades, for the sort below.
+    for (int i = 0; i < WINDOW_SLOTS; i++)
+    {
+        order[i] = i;
+        fades[i] = m_7668[i];
+    }
     FUN_10165020(fades, 0, 0, order, WINDOW_SLOTS);
     for (int n = WINDOW_SLOTS - 1; n >= 0; n--)
     {
@@ -132,40 +132,36 @@ int Game::DrawWindows(int frame)
                 continue;
             unsigned int *state = (unsigned int *)&m_5db4[w][entry];
             text = m_069c[w][entry];
-            int kind = *state & ENTRY_KIND_MASK;
-            if (kind == ENTRY_KIND_ICON)
+            // Each test masks the entry's kind out of its state word.
+            if ((*state & ENTRY_KIND_MASK) == ENTRY_KIND_ICON)
             {
                 if (m_0690 != 0)
                     m_0690(m_00b0[w] + ENTRY_TEXT_X, m_0128[w] * row + ENTRY_TOP + m_00bc[w], entry,
                            (float)m_0098[w] / WINDOW_OPACITY_STEPS);
-                DRAW_ENTRY(ENTRY_ICON_TEXT_X);
+                DRAW_ENTRY(ENTRY_ICON_TEXT_X, text);
             }
-            else if (kind == ENTRY_KIND_LABEL)
+            else if ((*state & ENTRY_KIND_MASK) == ENTRY_KIND_LABEL)
             {
-                DRAW_ENTRY(ENTRY_TEXT_X);
+                DRAW_ENTRY(ENTRY_TEXT_X, text);
             }
-            else if (kind == ENTRY_KIND_TOGGLE && m_579c[w].entries[entry] != 0)
+            else if ((*state & ENTRY_KIND_MASK) == ENTRY_KIND_TOGGLE && m_579c[w].entries[entry] != 0)
             {
-                const char *format;
-                if (*m_579c[w].entries[entry] == 0)
-                    format = TOGGLE_OFF_FORMAT;
+                // The label with "ON" or "OFF" after it: each arm formats the line itself.
+                if (*m_579c[w].entries[entry] != 0)
+                    sprintf(toggleText, TOGGLE_ON_FORMAT, text);
                 else
-                    format = TOGGLE_ON_FORMAT;
-                sprintf(toggleText, format, text);
-                text = toggleText;
-                DRAW_ENTRY(ENTRY_TEXT_X);
+                    sprintf(toggleText, TOGGLE_OFF_FORMAT, text);
+                DRAW_ENTRY(ENTRY_TEXT_X, toggleText);
             }
-            else if (kind == ENTRY_KIND_RANGE)
+            else if ((*state & ENTRY_KIND_MASK) == ENTRY_KIND_RANGE)
             {
+                // The label with the lower value after it, or alone when there is none.
                 int low = m_69e4[w][entry];
-                const char *format;
-                if (low < 1)
-                    format = RANGE_FORMAT;
+                if (low > 0)
+                    sprintf(rangeText, RANGE_VALUE_FORMAT, text, low);
                 else
-                    format = RANGE_VALUE_FORMAT;
-                sprintf(rangeText, format, text, low);
-                text = rangeText;
-                DRAW_ENTRY(ENTRY_TEXT_X);
+                    sprintf(rangeText, RANGE_FORMAT, text, low);
+                DRAW_ENTRY(ENTRY_TEXT_X, rangeText);
             }
         }
         if (m_0134[w] > 0)

@@ -350,8 +350,8 @@ extern "C" int FUN_100fb7b0(void)
             DAT_10868838[slot][2].translation.z = DAT_10868838[slot][2].translation.z + BEAM_POINT_HEIGHT_3;
             if (side == 2)
             {
-                linkBase += 2;
                 side = 0;
+                linkBase += 2;
                 if (linkBase == 2 * CHAR_LINK_COUNT)
                     break;
             }

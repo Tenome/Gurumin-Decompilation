@@ -67,15 +67,19 @@ int EffectManager::DrawLightKind7(int index, const Matrix4 &view, const Matrix4 
             banks[point & 1].Sample((point / 2) * TRAIL_SAMPLE_SPACING, &sample.x, &sample.y, &sample.z, &sample.w, 0);
             screen.Copy(Project(sample, view));
             scratch.Copy(none);
-            ScreenVertex *vertex = DAT_110187c0 + vertexCount;
             float x = screen.x * TRAIL_SCREEN_WIDTH / 2.0f + 320.0f;
             float y = 240.0f - screen.y * TRAIL_SCREEN_HEIGHT / 2.0f;
-            vertex->z = screen.z;
-            vertex->rhw = 1.0f;
-            vertex->u = 0.5f;
-            vertex->x = x;
-            vertex->y = y;
-            vertex->v = (point & 1) ? 1.0f : 0.0f;
+            DAT_110187c0[vertexCount].z = screen.z;
+            DAT_110187c0[vertexCount].rhw = 1.0f;
+            DAT_110187c0[vertexCount].u = 0.5f;
+            DAT_110187c0[vertexCount].x = x;
+            DAT_110187c0[vertexCount].y = y;
+            if (!(point & 1))
+                DAT_110187c0[vertexCount].v = 0.0f;
+            else
+                DAT_110187c0[vertexCount].v = 1.0f;
+            // The colours and the visibility go through a pointer to the vertex.
+            ScreenVertex *vertex = DAT_110187c0 + vertexCount;
             int sampleIndex = point / 4;
             float red = 1.0f > DAT_118e99f8[index].colours[sampleIndex].x ? DAT_118e99f8[index].colours[sampleIndex].x : 1.0f;
             float green = 1.0f > DAT_118e99f8[index].colours[sampleIndex].y ? DAT_118e99f8[index].colours[sampleIndex].y : 1.0f;
@@ -283,15 +287,19 @@ int EffectManager::DrawLightKind23(int index, const Matrix4 &view, const Matrix4
             banks[point & 1].Sample((point / 2) * TRAIL_SAMPLE_SPACING, &sample.x, &sample.y, &sample.z, &sample.w, 0);
             screen.Copy(Project(sample, view));
             scratch.Copy(none);
-            ScreenVertex *vertex = DAT_110187c0 + vertexCount;
             float x = screen.x * TRAIL_SCREEN_WIDTH / 2.0f + 320.0f;
             float y = 240.0f - screen.y * TRAIL_SCREEN_HEIGHT / 2.0f;
-            vertex->z = screen.z;
-            vertex->rhw = 1.0f;
-            vertex->u = 0.5f;
-            vertex->x = x;
-            vertex->y = y;
-            vertex->v = (point & 1) ? 1.0f : 0.0f;
+            DAT_110187c0[vertexCount].z = screen.z;
+            DAT_110187c0[vertexCount].rhw = 1.0f;
+            DAT_110187c0[vertexCount].u = 0.5f;
+            DAT_110187c0[vertexCount].x = x;
+            DAT_110187c0[vertexCount].y = y;
+            if (!(point & 1))
+                DAT_110187c0[vertexCount].v = 0.0f;
+            else
+                DAT_110187c0[vertexCount].v = 1.0f;
+            // The colours and the visibility go through a pointer to the vertex.
+            ScreenVertex *vertex = DAT_110187c0 + vertexCount;
             int sampleIndex = point / 4;
             float red = 1.0f > DAT_118e99f8[index].colours[sampleIndex].x ? DAT_118e99f8[index].colours[sampleIndex].x : 1.0f;
             float green = 1.0f > DAT_118e99f8[index].colours[sampleIndex].y ? DAT_118e99f8[index].colours[sampleIndex].y : 1.0f;
