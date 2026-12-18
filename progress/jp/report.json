@@ -1,25 +1,25 @@
 {
  "measures": {
-  "fuzzy_match_percent": 58.0215,
+  "fuzzy_match_percent": 58.0468,
   "total_code": "1835281",
-  "matched_code": "600595",
-  "matched_code_percent": 32.725,
+  "matched_code": "602157",
+  "matched_code_percent": 32.8101,
   "total_data": "0",
   "matched_data": "0",
   "matched_data_percent": 0.0,
   "total_functions": 1515,
-  "matched_functions": 1305,
-  "matched_functions_percent": 86.1386,
+  "matched_functions": 1307,
+  "matched_functions_percent": 86.2706,
   "complete_code": "6861",
   "complete_code_percent": 0.3738,
   "complete_data": "0",
   "complete_data_percent": 0.0,
   "total_units": 506,
-  "complete_units": 319,
-  "matched_rules_code": "600595",
-  "matched_rules_code_percent": 32.725,
-  "matched_rules_functions": 1305,
-  "matched_rules_functions_percent": 86.1386
+  "complete_units": 321,
+  "matched_rules_code": "602157",
+  "matched_rules_code_percent": 32.8101,
+  "matched_rules_functions": 1307,
+  "matched_rules_functions_percent": 86.2706
  },
  "units": [
   {
@@ -10163,46 +10163,46 @@
   {
    "name": "app/face_anim",
    "measures": {
-    "fuzzy_match_percent": 94.0789,
+    "fuzzy_match_percent": 100.0,
     "total_code": "300",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "300",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "300",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "300",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "300",
-     "fuzzy_match_percent": 94.0789
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_1000f360",
      "size": "300",
-     "fuzzy_match_percent": 94.0789,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268497760"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/face_anim.cpp"
    }
   },
@@ -26325,46 +26325,46 @@
   {
    "name": "app/tutorial_open",
    "measures": {
-    "fuzzy_match_percent": 64.7152,
+    "fuzzy_match_percent": 100.0,
     "total_code": "1262",
-    "matched_code": "0",
-    "matched_code_percent": 0.0,
+    "matched_code": "1262",
+    "matched_code_percent": 100.0,
     "total_data": "0",
     "matched_data": "0",
     "matched_data_percent": 0.0,
     "total_functions": 1,
-    "matched_functions": 0,
-    "matched_functions_percent": 0.0,
-    "complete_code": "0",
-    "complete_code_percent": 0.0,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "1262",
+    "complete_code_percent": 100.0,
     "complete_data": "0",
     "complete_data_percent": 0.0,
     "total_units": 1,
-    "complete_units": 0,
-    "matched_rules_code": "0",
-    "matched_rules_code_percent": 0.0,
-    "matched_rules_functions": 0,
-    "matched_rules_functions_percent": 0.0
+    "complete_units": 1,
+    "matched_rules_code": "1262",
+    "matched_rules_code_percent": 100.0,
+    "matched_rules_functions": 1,
+    "matched_rules_functions_percent": 100.0
    },
    "sections": [
     {
      "name": ".text",
      "size": "1262",
-     "fuzzy_match_percent": 64.7152
+     "fuzzy_match_percent": 100.0
     }
    ],
    "functions": [
     {
      "name": "_FUN_1004ed60",
      "size": "1262",
-     "fuzzy_match_percent": 64.7152,
+     "fuzzy_match_percent": 100.0,
      "metadata": {
       "virtual_address": "268758368"
      }
     }
    ],
    "metadata": {
-    "complete": false,
+    "complete": true,
     "source_path": "decomp/src/tutorial_open.cpp"
    }
   },

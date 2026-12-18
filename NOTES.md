@@ -1966,3 +1966,8 @@ from the compiler. Seven scratch matches applied:
 
 - Shared-tail / block-scoped-scratch sweep (BY1): the levers changed no bytes in Route_StepPatrol, TextInput_Update, Char_AreaZone or Game_FrameStep, and made Node::CollideModel and Enemy_HoverAndShoot worse (the original keeps both arms). Enemy_ChaseAndHop: `DAT_11b002c0 = 0` written once after the ground-probe if (2286 -> 2125); its wall is `index` enregistered where the original keeps it in memory.
 - Node::QueueDraw is 0x10199e20 (node_queue.cpp); 0x1019a6b0 is QueueDrawFading. In QueueDraw the argument webs view/colour/addColour drop out and const 0 takes ebp, where the original keeps view in ebp; no key-order move fixes it. EffectManager::DrawLight 0x10187520: whatkey/whatslot flat.
+
+## Fable round 10 (batch 524)
+
+- TutorialBook_Open (FUN_1004ed60) matched: the left page's chain is written like the right page's (`if (book) { flag == -1 / flag > 0 && TestScriptFlag / locked } else show`), `found = 0` set after the DAT_102194c0 line, and the three tests after the loop read `book != 0` first.
+- Face change FUN_1000f360 matched: the loaded texture is named in each arm (`int texture = LoadIti(...); ...M_10161a20(texture);`) instead of the nested call.

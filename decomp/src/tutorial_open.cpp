@@ -80,26 +80,41 @@ extern "C" int FUN_1004ed60(int book)
     DAT_1030b870[0] = cover;
     int left = cover;
     int right = cover;
-    int found = 0;
     DAT_102194c0 = book != 0 ? DAT_10c65050 : DAT_10c6504c;
+    int found = 0;
     for (int i = DAT_102194c0; i < BOOK_PAGE_COUNT; i++)
     {
         if (DAT_1030c908[i] == 0)
             continue;
         if (found == 0)
         {
-            if (book == 0 || DAT_1030c908[i] == -1 ||
-                (DAT_1030c908[i] > 0 && DAT_10874848.TestScriptFlag(DAT_1030c908[i]) != 0))
+            // The left page follows the same chain as the right page below.
+            if (book != 0)
+            {
+                if (DAT_1030c908[i] == -1)
+                {
+                    left = FUN_1001e1a0(DAT_102028e8[i], 0);
+                    DAT_1030b870[i] = left;
+                    DAT_104483dc = i;
+                }
+                else if (DAT_1030c908[i] > 0 && DAT_10874848.TestScriptFlag(DAT_1030c908[i]) != 0)
+                {
+                    left = FUN_1001e1a0(DAT_102028e8[i], 0);
+                    DAT_1030b870[i] = left;
+                    DAT_104483dc = i;
+                }
+                else
+                {
+                    left = FUN_1001e1a0(DAT_10202a48, 0);
+                    DAT_1030b870[LOCKED_PAGE_SLOT] = left;
+                    DAT_104483dc = LOCKED_PAGE_SLOT;
+                }
+            }
+            else
             {
                 left = FUN_1001e1a0(DAT_102028e8[i], 0);
                 DAT_1030b870[i] = left;
                 DAT_104483dc = i;
-            }
-            else
-            {
-                left = FUN_1001e1a0(DAT_10202a48, 0);
-                DAT_1030b870[LOCKED_PAGE_SLOT] = left;
-                DAT_104483dc = LOCKED_PAGE_SLOT;
             }
             found = 1;
             DAT_102194c0 = i;
@@ -140,10 +155,10 @@ extern "C" int FUN_1004ed60(int book)
     }
     if (found < 2)
         DAT_102194c4 = DAT_102194c0;
-    if (book == 0)
-        DAT_10c6504c = DAT_102194c0;
-    else
+    if (book != 0)
         DAT_10c65050 = DAT_102194c0;
+    else
+        DAT_10c6504c = DAT_102194c0;
     Node *sheet = DAT_104c03cc;
     if (sheet != 0)
     {
@@ -167,16 +182,16 @@ extern "C" int FUN_1004ed60(int book)
     Node *center = DAT_104c03c8->Find("@center", 0);
     if (center != 0)
     {
-        if (book == 0)
-            center->ClearFlags(BOOK_SHEET_FLAG);
-        else
+        if (book != 0)
             center->SetFlags(BOOK_SHEET_FLAG);
+        else
+            center->ClearFlags(BOOK_SHEET_FLAG);
     }
     Node *bottomCenter = DAT_104c03c8->Find("@bcenter", 0);
-    if (book == 0)
-        bottomCenter->SetFlags(BOOK_SHEET_FLAG);
-    else
+    if (book != 0)
         bottomCenter->ClearFlags(BOOK_SHEET_FLAG);
+    else
+        bottomCenter->SetFlags(BOOK_SHEET_FLAG);
     DAT_10c66edc.x = 0.0f;
     DAT_10c66edc.y = BOOK_CAMERA_Y;
     DAT_10c66edc.z = BOOK_CAMERA_Z;

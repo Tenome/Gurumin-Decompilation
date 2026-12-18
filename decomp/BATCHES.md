@@ -585,3 +585,4 @@ Each finished batch adds two new ones, taken from the medium-function section of
 | 521 | 93 | fable | round BW: DrawLightKind7/23 havePrevious as int (original tests a dword), DrawFill calls stage 5 in each arm; walls classified for touch_event, Node::Query, Npc_WalkRoute, ShopMenu_Draw, Player_StartAttack, Enemy_WispCaster; 1302 of 1515, fuzzy 57.95% |
 | 522 | 94 | fable | round BX + Fable round 10: Move_SweepToWorld, Npc_GreetWhenFaced, Texture_CreateFromPixels matched (Fable); ModelBank::PrepareFrame 1823 -> 1124; +3 matches; 1305 of 1515 under the rules, 32.73%, fuzzy 58.01% |
 | 523 | 95 | fable | round BY: shared-tail and split-scratch sweep over 9 open functions (only Enemy_ChaseAndHop closer, 2286 -> 2125); Node::QueueDraw (0x10199e20) and DrawLight classified as allocator walls; 1305 of 1515 |
+| 524 | 96 | fable | Fable round 10: TutorialBook_Open and face change FUN_1000f360 matched; +2 matches; 1307 of 1515 under the rules, 32.81%, fuzzy 58.05% |

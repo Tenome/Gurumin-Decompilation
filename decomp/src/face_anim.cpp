@@ -22,7 +22,6 @@ inline int LoadIti(const char *name)
 #include "char_tables.h"
 #include "char_vars.h"
 
-// Not byte-identical yet: register roles of index/frame and the face-table index form differ (see open.tsv).
 // Shows face `frame` on character `index` and schedules the next face of its set. The player in costume 6 uses the
 // costume's own face textures: the same names with "14" in characters 3 and 4. Returns 0.
 extern "C" int FUN_1000f360(int index, int frame)
@@ -36,10 +35,14 @@ extern "C" int FUN_1000f360(int index, int frame)
         strcpy(name, DAT_1087664c[0].names[frame]);
         name[2] = '1';
         name[3] = '4';
-        DAT_10db6ee8[index].M_10161a20(LoadIti(name));
+        int texture = LoadIti(name);
+        DAT_10db6ee8[index].M_10161a20(texture);
     }
     else
-        DAT_10db6ee8[index].M_10161a20(LoadIti(DAT_1087664c[index].names[frame]));
+    {
+        int texture = LoadIti(DAT_1087664c[index].names[frame]);
+        DAT_10db6ee8[index].M_10161a20(texture);
+    }
     int next = DAT_1087664c[DAT_10daaae8[index].faceSet].next[frame];
     if (next == frame)
         DAT_1030c278[index] = 0;
