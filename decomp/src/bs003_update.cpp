@@ -614,23 +614,23 @@ int Bs003_Update(int index)
         FUN_1016b230("\x33\x83\x92?\x82\xe0\x82\xa4\x93\x6e\x82\xc1\x82\xbd\x82\xbe\x81\x49");
         FUN_10055ee0();
         FUN_10065b10(index, BS003_SOUND_SHAKE, 1, 0);
-        Vec4 cinder;
+        Vec4 none;
         Matrix4 at;
-        cinder.x = BS003_ARENA_X;
-        (cinder - DAT_10db6ee8[0].matrix.GetTranslation()).Length2D();
-        if ((cinder - DAT_10db6ee8[0].matrix.GetTranslation()).Length2D() < 600.0f)
+        at.SetIdentity();
+        at.SetTranslation(Bs003Bone(BS003_BONE_SPINE)->Find("Bip01 Neck", 0)->worldMatrix.GetTranslation());
+        at.translation.z = 6480.0f;
+        if ((at.GetTranslation() - none).Length2D() < 600.0f)
         {
-            Vec4 none;
             none.Fill(0.0f);
-            StartShakeDust(index, 0x44c, cinder, 0, at);
-            StartShakeDust(index, 0x44d, cinder, 0, at);
-            StartShakeDust(index, 0x44f, cinder, 0, at);
-            StartShakeDust(index, 0x44c, cinder, 5, at);
-            StartShakeDust(index, 0x44d, cinder, 5, at);
-            StartShakeDust(index, 0x44f, cinder, 5, at);
-            StartShakeDust(index, 0x44c, cinder, 10, at);
-            StartShakeDust(index, 0x44d, cinder, 10, at);
-            StartShakeDust(index, 0x44f, cinder, 10, at);
+            StartShakeDust(index, 0x44c, none, 0, at);
+            StartShakeDust(index, 0x44d, none, 0, at);
+            StartShakeDust(index, 0x44f, none, 0, at);
+            StartShakeDust(index, 0x44c, none, 5, at);
+            StartShakeDust(index, 0x44d, none, 5, at);
+            StartShakeDust(index, 0x44f, none, 5, at);
+            StartShakeDust(index, 0x44c, none, 10, at);
+            StartShakeDust(index, 0x44d, none, 10, at);
+            StartShakeDust(index, 0x44f, none, 10, at);
         }
     }
 
@@ -641,53 +641,74 @@ int Bs003_Update(int index)
             DAT_10db6ee8[index].PlayMotion(10, 0, 5, 1.0f);
     }
 
-    if (state.bossPose == 2 || state.bossPose == 3)
+    if (state.bossPose == 2)
     {
-        int playingNow = DAT_10db6ee8[index].motionFrame;
-        if (playingNow == 0x4f || playingNow == 0x460)
+        if (DAT_10db6ee8[index].motionFrame == 0x4f)
         {
             Vec4 hitPoint;
             Matrix4 hitMatrix;
             EffectOptions options;
             hitPoint.Copy(Bs003Bone(BS003_BONE_JAW)->worldMatrix.GetTranslation());
+            hitMatrix.SetIdentity();
             hitMatrix = RotationX(-0.1f) * RotationZ(DAT_10255160[index][0] - BS003_HALF_PI);
             hitMatrix.SetTranslation(hitPoint);
             options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
             options.m_0000 = 0;
-            if (state.bossPose == 2)
-            {
-                Vec4 none;
-                none.Fill(0.0f);
-                FUN_1001d8b0(index, 10000, hitPoint, -1, -1, &Bs003Bone(BS003_BONE_JAW)->worldMatrix, 0, 0,
-                             &hitMatrix, &options);
-                FUN_10065b10(index, BS003_SOUND_BLAST, 1, 0);
-            }
-            else
-            {
-                Matrix4 &first = DAT_10868838[index - 1][0];
-                Matrix4 &second = DAT_10868838[index - 1][1];
-                Matrix4 &orient = DAT_10868838[index - 1][2];
-                first.SetIdentity();
-                first.SetTranslation(hitPoint);
-                second.SetIdentity();
-                second.SetTranslation(hitPoint);
-                Vec4 spawn(BS003_ARENA_X, 0.0f, 6600.0f, 0.0f);
-                spawn.RotateZ(((float)(FUN_1013f880() % 0x168) / 180.0f) * 3.14159f);
-                orient = RotationZ(((float)(FUN_1013f880() % 0x168) / 180.0f) * 3.14159f + BS003_PI);
-                orient.SetTranslation(spawn);
-                FUN_1001d8b0(index, 0x6b9, hitPoint, -1, -1, &first, 0, 0, &hitMatrix, &options);
-                FUN_1001d8b0(index, 0x6b9, hitPoint, -1, -1, &second, 0, 0, &hitMatrix, &options);
-                first._11 = (orient._41 - first._41) / 60.0f;
-                first._12 = (orient._42 - first._42) / 60.0f;
-                first._13 = (orient._43 - first._43) / 60.0f;
-                second._11 = ((BS003_ARENA_X - (orient._41 - BS003_ARENA_X)) - second._41) / 60.0f;
-                second._12 = (-orient._42 - second._42) / 60.0f;
-                second._13 = (orient._43 - second._43) / 60.0f;
-                state.bossRockFrames = 180;
-                FUN_10065b10(index, BS003_SOUND_THUNDER, 1, 0);
-            }
+            hitPoint.Fill(0.0f);
+            FUN_1001d8b0(index, 10000, hitPoint, -1, -1, &Bs003Bone(BS003_BONE_JAW)->worldMatrix, 0, 0, &hitMatrix,
+                         &options);
+            FUN_10065b10(index, BS003_SOUND_BLAST, 1, 0);
         }
-        else if (playingNow == 0x5e || playingNow == 0x469)
+        else if (DAT_10db6ee8[index].motionFrame == 0x5e)
+        {
+            state.bossPose = 0;
+            DAT_10db6ee8[index].PlayMotion(10, 0, 0, 1.0f);
+        }
+    }
+    else if (state.bossPose == 3)
+    {
+        if (DAT_10db6ee8[index].motionFrame == 0x460)
+        {
+            Vec4 hitPoint;
+            Vec4 spawn;
+            Matrix4 hitMatrix;
+            EffectOptions options;
+            hitPoint.Copy(Bs003Bone(BS003_BONE_JAW)->worldMatrix.GetTranslation());
+            hitMatrix.SetIdentity();
+            hitMatrix = RotationX(-0.1f) * RotationZ(DAT_10255160[index][0] - BS003_HALF_PI);
+            hitMatrix.SetTranslation(hitPoint);
+            options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
+            options.m_0000 = 0;
+            Matrix4 &first = DAT_10868838[index - 1][0];
+            Matrix4 &second = DAT_10868838[index - 1][1];
+            Matrix4 &orient = DAT_10868838[index - 1][2];
+            first.SetIdentity();
+            first.SetTranslation(hitPoint);
+            second.SetIdentity();
+            second.SetTranslation(hitPoint);
+            spawn.x = BS003_ARENA_X;
+            spawn.y = 0.0f;
+            spawn.z = 6600.0f;
+            float angle = (float)(FUN_1013f880() % 0x168) / 180.0f * 3.14159f;
+            hitPoint.x = 0.0f;
+            hitPoint.y = -600.0f;
+            hitPoint.z = 0.0f;
+            hitPoint.RotateZ(-angle);
+            spawn.Copy(spawn + hitPoint);
+            orient = RotationZ(angle + BS003_PI);
+            orient.SetTranslation(spawn);
+            FUN_1001d8b0(index, 0x6b9, hitPoint, -1, -1, &first, 0, 0, &hitMatrix, &options);
+            FUN_1001d8b0(index, 0x6b9, hitPoint, -1, -1, &second, 0, 0, &hitMatrix, &options);
+            first._11 = (orient._41 - first._41) / 60.0f;
+            first._12 = (orient._42 - first._42) / 60.0f;
+            first._13 = (orient._43 - first._43) / 60.0f;
+            second._11 = ((BS003_ARENA_X - (orient._41 - BS003_ARENA_X)) - second._41) / 60.0f;
+            second._12 = (-orient._42 - second._42) / 60.0f;
+            state.bossRockFrames = 180;
+            second._13 = (orient._43 - second._43) / 60.0f;
+            FUN_10065b10(index, BS003_SOUND_THUNDER, 1, 0);
+        }
+        else if (DAT_10db6ee8[index].motionFrame == 0x469)
         {
             state.bossPose = 0;
             DAT_10db6ee8[index].PlayMotion(10, 0, 0, 1.0f);
@@ -744,36 +765,38 @@ int Bs003_Update(int index)
 
     if (state.bossRockFrames > 0)
     {
+        Matrix4 &first = DAT_10868838[index - 1][0];
+        Matrix4 &second = DAT_10868838[index - 1][1];
+        Matrix4 &orient = DAT_10868838[index - 1][2];
         if (state.bossRockFrames < 0x79)
         {
             if (state.bossRockFrames == 0x5a)
             {
+                Vec4 none;
                 EffectOptions options;
                 options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
                 options.m_0000 = 0;
                 options.m_0008 = (float)(FUN_1013f880() % 200) * 0.01f + 0.9f;
-                Vec4 none;
-                none.Fill(0.0f);
-                FUN_1001d8b0(index, 0x6c0, DAT_10868838[index - 1][0].GetTranslation(), -1, -1, &DAT_10868838[index - 1][1],
-                             0, 0, &DAT_10868838[index - 1][2], &options);
-                FUN_1003ad20(0x28a, &none, BS003_SOUND_VOLUME);
-                FUN_1003ad20(0x28a, &none, BS003_SOUND_VOLUME);
+                options.m_000e = 5;
+                orient.SetTranslation(first.GetTranslation());
+                FUN_1001d8b0(index, 0x6c0, none, -1, -1, 0, (int)&second, 0, &first, &options);
+                FUN_1003ad20(0x28a, &second.GetTranslation(), BS003_SOUND_VOLUME);
+                FUN_1003ad20(0x28a, &first.GetTranslation(), BS003_SOUND_VOLUME);
             }
             else if (state.bossRockFrames > 10 && state.bossRockFrames < 0x55 && state.bossRockFrames % 10 == 0)
             {
                 Vec4 none;
-                none.Fill(0.0f);
-                FUN_1001d8b0(index, 0x6bd, none, -1, -1, &DAT_10868838[index - 1][1], 0, 0, &DAT_10868838[index - 1][2], 0);
+                FUN_1001d8b0(index, 0x6bd, none, -1, -1, &second, 0, 0, &orient, 0);
             }
         }
         else
         {
-            for (int shard = 0; shard < 2; shard++)
-            {
-                DAT_10868838[index - 1][shard].translation.x += DAT_10868838[index - 1][shard]._11;
-                DAT_10868838[index - 1][shard].translation.y += DAT_10868838[index - 1][shard]._12;
-                DAT_10868838[index - 1][shard].translation.z += DAT_10868838[index - 1][shard]._13;
-            }
+            first.translation.x += first._11;
+            first.translation.y += first._12;
+            first.translation.z += first._13;
+            second.translation.x += second._11;
+            second.translation.y += second._12;
+            second.translation.z += second._13;
         }
         state.bossRockFrames--;
     }

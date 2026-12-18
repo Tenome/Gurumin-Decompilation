@@ -44,14 +44,12 @@ int AnimModel::LiftProbes(float *nearest, Vec4 *probes, int probeCount, AnimMode
 {
     int result = 0;
     int probeIndex;
-    float stepSize;
     int step = 4;
     int liftCount;
     int mapSteps;
     float nearestHit;
     int restarts;
     int lastResult;
-    int otherOwner;
     if (m_2390 == 0)
         step = 2;
     if (m_2390 == 1)
@@ -76,7 +74,6 @@ int AnimModel::LiftProbes(float *nearest, Vec4 *probes, int probeCount, AnimMode
     restarts = 0;
     for (;;)
     {
-        int hitData;
         int hit;
         Vec4 position = matrix.GetTranslation();
         for (int i = 0; i < 0x100; i++)
@@ -88,18 +85,18 @@ int AnimModel::LiftProbes(float *nearest, Vec4 *probes, int probeCount, AnimMode
                 continue;
             if (m_2474 == 0 && liftCount != 0 && DAT_10faaa88[i]->model->m_2418 == this)
             {
-                otherOwner = *hitOther;
-                hitData = probeIndex;
-                int count = root->CollideModel(&matrix, DAT_10faaa88[i], DAT_10ff19e8[i], probes, probeCount, &hitData, hitIds,
-                                         hits, &otherOwner, 1, &hit, extra, 0, 0);
-                if (count != hitData)
+                int otherOwner = *hitOther;
+                int probeIndexCopy = probeIndex;
+                int count = root->CollideModel(&matrix, DAT_10faaa88[i], DAT_10ff19e8[i], probes, probeCount,
+                                               &probeIndexCopy, hitIds, hits, &otherOwner, 1, &hit, extra, 0, 0);
+                if (count != probeIndexCopy)
                     DAT_10faaa88[i]->model->m_0290 = (float)(liftCount + 2);
                 continue;
             }
             for (;;)
             {
                 hit = 0;
-                hitData = 0;
+                int hitData = 0;
                 result = root->CollideModel(&matrix, DAT_10faaa88[i], DAT_10ff19e8[i], probes, probeCount, &probeIndex, hitIds, hits,
                                       hitOther, 1, &hit, extra, &hitData, 0);
                 if ((result == -1 || result == -2 || hit != 0) && contactState != 0)
@@ -110,8 +107,7 @@ int AnimModel::LiftProbes(float *nearest, Vec4 *probes, int probeCount, AnimMode
                         break;
                     liftCount += step;
                     lifted = 1;
-                    stepSize = (float)step;
-                    probes[probeIndex].z += stepSize;
+                    probes[probeIndex].z += (float)step;
                     if (outHit != 0)
                         *outHit = hitData;
                 }
@@ -121,18 +117,16 @@ int AnimModel::LiftProbes(float *nearest, Vec4 *probes, int probeCount, AnimMode
                         break;
                     if (outHit != 0)
                         *outHit = hitData;
-                    stepSize = (float)step;
-                    probes[probeIndex].z += stepSize;
+                    probes[probeIndex].z += (float)step;
                     if (outFlag != 0)
                         *outFlag = 1;
                 }
             }
             if (m_0075 != 0 && restarts < LIFT_MAX_RESTARTS && (result == -1 || result == -2))
             {
-                stepSize = (float)step;
                 restarts++;
                 probeIndex = 0;
-                probes[0].z += stepSize;
+                probes[0].z += (float)step;
                 goto restart;
             }
             if (result == -1)
@@ -147,7 +141,7 @@ int AnimModel::LiftProbes(float *nearest, Vec4 *probes, int probeCount, AnimMode
         for (;;)
         {
             hit = 0;
-            hitData = 0;
+            int hitData = 0;
             if (mapTested == 0)
                 DAT_11b002c8 = 1;
             result = collider->CollideProbesWithMesh(-1, &matrix, dropCollider, colliderReach, &nearestHit, probes,
@@ -171,8 +165,7 @@ int AnimModel::LiftProbes(float *nearest, Vec4 *probes, int probeCount, AnimMode
                 liftCount += step;
                 if (floors[probeIndex] > probes[probeIndex].z)
                     probes[probeIndex].z = floors[probeIndex];
-                stepSize = (float)step;
-                probes[probeIndex].z += stepSize;
+                probes[probeIndex].z += (float)step;
                 floors[probeIndex] = probes[probeIndex].z;
                 mapSteps++;
                 if (mapSteps >= LIFT_MAX_MAP_STEPS)
@@ -184,8 +177,7 @@ int AnimModel::LiftProbes(float *nearest, Vec4 *probes, int probeCount, AnimMode
                     *outHit = hitData;
                 if (floors[probeIndex] > probes[probeIndex].z)
                     probes[probeIndex].z = floors[probeIndex];
-                stepSize = (float)step;
-                probes[probeIndex].z += stepSize;
+                probes[probeIndex].z += (float)step;
                 floors[probeIndex] = probes[probeIndex].z;
                 if (outFlag != 0)
                     *outFlag = 1;

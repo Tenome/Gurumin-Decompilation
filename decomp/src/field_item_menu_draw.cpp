@@ -188,30 +188,9 @@
             list[count++] = &DAT_103150c0[first + (n)] - DAT_103150c0;                                                                           \
     } while (0)
 
-// The tail every command list ends with: the entry table is set, then the description of the entry under the cursor.
+// Every command list ends the same way: the entry table is set, then the description of the entry under the cursor.
+// The four lists share one copy of that description code, at the end of page 1.
 #define DESCRIBE(text) DAT_1020e538.DrawOutlined(DESCRIPTION_TEXT_X, DESCRIPTION_TEXT_Y, text, COLOUR_LABEL, 0, fade, TEXT_SCALE)
-#define COMMAND_TAIL                                                                                               \
-    DAT_104bfe94 = 1;                                                                                          \
-    if (0 < DAT_104bfe18)                                                                                          \
-    {                                                                                                              \
-        fade = (float)DAT_104bfe18 / FADE_STEPS;                                                                   \
-        DAT_104b7200.DrawPanelAlt(DESCRIPTION_X, DESCRIPTION_Y, DESCRIPTION_WIDTH, DESCRIPTION_HEIGHT,            \
-                                  DESCRIPTION_Z, fade);                                                            \
-        if (DAT_104485e8[DAT_104bfe90] == ENTRY_ESCAPE)                                                            \
-            DESCRIBE(TEXT_DESC_ESCAPE);                                                                            \
-        if (DAT_104485e8[DAT_104bfe90] == ENTRY_SAVE)                                                              \
-            DESCRIBE(TEXT_DESC_SAVE);                                                                              \
-        if (DAT_104485e8[DAT_104bfe90] == ENTRY_MANUAL)                                                            \
-            DESCRIBE(TEXT_DESC_MANUAL);                                                                            \
-        if (DAT_104485e8[DAT_104bfe90] == ENTRY_MOVES)                                                             \
-            DESCRIBE(TEXT_DESC_MOVES);                                                                             \
-        if (DAT_104485e8[DAT_104bfe90] == ENTRY_TITLE)                                                             \
-            DESCRIBE(TEXT_DESC_TITLE);                                                                             \
-        if (DAT_104485e8[DAT_104bfe90] == ENTRY_QUIT)                                                              \
-            DESCRIBE(TEXT_DESC_QUIT);                                                                              \
-        if (DAT_104485e8[DAT_104bfe90] == ENTRY_MINIGAME)                                                          \
-            DESCRIBE(TEXT_DESC_MINIGAME);                                                                          \
-    }
 
 // The frame of the pointer label (frame and fill from the menu sheets, fading in with DAT_104c0099).
 #define LABEL_FRAME_CORNER                                                                                         \
@@ -222,6 +201,10 @@
     DAT_118d0ba8[DAT_104b7200.texMenu15].DrawFillAlt(LABEL_FRAME_X, LABEL_FRAME_Y, LABEL_FRAME_RIGHT,              \
                                                      LABEL_FRAME_BOTTOM, 0,                                        \
                                                      ((float)DAT_104c0099 / LABEL_FADE_FRAMES) * 0.5f, 1, 0)
+
+// The caption of the pointer's target, centred in the label by its length.
+#define DRAW_LABEL_CAPTION(x)                                                                                      \
+    DAT_1020e538.DrawOutlined(x, LABEL_TEXT_Y, caption, COLOUR_LABEL, 0, (float)DAT_104c0099 / LABEL_FADE_FRAMES, 1.0f)
 
 // The blinking mark in the label's corner (two cells of the sheet, swapped every 16 frames).
 #define LABEL_BLINK                                                                                                \
@@ -269,7 +252,7 @@ int FieldItemMenu_Draw()
                     DAT_104485e8[2] = ENTRY_MOVES;
                     DAT_104485e8[3] = ENTRY_TITLE;
                     DAT_104485e8[4] = ENTRY_QUIT;
-                    COMMAND_TAIL
+                    goto describe_selected_command;
                 }
             }
             else if (DAT_10c66c9c != 0)
@@ -291,7 +274,7 @@ int FieldItemMenu_Draw()
                     DAT_104485e8[1] = ENTRY_MOVES;
                     DAT_104485e8[2] = ENTRY_TITLE;
                     DAT_104485e8[3] = ENTRY_QUIT;
-                    COMMAND_TAIL
+                    goto describe_selected_command;
                 }
             }
             else if (DAT_10c652cc == 0 || DAT_10c66d14 != 0 || DAT_10874848.currentMap == 2 ||
@@ -318,7 +301,7 @@ int FieldItemMenu_Draw()
                     DAT_104485e8[2] = ENTRY_MOVES;
                     DAT_104485e8[3] = ENTRY_TITLE;
                     DAT_104485e8[4] = ENTRY_QUIT;
-                    COMMAND_TAIL
+                    goto describe_selected_command;
                 }
             }
             else
@@ -346,9 +329,32 @@ int FieldItemMenu_Draw()
                     DAT_104485e8[3] = ENTRY_MOVES;
                     DAT_104485e8[4] = ENTRY_TITLE;
                     DAT_104485e8[5] = ENTRY_QUIT;
-                    COMMAND_TAIL
+                    goto describe_selected_command;
                 }
             }
+            goto page_1_done;
+        describe_selected_command:
+            DAT_104bfe94 = 1;
+            if (0 < DAT_104bfe18)
+            {
+                fade = (float)DAT_104bfe18 / FADE_STEPS;
+                DAT_104b7200.DrawPanelAlt(DESCRIPTION_X, DESCRIPTION_Y, DESCRIPTION_WIDTH, DESCRIPTION_HEIGHT, DESCRIPTION_Z, fade);
+                if (DAT_104485e8[DAT_104bfe90] == ENTRY_ESCAPE)
+                    DESCRIBE(TEXT_DESC_ESCAPE);
+                if (DAT_104485e8[DAT_104bfe90] == ENTRY_SAVE)
+                    DESCRIBE(TEXT_DESC_SAVE);
+                if (DAT_104485e8[DAT_104bfe90] == ENTRY_MANUAL)
+                    DESCRIBE(TEXT_DESC_MANUAL);
+                if (DAT_104485e8[DAT_104bfe90] == ENTRY_MOVES)
+                    DESCRIBE(TEXT_DESC_MOVES);
+                if (DAT_104485e8[DAT_104bfe90] == ENTRY_TITLE)
+                    DESCRIBE(TEXT_DESC_TITLE);
+                if (DAT_104485e8[DAT_104bfe90] == ENTRY_QUIT)
+                    DESCRIBE(TEXT_DESC_QUIT);
+                if (DAT_104485e8[DAT_104bfe90] == ENTRY_MINIGAME)
+                    DESCRIBE(TEXT_DESC_MINIGAME);
+            }
+        page_1_done:;
         }
         if (DAT_104bfe1c != 0 && DAT_104c02bc == MAP_ITEM_MENU_PAGE)
         {
@@ -514,21 +520,15 @@ int FieldItemMenu_Draw()
         {
             const char *caption = DAT_10860e0c[DAT_104bf888 - LABEL_QUEUE_NAMED].text;
             int length;
-            int x;
             LABEL_FRAME_CORNER;
             LABEL_BLINK;
             length = strlen(caption);
             if (length < 5)
-                x = 0x238;
+                DRAW_LABEL_CAPTION(0x238);
             else if (length < 7)
-                x = 0x230;
+                DRAW_LABEL_CAPTION(0x230);
             else if (length < 9)
-                x = 0x228;
-            else
-                x = 0;
-            if (x != 0)
-                DAT_1020e538.DrawOutlined(x, LABEL_TEXT_Y, caption, COLOUR_LABEL, 0,
-                                          (float)DAT_104c0099 / LABEL_FADE_FRAMES, 1.0f);
+                DRAW_LABEL_CAPTION(0x228);
         }
         else if (DAT_104bf888 != 0)
         {

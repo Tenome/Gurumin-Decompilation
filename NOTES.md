@@ -1994,3 +1994,11 @@ from the compiler. Seven scratch matches applied:
 - Npc_RoamZones: obstacle-scan locals constructed in the original order (frame 0x1cc -> 0x1bc = original), toPlayer constructed, door-zone test as if/else. Left: jump threading in the map-test chains.
 - Hud_DrawFrame: the strip-loop counter starts at -30 (original `mov [esp+0x24], 0xffffffe2` at 0x1008d40b; ours had -1), style-3 label arms and the name/icon block per mode restore the missing calls. 13328 of 14341.
 - Script_ValueCommand: 0x4e2c is VALUE_SET_DUG_HOLE_FLAG (`mov byte [0x104c00be], bl`); 0x4e65 stores through `MapRecord::values[row * 4 + column]` (new int view in the union, declared once). All 75 units including the headers keep their MATCH lists.
+
+## Round CC and Fable round 10 (batch 528)
+
+- AnimModel::LiftProbes (0x101643c0) matched: the raise is `probes[probeIndex].z += (float)step;` at all five sites, `hitData` declared in each retry loop, and the side block for a model standing on this one has its own `otherOwner` and `probeIndexCopy` (CollideModel writes through the copy, so the real probe index is left alone).
+- FieldItemMenu_Draw: the original has one copy of the command description (0x1003d518), reached from all four command lists, and continues to the end of the page-1 block. The source now ends each list with `goto describe_selected_command;` and has one labelled tail (goto join, orchestrator ruling). Label caption: one DrawOutlined per length case. 2279 -> 2079 instructions (original 2094), diffs 5920 -> 2680. Left: DAT_104c0099 is read with movzx in the original (unsigned char, header), two FUN_1000d620 calls inlined differently.
+- Bs003_Update: arena shake (Vec4 + Matrix4 at the Bip01 Neck, Length2D < 600), hit block split per pose with one rand per angle, rock block with references and the unfilled `none` spawn point, all from the original. Calls aligned 357 -> 459 of 588.
+- The struct scan truncates our side at the first in-section relocation (a switch table), so a function with a jump table can look hundreds of instructions short (Partner_Follow: 902 counted, 1517 real). Check the full sbs.py listing before choosing a draft target.
+- Camera_Update: three call differences left (a missing Vec4::Copy at the eye-goal step, CastSegment/Distance/InRect placement, one KeyBank::Sample).
