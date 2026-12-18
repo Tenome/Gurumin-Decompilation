@@ -75,6 +75,7 @@
 #define BS003_SOUND_BLAST 0x2f3
 #define BS003_SOUND_THUNDER 0x2f4
 #define BS003_SOUND_SHARD 0x2f5
+#define BS003_SOUND_SHARD_LANDING 0x2f6
 
 static inline Node *Bs003Bone(int which)
 {
@@ -679,13 +680,10 @@ int Bs003_Update(int index)
             hitMatrix.SetTranslation(hitPoint);
             options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
             options.m_0000 = 0;
-            Matrix4 &first = DAT_10868838[index - 1][0];
-            Matrix4 &second = DAT_10868838[index - 1][1];
-            Matrix4 &orient = DAT_10868838[index - 1][2];
-            first.SetIdentity();
-            first.SetTranslation(hitPoint);
-            second.SetIdentity();
-            second.SetTranslation(hitPoint);
+            DAT_10868838[index - 1][0].SetIdentity();
+            DAT_10868838[index - 1][0].SetTranslation(hitPoint);
+            DAT_10868838[index - 1][1].SetIdentity();
+            DAT_10868838[index - 1][1].SetTranslation(hitPoint);
             spawn.x = BS003_ARENA_X;
             spawn.y = 0.0f;
             spawn.z = 6600.0f;
@@ -695,17 +693,17 @@ int Bs003_Update(int index)
             hitPoint.z = 0.0f;
             hitPoint.RotateZ(-angle);
             spawn.Copy(spawn + hitPoint);
-            orient = RotationZ(angle + BS003_PI);
-            orient.SetTranslation(spawn);
-            FUN_1001d8b0(index, 0x6b9, hitPoint, -1, -1, &first, 0, 0, &hitMatrix, &options);
-            FUN_1001d8b0(index, 0x6b9, hitPoint, -1, -1, &second, 0, 0, &hitMatrix, &options);
-            first._11 = (orient._41 - first._41) / 60.0f;
-            first._12 = (orient._42 - first._42) / 60.0f;
-            first._13 = (orient._43 - first._43) / 60.0f;
-            second._11 = ((BS003_ARENA_X - (orient._41 - BS003_ARENA_X)) - second._41) / 60.0f;
-            second._12 = (-orient._42 - second._42) / 60.0f;
+            DAT_10868838[index - 1][2] = RotationZ(angle + BS003_PI);
+            DAT_10868838[index - 1][2].SetTranslation(spawn);
+            FUN_1001d8b0(index, 0x6b9, hitPoint, -1, -1, &DAT_10868838[index - 1][0], 0, 0, &hitMatrix, &options);
+            FUN_1001d8b0(index, 0x6b9, hitPoint, -1, -1, &DAT_10868838[index - 1][1], 0, 0, &hitMatrix, &options);
+            DAT_10868838[index - 1][0]._11 = (DAT_10868838[index - 1][2]._41 - DAT_10868838[index - 1][0]._41) / 60.0f;
+            DAT_10868838[index - 1][0]._12 = (DAT_10868838[index - 1][2]._42 - DAT_10868838[index - 1][0]._42) / 60.0f;
+            DAT_10868838[index - 1][0]._13 = (DAT_10868838[index - 1][2]._43 - DAT_10868838[index - 1][0]._43) / 60.0f;
+            DAT_10868838[index - 1][1]._11 = ((BS003_ARENA_X - (DAT_10868838[index - 1][2]._41 - BS003_ARENA_X)) - DAT_10868838[index - 1][1]._41) / 60.0f;
+            DAT_10868838[index - 1][1]._12 = (-DAT_10868838[index - 1][2]._42 - DAT_10868838[index - 1][1]._42) / 60.0f;
             state.bossRockFrames = 180;
-            second._13 = (orient._43 - second._43) / 60.0f;
+            DAT_10868838[index - 1][1]._13 = (DAT_10868838[index - 1][2]._43 - DAT_10868838[index - 1][1]._43) / 60.0f;
             FUN_10065b10(index, BS003_SOUND_THUNDER, 1, 0);
         }
         else if (DAT_10db6ee8[index].motionFrame == 0x469)
@@ -765,38 +763,32 @@ int Bs003_Update(int index)
 
     if (state.bossRockFrames > 0)
     {
-        Matrix4 &first = DAT_10868838[index - 1][0];
-        Matrix4 &second = DAT_10868838[index - 1][1];
-        Matrix4 &orient = DAT_10868838[index - 1][2];
-        if (state.bossRockFrames < 0x79)
+        if (state.bossRockFrames > 0x78)
         {
-            if (state.bossRockFrames == 0x5a)
-            {
-                Vec4 none;
-                EffectOptions options;
-                options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-                options.m_0000 = 0;
-                options.m_0008 = (float)(FUN_1013f880() % 200) * 0.01f + 0.9f;
-                options.m_000e = 5;
-                orient.SetTranslation(first.GetTranslation());
-                FUN_1001d8b0(index, 0x6c0, none, -1, -1, 0, (int)&second, 0, &first, &options);
-                FUN_1003ad20(0x28a, &second.GetTranslation(), BS003_SOUND_VOLUME);
-                FUN_1003ad20(0x28a, &first.GetTranslation(), BS003_SOUND_VOLUME);
-            }
-            else if (state.bossRockFrames > 10 && state.bossRockFrames < 0x55 && state.bossRockFrames % 10 == 0)
-            {
-                Vec4 none;
-                FUN_1001d8b0(index, 0x6bd, none, -1, -1, &second, 0, 0, &orient, 0);
-            }
+            DAT_10868838[index - 1][0].translation.x += DAT_10868838[index - 1][0]._11;
+            DAT_10868838[index - 1][0].translation.y += DAT_10868838[index - 1][0]._12;
+            DAT_10868838[index - 1][0].translation.z += DAT_10868838[index - 1][0]._13;
+            DAT_10868838[index - 1][1].translation.x += DAT_10868838[index - 1][1]._11;
+            DAT_10868838[index - 1][1].translation.y += DAT_10868838[index - 1][1]._12;
+            DAT_10868838[index - 1][1].translation.z += DAT_10868838[index - 1][1]._13;
         }
-        else
+        else if (state.bossRockFrames == 0x5a)
         {
-            first.translation.x += first._11;
-            first.translation.y += first._12;
-            first.translation.z += first._13;
-            second.translation.x += second._11;
-            second.translation.y += second._12;
-            second.translation.z += second._13;
+            Vec4 none;
+            EffectOptions options;
+            options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
+            options.m_0000 = 0;
+            options.m_0008 = (float)(FUN_1013f880() % 200) * 0.01f + 0.9f;
+            options.m_000e = 5;
+            DAT_10868838[index - 1][2].SetTranslation(DAT_10868838[index - 1][0].GetTranslation());
+            FUN_1001d8b0(index, 0x6c0, none, -1, -1, 0, (int)&DAT_10868838[index - 1][1], 0, &DAT_10868838[index - 1][0], &options);
+            FUN_1003ad20(0x28a, &DAT_10868838[index - 1][1].GetTranslation(), BS003_SOUND_VOLUME);
+            FUN_1003ad20(0x28a, &DAT_10868838[index - 1][0].GetTranslation(), BS003_SOUND_VOLUME);
+        }
+        else if (state.bossRockFrames > 10 && state.bossRockFrames < 0x55 && state.bossRockFrames % 10 == 0)
+        {
+            Vec4 none;
+            FUN_1001d8b0(index, 0x6bd, none, -1, -1, &DAT_10868838[index - 1][1], 0, 0, &DAT_10868838[index - 1][2], 0);
         }
         state.bossRockFrames--;
     }
@@ -813,20 +805,23 @@ int Bs003_Update(int index)
                 {
                     if (piece._14 == 60.0f || piece._14 == 30.0f)
                     {
+                        Vec4 awayFromPlayer;
+                        Vec4 none;
                         EffectOptions options;
+                        Matrix4 spin;
                         options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
                         options.m_0000 = 0;
                         options.m_0008 = (float)(FUN_1013f880() % 0x14) * 0.01f + 0.9f;
-                        Vec4 base;
-                        base.Copy(piece.GetTranslation());
+                        options.m_000e = 5;
+                        awayFromPlayer.Copy(playerPos - piece.GetTranslation());
                         for (int spread = -2; spread < 3; spread++)
                         {
-                            Matrix4 spin = RotationX(BS003_HALF_PI) * RotationZ(atan2f(base.x, base.y) + (float)spread);
+                            spin = RotationX(BS003_FLAME_PITCH) * RotationZ(atan2f(awayFromPlayer.x, awayFromPlayer.y) + (float)spread * 0.1f + BS003_PI);
                             spin.SetTranslation(piece.GetTranslation());
-                            DAT_10daaa80.Start(0x6c2, piece.GetTranslation(), -1, -1, 0, 0, 0, &spin, &options,
+                            DAT_10daaa80.Start(0x6c2, none, -1, -1, 0, 0, 0, &spin, &options,
                                                &DAT_10219770[index]);
                         }
-                        FUN_1003ad20(BS003_SOUND_SHARD, &base, BS003_SOUND_VOLUME);
+                        FUN_1003ad20(BS003_SOUND_SHARD_LANDING, &spin.GetTranslation(), BS003_SOUND_VOLUME);
                     }
                 }
                 else
@@ -880,6 +875,8 @@ int Bs003_Update(int index)
             state.bossBlastTimer = 0;
         if (state.bossBlastTimer % 3 == 0)
         {
+            Matrix4 at;
+            Vec4 burstAt;
             int bone[3];
             do
             {
@@ -889,18 +886,16 @@ int Bs003_Update(int index)
             } while (bone[0] == bone[1] || bone[0] == bone[2]);
             for (int pick = 0; pick < 3; pick++)
             {
-                Matrix4 at;
+                burstAt.Copy(Bs003Bone(bone[pick])->worldMatrix.GetTranslation());
                 at.SetIdentity();
-                at.SetTranslation(Bs003Bone(bone[pick])->worldMatrix.GetTranslation());
-                EffectOptions options;
-                options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-                options.m_0000 = 0;
+                at.SetTranslation(burstAt);
+                burstAt.Fill(0.0f);
                 if (state.state < 7)
-                    DAT_10daaa80.Start(0x4e6, at.GetTranslation(), -1, -1, &Bs003Bone(bone[pick])->worldMatrix, 0, 0,
-                                       &at, 0, &DAT_10219770[index]);
+                    DAT_10daaa80.Start(0x4e6, burstAt, -1, -1, &Bs003Bone(bone[pick])->worldMatrix, 0, 0, &at, 0,
+                                       &DAT_10219770[index]);
                 else if (state.state < 9)
-                    DAT_10daaa80.Start(0x138a, at.GetTranslation(), -1, -1, &Bs003Bone(bone[pick])->worldMatrix, 0,
-                                       0, &at, 0, &DAT_10219770[index]);
+                    DAT_10daaa80.Start(0x138a, burstAt, -1, -1, &Bs003Bone(bone[pick])->worldMatrix, 0, 0, &at, 0,
+                                       &DAT_10219770[index]);
             }
         }
     }
@@ -918,17 +913,17 @@ int Bs003_Update(int index)
             piece.translation.z = 4540.0f;
             piece._14 = 120.0f;
             piece._24 = 1.0f;
-            Vec4 launch = DAT_1021bdf8[index][BS003_NODE_THUNDER]->extra->AnimatedMatrix(state.bossFrame + 0x1e).GetTranslation();
-            Vec4 landing = DAT_1021bdf8[index][BS003_NODE_THUNDER]->extra->AnimatedMatrix(state.bossFrame + 0x1e).GetTranslation();
-            Vec4 delta = launch - landing;
-            piece._21 = delta.x;
-            piece._22 = delta.y;
-            FUN_10054550(0x2f7, 0x1e, &launch);
+            DAT_104c4bd8[5 - shard].Copy(
+                piece.GetTranslation() -
+                DAT_1021bdf8[index][BS003_NODE_MAP_MOVE]->extra->AnimatedMatrix(state.bossFrame + 0x1e).GetTranslation());
+            FUN_10054550(0x2f7, 0x1e, &piece.GetTranslation());
+            Vec4 none;
             EffectOptions options;
             options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
             options.m_0000 = 0;
             options.m_0008 = (float)(FUN_1013f880() % 10) * 0.02f + 1.0f;
-            FUN_1001d8b0(index, 0x6b1, launch, -1, -1, &piece, 0, 0, 0, &options);
+            options.m_000e = 0;
+            DAT_10daaa80.Start(0x6b1, none, -1, -1, &piece, 0, 0, 0, &options, &DAT_10219770[index]);
         }
     }
 
@@ -940,37 +935,41 @@ int Bs003_Update(int index)
             Vec4 none;
             headMatrix.SetIdentity();
             headMatrix.SetTranslation(Bs003Bone(BS003_BONE_HEAD)->worldMatrix.GetTranslation());
-            none.Fill(0.0f);
-            EffectOptions options;
-            options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-            options.m_0000 = 0;
-            DAT_10daaa80.Start(0x6b8, headMatrix.GetTranslation(), -1, -1, &Bs003Bone(BS003_BONE_HEAD)->worldMatrix, 0,
-                               0, &headMatrix, 0, &DAT_10219770[index]);
-            DAT_10daaa80.Start(0x6b8, headMatrix.GetTranslation(), -1, -1, &Bs003Bone(BS003_BONE_HEAD)->worldMatrix, 0,
-                               10, &headMatrix, 0, &DAT_10219770[index]);
+            DAT_10daaa80.Start(0x6b8, none, -1, -1, &Bs003Bone(BS003_BONE_HEAD)->worldMatrix, 0, 0, &headMatrix, 0,
+                               &DAT_10219770[index]);
+            DAT_10daaa80.Start(0x6b8, none, -1, -1, &Bs003Bone(BS003_BONE_HEAD)->worldMatrix, 0, 10, &headMatrix, 0,
+                               &DAT_10219770[index]);
         }
         else if (state.state == BS003_STATE_SECOND_FORM)
         {
+            // A free shard is thrown from the head towards a random point of the arena's rim; its step is the
+            // way there in 30 frames.
+            Vec4 step;
             for (int shard = 0; shard < BS003_THROWN_SHARDS; shard++)
             {
                 Matrix4 &piece = DAT_10868838[index][shard + 1];
                 if (piece._14 < 1.0f)
                 {
-                    EffectOptions options;
-                    Vec4 pick;
-                    options.m_0004 = DAT_10daaae8[index].stats[STAT_EFFECT_PARAM];
-                    options.m_0000 = 0;
                     piece.SetIdentity();
-                    pick.Copy(piece.GetTranslation());
-                    pick.x = BS003_ARENA_X;
-                    pick.y = 0.0f;
-                    pick.RotateZ((float)(FUN_1013f880() % 0xb4) / 180.0f * 3.14159f);
-                    piece.m[12] = pick.x;
-                    piece.m[13] = pick.y;
-                    piece.m[14] = 6600.0f;
+                    piece.SetTranslation(Bs003Bone(BS003_BONE_HEAD)->worldMatrix.GetTranslation());
+                    step.x = BS003_ARENA_X;
+                    step.y = 0.0f;
+                    step.Copy(step - piece.GetTranslation());
+                    float towardsArena = atan2f(step.x, step.y) + BS003_PI;
+                    step.x = 0.0f;
+                    step.y = -800.0f;
+                    step.RotateZ((float)(FUN_1013f880() % 0xb4) / 180.0f * 3.141593f - (towardsArena + BS003_FLAME_PITCH));
+                    step.x = step.x + BS003_ARENA_X;
+                    step.z = 6600.0f;
+                    step.Copy(step - piece.GetTranslation());
+                    step.Copy(step.Divided(30.0f));
+                    piece._11 = step.x;
+                    piece._12 = step.y;
+                    piece._13 = step.z;
                     piece._14 = 120.0f;
-                    DAT_10daaa80.Start(0x6c1, pick, -1, -1, 0, 0, 0, &piece, &options, &DAT_10219770[index]);
-                    DAT_10daaa80.Start(0x6b8, pick, -1, -1, &piece, 0, 0, 0, &options, &DAT_10219770[index]);
+                    step.Fill(0.0f);
+                    DAT_10daaa80.Start(0x6c1, step, -1, -1, &piece, 0, 0, 0, 0, &DAT_10219770[index]);
+                    DAT_10daaa80.Start(0x6b8, step, -1, -1, 0, 0, 0, &piece, 0, &DAT_10219770[index]);
                     FUN_10065b10(index, BS003_SOUND_SHARD, 1, 0);
                     break;
                 }
@@ -988,23 +987,29 @@ int Bs003_Update(int index)
             piece.translation.y = mapPose.translation.y + drift.y;
             piece.translation.z = mapPose.translation.z + drift.z;
             piece._14 -= 1.0f;
-            if (piece._24 == 1.0f && FUN_1013f880() % 6 == 5)
+            if (piece._24 == 1.0f && (int)piece._14 % 6 == 5)
             {
-                Vec4 here(BS003_ARENA_X, 0.0f, 6600.0f, 0.0f);
-                if ((here - DAT_10db6ee8[0].matrix.GetTranslation()).Length2D() < 400.0f)
+                Vec4 spot;
+                spot.x = BS003_ARENA_X;
+                spot.z = BS003_MARKER_Z;
+                if ((piece.GetTranslation() - spot).Length2D() < 400.0f)
                 {
+                    spot.x = piece.translation.x;
+                    spot.y = piece.translation.y;
+                    spot.z = BS003_BEAM_Z;
                     Matrix4 at;
-                    EffectOptions options;
                     at.SetIdentity();
-                    at.SetTranslation(Vec4(piece.translation.x, piece.translation.y, 6610.0f, 0.0f));
-                    DAT_10daaa80.Start(0x6b5, at.GetTranslation(), -1, -1, 0, 0, 0, &at, 0, &DAT_10219770[index]);
+                    at.SetTranslation(spot);
+                    spot.Fill(0.0f);
+                    DAT_10daaa80.Start(0x6b5, spot, -1, -1, 0, 0, 0, &at, 0, &DAT_10219770[index]);
                 }
             }
         }
     }
     Vec4 &follow = DAT_10802c08[index][0];
-    Vec4 smoothed = (bodyPos - bossPos) * 0.9f + follow * 0.1f;
-    follow.Copy(smoothed);
-    DAT_10db6ee8[index].SetPosition(follow.x + bossPos.x, follow.y + bossPos.y, follow.z + bossPos.z);
+    sightPos.Copy(bodyPos - bossPos);
+    bodyPos.Copy(sightPos * 0.9f + follow * 0.1f);
+    follow.Copy(bodyPos);
+    DAT_10db6ee8[index].SetPosition(bodyPos.x + bossPos.x, bodyPos.y + bossPos.y, bodyPos.z + bossPos.z);
     return 0;
 }

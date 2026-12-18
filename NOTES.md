@@ -2002,3 +2002,9 @@ from the compiler. Seven scratch matches applied:
 - Bs003_Update: arena shake (Vec4 + Matrix4 at the Bip01 Neck, Length2D < 600), hit block split per pose with one rand per angle, rock block with references and the unfilled `none` spawn point, all from the original. Calls aligned 357 -> 459 of 588.
 - The struct scan truncates our side at the first in-section relocation (a switch table), so a function with a jump table can look hundreds of instructions short (Partner_Follow: 902 counted, 1517 real). Check the full sbs.py listing before choosing a draft target.
 - Camera_Update: three call differences left (a missing Vec4::Copy at the eye-goal step, CastSegment/Distance/InRect placement, one KeyBank::Sample).
+
+## Round CD (batch 529)
+
+- Bs003_Update: the pose-3 tail, thrown-shard landing block (0x100e6159, earlier called the flame block), bone burst, state-7 and state-8 shard throws, drift loop and follow smoothing rewritten from the original; all 588 calls pair up, struct 375 -> 209, 4808 of 4813 instructions. The landing block constructs a second Vec4 that is never used (candidate for an evidence-named constructed-only local).
+- FieldItemMenu_Draw: DAT_104c0099 is `unsigned char` (game_vars.h; every one of its 26 references in the original is movzx/byte compare/unsigned jump), the label fade is computed once, the caption pointer read after the frame and blink, the scroll reset is `count < 0xe` (original `cmp ebp,0xe; jge`; ours had `<=`). 8368 of 8384 bytes, diffs 2680 -> 1990.
+- Camera_Update: the event-camera sample pair is two arms (`ddd4 == 0`, else `cur != last`) as at 0x1016f507/0x1016f812. Left: layout of the retry tail (edi zero register across the loop top), two identical DAT_11018734 arms, two shake loops.

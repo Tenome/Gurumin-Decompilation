@@ -880,7 +880,12 @@ int Camera_Update(Vec4 *eye, Vec4 *target)
     headPoint.Copy(DAT_10db6ee8[0].matrix.GetTranslation());
     headPoint.z += EVENT_HEAD_HEIGHT;
     float spare;
-    if (DAT_1101ddd4 == 0 || DAT_11018728 != DAT_10ff2ff4)
+    if (DAT_1101ddd4 == 0)
+    {
+        DAT_11af2420.Sample(DAT_11018728, &DAT_118e69e8.x, &DAT_118e69e8.y, &DAT_118e69e8.z, &spare, 0);
+        DAT_11af2ea4.Sample(DAT_11018728, &DAT_118e6cb8.x, &DAT_118e6cb8.y, &DAT_118e6cb8.z, &spare, 0);
+    }
+    else if (DAT_11018728 != DAT_10ff2ff4)
     {
         DAT_11af2420.Sample(DAT_11018728, &DAT_118e69e8.x, &DAT_118e69e8.y, &DAT_118e69e8.z, &spare, 0);
         DAT_11af2ea4.Sample(DAT_11018728, &DAT_118e6cb8.x, &DAT_118e6cb8.y, &DAT_118e6cb8.z, &spare, 0);

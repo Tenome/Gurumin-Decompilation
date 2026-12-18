@@ -290,7 +290,7 @@ extern "C" char DAT_104c0095;
 extern "C" char DAT_104c0096;
 extern "C" char DAT_104c0097;
 extern "C" char DAT_104c0098;
-extern "C" char DAT_104c0099;
+extern "C" unsigned char DAT_104c0099;
 extern "C" char DAT_104c009a;
 extern "C" char DAT_104c009b;
 extern "C" char DAT_104c009c;

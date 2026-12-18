@@ -94,7 +94,7 @@
 #define ARROW_UP_Y 0x46
 #define ARROW_DOWN_Y 0x19a
 #define ARROW_BLINK_PERIOD 10
-#define ARROW_BLINK_ON 6
+#define ARROW_BLINK_LAST_ON_FRAME 5  // the arrow is drawn filled for frames 0-5 of each period
 #define COLOUR_ARROW 0xffefcf
 #define ITEM_TYPE_EQUIPMENT 1      // ItemInfo.type values
 #define ITEM_TYPE_STACKS 4
@@ -194,13 +194,12 @@
 
 // The frame of the pointer label (frame and fill from the menu sheets, fading in with DAT_104c0099).
 #define LABEL_FRAME_CORNER                                                                                         \
+    float labelFade = (float)DAT_104c0099 / LABEL_FADE_FRAMES;                                                     \
     FUN_1013f070(RENDER_TEXTURE_ADDRESS, TEXTURE_ADDRESS_WRAP, 0);                                                 \
     DAT_118d0ba8[DAT_104b7200.texMenu1].DrawFrameAlt(LABEL_FRAME_X, LABEL_FRAME_Y, LABEL_FRAME_RIGHT,              \
-                                                     LABEL_FRAME_BOTTOM, 0, (float)DAT_104c0099 / LABEL_FADE_FRAMES, \
-                                                     1, 0);                                                        \
+                                                     LABEL_FRAME_BOTTOM, 0, labelFade, 1, 0);                      \
     DAT_118d0ba8[DAT_104b7200.texMenu15].DrawFillAlt(LABEL_FRAME_X, LABEL_FRAME_Y, LABEL_FRAME_RIGHT,              \
-                                                     LABEL_FRAME_BOTTOM, 0,                                        \
-                                                     ((float)DAT_104c0099 / LABEL_FADE_FRAMES) * 0.5f, 1, 0)
+                                                     LABEL_FRAME_BOTTOM, 0, labelFade * 0.5f, 1, 0)
 
 // The caption of the pointer's target, centred in the label by its length.
 #define DRAW_LABEL_CAPTION(x)                                                                                      \
@@ -376,7 +375,7 @@ int FieldItemMenu_Draw()
                     LIST_OWNED_ITEM(7);
                 }
                 qsort(list, count, sizeof(int), FUN_10017a60);
-                if (count <= ITEM_LIST_SCROLL_MIN)
+                if (count < ITEM_LIST_SCROLL_MIN)
                     DAT_104c0048 = 0;
                 if (DAT_104bfe90 >= 0 && count != 0)
                 {
@@ -399,14 +398,14 @@ int FieldItemMenu_Draw()
                 if (DAT_104c0048 != 0)
                 {
                     DAT_1020e538.DrawText(ITEM_COUNT_X, ARROW_UP_Y,
-                                          DAT_104bf890 % ARROW_BLINK_PERIOD < ARROW_BLINK_ON ? TEXT_ARROW_UP
+                                          DAT_104bf890 % ARROW_BLINK_PERIOD <= ARROW_BLINK_LAST_ON_FRAME ? TEXT_ARROW_UP
                                                                                               : TEXT_ARROW_UP_OUTLINE,
                                           COLOUR_ARROW, 0, fade, 1.0f);
                 }
                 if (count - DAT_104c0048 > ITEM_ROWS)
                 {
                     DAT_1020e538.DrawText(ITEM_COUNT_X, ARROW_DOWN_Y,
-                                          DAT_104bf890 % ARROW_BLINK_PERIOD < ARROW_BLINK_ON ? TEXT_ARROW_DOWN
+                                          DAT_104bf890 % ARROW_BLINK_PERIOD <= ARROW_BLINK_LAST_ON_FRAME ? TEXT_ARROW_DOWN
                                                                                               : TEXT_ARROW_DOWN_OUTLINE,
                                           COLOUR_ARROW, 0, fade, 1.0f);
                 }
@@ -480,11 +479,7 @@ int FieldItemMenu_Draw()
                         }
                     }
                 }
-                if (shown == 0)
-                {
-                    DAT_104bfe94 = 0;
-                }
-                else
+                if (shown != 0)
                 {
                     if (shown <= DAT_104bfe90)
                         DAT_104bfe90 = shown - 1;
@@ -492,17 +487,22 @@ int FieldItemMenu_Draw()
                         DAT_104b7200.DrawCursor(CURSOR_X, DAT_104bfe90 * BAR_PITCH + CURSOR_TOP, 1.0f, DAT_104bf88c);
                     DAT_104bfe94 = 1;
                 }
+                else
+                {
+                    DAT_104bfe94 = 0;
+                }
                 if (DAT_104bfe1c != 0)
                 {
                     DAT_1030c478[DAT_104bfd74] = (char)DAT_104bfe90;
                     DAT_1049f1f8[DAT_104bfd74] = (char)DAT_104c0048;
                 }
-                DAT_104c0044 = 0;
+                int namedItems = 0;
                 for (i = 0; i < count; i++)
                 {
                     if (DAT_103150c0[list[i]] != 0 && DAT_1088e650[list[i]].caption[0] != 0)
-                        DAT_104c0044++;
+                        namedItems++;
                 }
+                DAT_104c0044 = namedItems;
             }
         }
     }
@@ -518,16 +518,15 @@ int FieldItemMenu_Draw()
         }
         else if (DAT_104bf888 >= LABEL_QUEUE_NAMED)
         {
-            const char *caption = DAT_10860e0c[DAT_104bf888 - LABEL_QUEUE_NAMED].text;
-            int length;
             LABEL_FRAME_CORNER;
             LABEL_BLINK;
-            length = strlen(caption);
-            if (length < 5)
+            const char *caption = DAT_10860e0c[DAT_104bf888 - LABEL_QUEUE_NAMED].text;
+            int length = strlen(caption);
+            if (length <= 4)
                 DRAW_LABEL_CAPTION(0x238);
-            else if (length < 7)
+            else if (length <= 6)
                 DRAW_LABEL_CAPTION(0x230);
-            else if (length < 9)
+            else if (length <= 8)
                 DRAW_LABEL_CAPTION(0x228);
         }
         else if (DAT_104bf888 != 0)
@@ -551,13 +550,7 @@ int FieldItemMenu_Draw()
         {
             if (DAT_104bfe1c != 0)
                 return 0;
-            if (DAT_104bf8f8[0] == 0 || DAT_1021d138[0] != PROMPT_ATTACK_A)
-            {
-                DAT_1021d138[0] = PROMPT_ATTACK_A;
-                DAT_1021f740[0] = PROMPT_FRAMES;
-                DAT_104bf8f8[0] = 1;
-                return 0;
-            }
+            return FUN_1000d620(0, PROMPT_ATTACK_A, PROMPT_FRAMES);
         }
         else
         {
@@ -599,15 +592,8 @@ int FieldItemMenu_Draw()
             }
             if (DAT_104bfe1c != 0)
                 return 0;
-            if (DAT_104bf8f8[0] == 0 || DAT_1021d138[0] != PROMPT_ATTACK_B)
-            {
-                DAT_1021d138[0] = PROMPT_ATTACK_B;
-                DAT_1021f740[0] = PROMPT_FRAMES;
-                DAT_104bf8f8[0] = 1;
-                return 0;
-            }
+            return FUN_1000d620(0, PROMPT_ATTACK_B, PROMPT_FRAMES);
         }
-        DAT_1021f740[0] = PROMPT_FRAMES;
     }
     return 0;
 }

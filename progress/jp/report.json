@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 58.5225,
+  "fuzzy_match_percent": 58.5662,
   "total_code": "1835281",
   "matched_code": "607876",
   "matched_code_percent": 33.1217,
@@ -2849,7 +2849,7 @@
   {
    "name": "app/bs003_update",
    "measures": {
-    "fuzzy_match_percent": 29.6102,
+    "fuzzy_match_percent": 30.122,
     "total_code": "19589",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -2874,14 +2874,14 @@
     {
      "name": ".text",
      "size": "19589",
-     "fuzzy_match_percent": 29.6102
+     "fuzzy_match_percent": 30.122
     }
    ],
    "functions": [
     {
      "name": "?Bs003_Update@@YAHH@Z",
      "size": "19589",
-     "fuzzy_match_percent": 29.6102,
+     "fuzzy_match_percent": 30.122,
      "metadata": {
       "virtual_address": "269362672"
      }
@@ -3885,7 +3885,7 @@
   {
    "name": "app/camera_update",
    "measures": {
-    "fuzzy_match_percent": 33.851,
+    "fuzzy_match_percent": 34.0177,
     "total_code": "13586",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -3910,14 +3910,14 @@
     {
      "name": ".text",
      "size": "13586",
-     "fuzzy_match_percent": 33.851
+     "fuzzy_match_percent": 34.0177
     }
    ],
    "functions": [
     {
      "name": "?Camera_Update@@YAHPAUVec4@@0@Z",
      "size": "13586",
-     "fuzzy_match_percent": 33.851,
+     "fuzzy_match_percent": 34.0177,
      "metadata": {
       "virtual_address": "269927392"
      }
@@ -10347,7 +10347,7 @@
   {
    "name": "app/field_item_menu_draw",
    "measures": {
-    "fuzzy_match_percent": 68.1559,
+    "fuzzy_match_percent": 76.2189,
     "total_code": "8408",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -10372,14 +10372,14 @@
     {
      "name": ".text",
      "size": "8408",
-     "fuzzy_match_percent": 68.1559
+     "fuzzy_match_percent": 76.2189
     }
    ],
    "functions": [
     {
      "name": "?FieldItemMenu_Draw@@YAHXZ",
      "size": "8408",
-     "fuzzy_match_percent": 68.1559,
+     "fuzzy_match_percent": 76.2189,
      "metadata": {
       "virtual_address": "268682608"
      }
