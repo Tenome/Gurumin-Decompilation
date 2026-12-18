@@ -69,6 +69,8 @@
 // The text window the registers address (register 0 = its number).
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
+// `index` limited to 0..`highest`.
+#define CLAMP(index, highest) ((index) > 0 ? ((index) < (highest) ? (index) : (highest)) : 0)
 #define CURRENT_WINDOW DAT_10255960[DAT_10c6356c]
 
 // Window fade step: the opening code of VALUE_WINDOW_SET_FADE (and -1) stores the frame count in the window.
@@ -942,8 +944,12 @@ int Script_ValueCommand(int id, int value)
         else if (value == 1)
             DAT_10db6ee8[0].matrix.translation.x = DAT_10db6ee8[0].matrix.translation.x * -1.0f;
     }
-    else if (id == VALUE_NOP_4E2B || id == VALUE_NOP_4E2C)
+    else if (id == VALUE_NOP_4E2B)
     {
+    }
+    else if (id == VALUE_SET_DUG_HOLE_FLAG)
+    {
+        DAT_104c00be = value;
     }
     else if (id == VALUE_SET_HEALTH)
     {
@@ -1408,24 +1414,7 @@ int Script_ValueCommand(int id, int value)
     }
     else if (id == VALUE_SET_RECORD_FIELD)
     {
-        int record = DAT_10c6356c < 1 ? 0 : (DAT_10c6356c < 0x7f ? DAT_10c6356c : 0x7f);
-        int row = DAT_10c63570 < 1 ? 0 : (DAT_10c63570 < 0xf ? DAT_10c63570 : 0xf);
-        int column = DAT_10c63574 < 1 ? 0 : (DAT_10c63574 < 3 ? DAT_10c63574 : 3);
-        RoutePoint &point = DAT_10210fc0[record].points[row];
-        switch (column)
-        {
-        case 0:
-            point.x = value;
-            break;
-        case 1:
-            point.y = value;
-            break;
-        case 2:
-            point.z = value;
-            break;
-        default:
-            point.code = value;
-        }
+        DAT_10210fc0[CLAMP(DAT_10c6356c, 0x7f)].values[CLAMP(DAT_10c63570, 0xf) * 4 + CLAMP(DAT_10c63574, 3)] = value;
     }
     else if (id == VALUE_SET_COSTUME)
     {

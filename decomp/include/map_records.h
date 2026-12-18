@@ -25,6 +25,7 @@ union MapRecord
 {
     RoutePoint points[MAP_RECORD_ROWS];  // a route (route_follow.cpp, route_carrier.cpp) or per-state values
                                          // (npc_voice.cpp: the voice of a script node's state is points[state].y)
+    int values[MAP_RECORD_ROWS * 4];  // every integer of the record in order: row * 4 + column
     MapEntry entry;
     DamageZone zone;
     CameraPoint camera;

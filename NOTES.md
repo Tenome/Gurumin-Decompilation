@@ -1985,3 +1985,12 @@ from the compiler. Seven scratch matches applied:
 - Script_ValueCommand: the original's early `return 0` exits (state-code ladder, costume count, window picture branch, nearest zone) jump past the common state reset; result-stage clamp evaluated at each use. 13264 -> 13344 of 13452. Header-blocked: 0x4e2c stores (char)value to DAT_104c00be; 0x4e65 stores through a flat int index into the map record.
 - Effect hit hook: fade arm first, `away` normalised in place then scaled, one `return hit` after the player-hit chain, spark position by Copy. 20240 -> 20208 of 20188.
 - Fuzzy of Hud_DrawFrame and Script_ValueCommand fell slightly (26.85 -> 26.59, 34.18 -> 33.84) because the longer code shifts the byte alignment; kept for the length and struct gains and the ring clamp.
+
+## Round CB and Fable round 10 (batch 527)
+
+- Game::UpdateWindows (0x1000a0b0) matched: the key handlers are flat `if (m_0104 < 0 && ...)` tests, `bool inside` for the third pointer test, and the wrap-around scroll steps go through `int &top = m_0134[w];` (the original re-reads cursor and rows after every step at 0x1000abff/ac06/ac15). The reference local was a judgment call (accepted by the orchestrator; a Step() helper would be steering).
+- Bmp_FlipVertical (FUN_10161200) matched: helper recovery. The red byte's stack symbol has size 1 and alignment 4, which only a by-value byte parameter of an inlined function gets, so the swap is the inline `SwapWithMirrorRow(..., red, green, blue)`.
+- Enemy_WispCaster: summon state as `if (spawn frame) {twin or single} else if (end)`, matrix products as single expressions, near-range choice as one else-if chain, reveal level read at each test. 13520 -> 13424 of 13417 bytes, diffs 8741 -> 4562, all 326 calls pair up.
+- Npc_RoamZones: obstacle-scan locals constructed in the original order (frame 0x1cc -> 0x1bc = original), toPlayer constructed, door-zone test as if/else. Left: jump threading in the map-test chains.
+- Hud_DrawFrame: the strip-loop counter starts at -30 (original `mov [esp+0x24], 0xffffffe2` at 0x1008d40b; ours had -1), style-3 label arms and the name/icon block per mode restore the missing calls. 13328 of 14341.
+- Script_ValueCommand: 0x4e2c is VALUE_SET_DUG_HOLE_FLAG (`mov byte [0x104c00be], bl`); 0x4e65 stores through `MapRecord::values[row * 4 + column]` (new int view in the union, declared once). All 75 units including the headers keep their MATCH lists.

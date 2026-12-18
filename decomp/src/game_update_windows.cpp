@@ -253,9 +253,10 @@ int Game::UpdateWindows()
                                     }
                                 }
                             }
-                            if (pointer[0] >= m_00b0[w] && pointer[1] >= m_00bc[w] + ROW_TOP
-                                && pointer[0] <= m_00c8[w] + m_00b0[w]
-                                && pointer[1] <= (last + 1) * m_0128[w] + ROW_TOP + m_00bc[w])
+                            bool inside = pointer[0] >= m_00b0[w] && pointer[1] >= m_00bc[w] + ROW_TOP
+                                          && pointer[0] <= m_00c8[w] + m_00b0[w]
+                                          && pointer[1] <= (last + 1) * m_0128[w] + ROW_TOP + m_00bc[w];
+                            if (inside)
                             {
                                 int top = m_0134[w];
                                 m_0140[w] = (pointer[1] - m_00bc[w] - ROW_TOP) / m_0128[w] + top;
@@ -322,126 +323,107 @@ int Game::UpdateWindows()
                                     (*m_7660)(SOUND_CURSOR);
                                     m_0104 = KEY_REPEAT_FIRST;
                                     m_0140[w] = last;
+                                    // The window's top row, stepped until the cursor is visible.
+                                    int &top = m_0134[w];
                                     while (m_0140[w] - m_0134[w] > m_011c[w])
-                                        m_0134[w]++;
+                                        top++;
                                     while (m_0140[w] - m_0134[w] < 0)
-                                        m_0134[w]--;
+                                        top--;
                                 }
                             }
                             tracker->M_100014a0();
                         }
-                        if (m_0104 < 0)
+                        if (m_0104 < 0 && m_0098[w] > OPACITY_KEYS_ABOVE && controls->down != 0 && controls->hold == 0)
                         {
-                            if (m_0098[w] > OPACITY_KEYS_ABOVE && controls->down != 0 && controls->hold == 0)
+                            if (m_069c[w][m_0140[w] + 1][0] != 0)
                             {
-                                if (m_069c[w][m_0140[w] + 1][0] != 0)
+                                (*m_7660)(SOUND_CURSOR);
+                                m_0104 = KEY_REPEAT_FIRST;
+                                m_0140[w]++;
+                                if (m_0140[w] - m_0134[w] > m_011c[w])
+                                    m_0134[w]++;
+                            }
+                            else
+                            {
+                                if (m_0108 < REPEAT_WRAP_LIMIT)
                                 {
                                     (*m_7660)(SOUND_CURSOR);
                                     m_0104 = KEY_REPEAT_FIRST;
-                                    m_0140[w]++;
-                                    if (m_0140[w] - m_0134[w] > m_011c[w])
-                                        m_0134[w]++;
+                                    m_0140[w] = 0;
+                                    // The window's top row, stepped until the cursor is visible.
+                                    int &top = m_0134[w];
+                                    while (m_0140[w] - m_0134[w] > m_011c[w])
+                                        top++;
+                                    while (m_0140[w] - m_0134[w] < 0)
+                                        top--;
                                 }
-                                else
-                                {
-                                    if (m_0108 < REPEAT_WRAP_LIMIT)
-                                    {
-                                        (*m_7660)(SOUND_CURSOR);
-                                        m_0104 = KEY_REPEAT_FIRST;
-                                        m_0140[w] = 0;
-                                        while (m_0140[w] - m_0134[w] > m_011c[w])
-                                            m_0134[w]++;
-                                        while (m_0140[w] - m_0134[w] < 0)
-                                            m_0134[w]--;
-                                    }
-                                }
-                                tracker->M_100014a0();
                             }
-                            if (m_0104 < 0)
+                            tracker->M_100014a0();
+                        }
+                        if (m_0104 < 0 && m_010c == 0 && m_0098[w] > OPACITY_KEYS_ABOVE
+                            && (controls->select != 0 || leftClick == MOUSE_CLICK))
+                        {
+                            if ((m_5db4[w][m_0140[w]] & ENTRY_STATE_MASK) == 0)
                             {
-                                if (m_010c == 0 && m_0098[w] > OPACITY_KEYS_ABOVE
-                                    && (controls->select != 0 || leftClick == MOUSE_CLICK))
+                                int *target = m_579c[w].entries[m_0140[w]];
+                                if (m_5db4[w][m_0140[w]] == ENTRY_KIND_TOGGLE)
                                 {
-                                    if ((m_5db4[w][m_0140[w]] & ENTRY_STATE_MASK) == 0)
-                                    {
-                                        int *target = m_579c[w].entries[m_0140[w]];
-                                        if (m_5db4[w][m_0140[w]] == ENTRY_KIND_TOGGLE)
-                                        {
-                                            if (target != 0)
-                                                *target = (*target == 0);
-                                        }
-                                        else if (target != 0)
-                                            *target = 1;
-                                        m_0104 = KEY_REPEAT_FIRST;
-                                    }
+                                    if (target != 0)
+                                        *target = (*target == 0);
                                 }
-                                if (m_0104 < 0)
-                                {
-                                    int *page = m_0194[w];
-                                    if (page != 0 && m_0098[w] > OPACITY_KEYS_ABOVE && controls->previousPage != 0
-                                        && *page > m_01ac[w])
-                                    {
-                                        (*page)--;
-                                        if (m_0188[w] != 0)
-                                            *m_0188[w] = 1;
-                                        m_0104 = KEY_REPEAT_FIRST;
-                                    }
-                                    if (m_0104 < 0)
-                                    {
-                                        page = m_0194[w];
-                                        if (page != 0 && m_0098[w] > OPACITY_KEYS_ABOVE && controls->nextPage != 0
-                                            && *page < m_01a0[w])
-                                        {
-                                            (*page)++;
-                                            if (m_0188[w] != 0)
-                                                *m_0188[w] = 1;
-                                            m_0104 = KEY_REPEAT_FIRST;
-                                        }
-                                        if (m_0104 < 0)
-                                        {
-                                            if (m_010c == 1 && m_0098[w] > OPACITY_KEYS_ABOVE
-                                                && (controls->select != 0 || leftClick == MOUSE_CLICK)
-                                                && (page = m_0194[w]) != 0 && *page > m_01ac[w])
-                                            {
-                                                (*page)--;
-                                                if (m_0188[w] != 0)
-                                                    *m_0188[w] = 1;
-                                                m_0104 = KEY_REPEAT_FIRST;
-                                            }
-                                            if (m_0104 < 0)
-                                            {
-                                                if (m_010c == 2 && m_0098[w] > OPACITY_KEYS_ABOVE
-                                                    && (controls->select != 0 || leftClick == MOUSE_CLICK)
-                                                    && (page = m_0194[w]) != 0 && *page < m_01a0[w])
-                                                {
-                                                    (*page)++;
-                                                    if (m_0188[w] != 0)
-                                                        *m_0188[w] = 1;
-                                                    m_0104 = KEY_REPEAT_FIRST;
-                                                }
-                                                if (m_0104 < 0)
-                                                {
-                                                    if (m_0098[w] > OPACITY_KEYS_ABOVE
-                                                        && (controls->cancel != 0 || rightClick == MOUSE_CLICK))
-                                                    {
-                                                        if (m_579c[w].entries[MENU_RESULT] != 0)
-                                                            *m_579c[w].entries[MENU_RESULT] = 1;
-                                                        m_0104 = KEY_REPEAT_FIRST;
-                                                    }
-                                                    if (m_0104 < 0 && m_010c == 0 && m_0098[w] > OPACITY_KEYS_ABOVE
-                                                        && controls->alternate != 0)
-                                                    {
-                                                        int *alternate = m_579c[w].entries[MENU_RESULT + 1];
-                                                        if (alternate != 0)
-                                                            *alternate = 1;
-                                                        m_0104 = KEY_REPEAT_FIRST;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                                else if (target != 0)
+                                    *target = 1;
+                                m_0104 = KEY_REPEAT_FIRST;
                             }
+                        }
+                        int *page;
+                        if (m_0104 < 0 && (page = m_0194[w]) != 0 && m_0098[w] > OPACITY_KEYS_ABOVE
+                            && controls->previousPage != 0 && *page > m_01ac[w])
+                        {
+                            (*page)--;
+                            if (m_0188[w] != 0)
+                                *m_0188[w] = 1;
+                            m_0104 = KEY_REPEAT_FIRST;
+                        }
+                        if (m_0104 < 0 && (page = m_0194[w]) != 0 && m_0098[w] > OPACITY_KEYS_ABOVE
+                            && controls->nextPage != 0 && *page < m_01a0[w])
+                        {
+                            (*page)++;
+                            if (m_0188[w] != 0)
+                                *m_0188[w] = 1;
+                            m_0104 = KEY_REPEAT_FIRST;
+                        }
+                        if (m_0104 < 0 && m_010c == 1 && m_0098[w] > OPACITY_KEYS_ABOVE
+                            && (controls->select != 0 || leftClick == MOUSE_CLICK)
+                            && (page = m_0194[w]) != 0 && *page > m_01ac[w])
+                        {
+                            (*page)--;
+                            if (m_0188[w] != 0)
+                                *m_0188[w] = 1;
+                            m_0104 = KEY_REPEAT_FIRST;
+                        }
+                        if (m_0104 < 0 && m_010c == 2 && m_0098[w] > OPACITY_KEYS_ABOVE
+                            && (controls->select != 0 || leftClick == MOUSE_CLICK)
+                            && (page = m_0194[w]) != 0 && *page < m_01a0[w])
+                        {
+                            (*page)++;
+                            if (m_0188[w] != 0)
+                                *m_0188[w] = 1;
+                            m_0104 = KEY_REPEAT_FIRST;
+                        }
+                        if (m_0104 < 0 && m_0098[w] > OPACITY_KEYS_ABOVE
+                            && (controls->cancel != 0 || rightClick == MOUSE_CLICK))
+                        {
+                            if (m_579c[w].entries[MENU_RESULT] != 0)
+                                *m_579c[w].entries[MENU_RESULT] = 1;
+                            m_0104 = KEY_REPEAT_FIRST;
+                        }
+                        if (m_0104 < 0 && m_010c == 0 && m_0098[w] > OPACITY_KEYS_ABOVE && controls->alternate != 0)
+                        {
+                            int *alternate = m_579c[w].entries[MENU_RESULT + 1];
+                            if (alternate != 0)
+                                *alternate = 1;
+                            m_0104 = KEY_REPEAT_FIRST;
                         }
                     }
                 }

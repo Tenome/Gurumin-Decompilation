@@ -281,15 +281,15 @@ int Npc_RoamZones(int index)
                 OpenGates();
             DAT_1020b430[index].gatesOpen = 1;
         }
-        Vec4 toPlayer = DAT_10db6ee8[0].matrix.GetTranslation() - DAT_10db6ee8[index].matrix.GetTranslation();
-        spot.Copy(toPlayer);
+        Vec4 toPlayer;
+        toPlayer.Copy(DAT_10db6ee8[0].matrix.GetTranslation() - DAT_10db6ee8[index].matrix.GetTranslation());
         if (DAT_10255160[index][0] < ROAM_NO_SHADOW_HEIGHT)
             DAT_10255160[index][0] = DAT_10db6ee8[index].targetHeading;
         DAT_10db6ee8[index].alpha = 1.0f;
         if (DAT_1020b430[index].talkWait > 0)
             DAT_1020b430[index].talkWait = -1;
         DAT_10db6ee8[index].PlayMotion(2, 0, 5, 1.0f);
-        DAT_10db6ee8[index].targetHeading = (float)atan2(spot.x, spot.y) + ROAM_PI;
+        DAT_10db6ee8[index].targetHeading = (float)atan2(toPlayer.x, toPlayer.y) + ROAM_PI;
         return 0;
     }
     else
@@ -357,10 +357,10 @@ int Npc_RoamZones(int index)
 
         int blocker = 0;
         // The original default-constructs both vectors (two Vec4 constructor calls before the loop) and fills them with Copy.
-        Vec4 position;
-        position.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
         {   // the scanned neighbour's position is only needed inside this loop
         Vec4 other;
+        Vec4 position;
+        position.Copy(DAT_10db6ee8[index].matrix.GetTranslation());
         for (int i = 1; i < 0x5c; i++)
         {
             if (i != index && DAT_10daaae8[i].kind == ROAM_OBSTACLE_KIND)
@@ -570,10 +570,18 @@ int Npc_RoamZones(int index)
             (DAT_1020b430[index].previousZone == 0 || (next == here && DAT_1020b430[index].walkMode != 2)) &&
             DAT_1020b430[index].state != ROAM_STATE_DOOR)
         {
-            if ((map == ROAM_MAP_YARD && (next == 0xf || next == 0x1c || next == 0xb || next == 6)) ||
-                (map == ROAM_MAP_HOUSE && (next == 0x1a || next == 0x17)) ||
-                (map == ROAM_MAP_VILLAGE && (next == 0x12 || next == 0x10)) || (map == ROAM_MAP_GATE_A && next == 0xc) ||
-                (map == ROAM_MAP_GATE_B && next == 7))
+            bool atDoorZone = false;
+            if (map == ROAM_MAP_YARD)
+                atDoorZone = next == 0xf || next == 0x1c || next == 0xb || next == 6;
+            else if (map == ROAM_MAP_HOUSE)
+                atDoorZone = next == 0x1a || next == 0x17;
+            else if (map == ROAM_MAP_VILLAGE)
+                atDoorZone = next == 0x12 || next == 0x10;
+            else if (map == ROAM_MAP_GATE_A)
+                atDoorZone = next == 0xc;
+            else if (map == ROAM_MAP_GATE_B)
+                atDoorZone = next == 7;
+            if (atDoorZone)
             {
                 DAT_1020b430[index].walkMode = 0;
                 DAT_1020b430[index].zoneStepFrames = 0;
@@ -700,14 +708,17 @@ int Npc_RoamZones(int index)
                 else if (DAT_1020b430[index].nearFrames > 0)
                     DAT_1020b430[index].nearFrames--;
                 int zoneMap = DAT_1020b430[index].setupMap;
-                int goal = DAT_1020b430[index].nextZone;
-                int zoneHere = DAT_1020b430[index].currentZone;
-                if ((zoneMap == ROAM_MAP_YARD && DAT_101d6330[zoneHere] == ROAM_MAP_YARD &&
-                     (goal == 0x10 || goal == 0x1a || goal == 0xc || goal == 7)) ||
-                    (zoneMap == ROAM_MAP_HOUSE && DAT_101d6330[zoneHere] == ROAM_MAP_HOUSE && (goal == 0x1c || goal == 0x12)) ||
-                    (zoneMap == ROAM_MAP_VILLAGE && DAT_101d6330[zoneHere] == ROAM_MAP_VILLAGE && (goal == 0x17 || goal == 0xf)) ||
-                    (zoneMap == ROAM_MAP_GATE_A && DAT_101d6330[zoneHere] == ROAM_MAP_GATE_A && goal == 0xb) ||
-                    (zoneMap == ROAM_MAP_GATE_B && DAT_101d6330[zoneHere] == ROAM_MAP_GATE_B && goal == 6))
+                if ((zoneMap == ROAM_MAP_YARD && DAT_101d6330[DAT_1020b430[index].currentZone] == ROAM_MAP_YARD &&
+                     (DAT_1020b430[index].nextZone == 0x10 || DAT_1020b430[index].nextZone == 0x1a ||
+                      DAT_1020b430[index].nextZone == 0xc || DAT_1020b430[index].nextZone == 7)) ||
+                    (zoneMap == ROAM_MAP_HOUSE && DAT_101d6330[DAT_1020b430[index].currentZone] == ROAM_MAP_HOUSE &&
+                     (DAT_1020b430[index].nextZone == 0x1c || DAT_1020b430[index].nextZone == 0x12)) ||
+                    (zoneMap == ROAM_MAP_VILLAGE && DAT_101d6330[DAT_1020b430[index].currentZone] == ROAM_MAP_VILLAGE &&
+                     (DAT_1020b430[index].nextZone == 0x17 || DAT_1020b430[index].nextZone == 0xf)) ||
+                    (zoneMap == ROAM_MAP_GATE_A && DAT_101d6330[DAT_1020b430[index].currentZone] == ROAM_MAP_GATE_A &&
+                     DAT_1020b430[index].nextZone == 0xb) ||
+                    (zoneMap == ROAM_MAP_GATE_B && DAT_101d6330[DAT_1020b430[index].currentZone] == ROAM_MAP_GATE_B &&
+                     DAT_1020b430[index].nextZone == 6))
                 {
                     DAT_1020b430[index].walkMode = 0;
                     DAT_1020b430[index].state = ROAM_STATE_LEAVE;

@@ -52,7 +52,7 @@ enum ValueCommand
     VALUE_GET_HELMET = 0x4e28,              // register 10 = the helmet worn
     VALUE_GET_MAP_OR_MIRROR = 0x4e2a,       // 0: register 0 = map; 1: mirrors the player's x
     VALUE_NOP_4E2B = 0x4e2b,
-    VALUE_NOP_4E2C = 0x4e2c,
+    VALUE_SET_DUG_HOLE_FLAG = 0x4e2c,       // DAT_104c00be = `value` (the dug-hole flag the last dig copied)
     VALUE_SET_HEALTH = 0x4e2d,              // the player's health = `value`
     VALUE_NEAREST_ZONE = 0x4e2e,            // register 10 = the zone of roamer `value` that is nearer to it
     VALUE_SET_SPEAKER_NODE_ID = 0x4e34,     // register 5 = 0x3a (value 0) or 0x5c (value 1)

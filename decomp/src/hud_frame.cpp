@@ -188,16 +188,16 @@ int Hud_DrawFrame(void)
         {
             int opening = DAT_104c0108 - 10;
             int openFrames = opening < 1 ? 0 : opening;
-            float rightSlide = ((1.0f - (float)pow((double)(1.0f - (float)openFrames / 60.0f), 2.0)) * 256.0f) / 256.0f;
+            float rightSlide = ((1.0f - (float)pow(1.0f - (float)openFrames / 60.0f, 2.0)) * 256.0f) / 256.0f;
             HUD_TEXTURE(texWaku03).DrawTinted(0x13c, 0x18,
-                                              (int)((1.0f - (float)pow((double)(1.0f - (float)openFrames / 60.0f), 2.0)) *
+                                              (int)((1.0f - (float)pow(1.0f - (float)openFrames / 60.0f, 2.0)) *
                                                         145.0f + 316.0f),
                                               0x35, 0.00390625f, 0.6328125f, rightSlide, 0.63671875f, 0.7f, 0.7f, 0.0f,
                                               0.0f);
             opening = DAT_104c0108 - 10;
             openFrames = opening < 1 ? 0 : opening;
-            float leftSlide = ((1.0f - (float)pow((double)(1.0f - (float)openFrames / 60.0f), 2.0)) * 256.0f) / 256.0f;
-            HUD_TEXTURE(texWaku03).DrawTinted((int)(316.0f - (1.0f - (float)pow((double)(1.0f - (float)openFrames / 60.0f), 2.0)) *
+            float leftSlide = ((1.0f - (float)pow(1.0f - (float)openFrames / 60.0f, 2.0)) * 256.0f) / 256.0f;
+            HUD_TEXTURE(texWaku03).DrawTinted((int)(316.0f - (1.0f - (float)pow(1.0f - (float)openFrames / 60.0f, 2.0)) *
                                                                 145.0f),
                                               0x18, 0x13c, 0x35, leftSlide, 0.6328125f, 0.00390625f, 0.63671875f,
                                               0.7f, 0.7f, 0.0f, 0.0f);
@@ -207,16 +207,16 @@ int Hud_DrawFrame(void)
             float grey = (float)DAT_104bf88c * 0.049999997f;
             int opening = DAT_104c0108 - 10;
             int openFrames = opening < 1 ? 0 : opening;
-            float rightSlide = ((1.0f - (float)pow((double)(1.0f - (float)openFrames / 60.0f), 2.0)) * 256.0f) / 256.0f;
+            float rightSlide = ((1.0f - (float)pow(1.0f - (float)openFrames / 60.0f, 2.0)) * 256.0f) / 256.0f;
             HUD_TEXTURE(texWaku03).DrawTinted(0x13c, 0x18,
-                                              (int)((1.0f - (float)pow((double)(1.0f - (float)openFrames / 60.0f), 2.0)) *
+                                              (int)((1.0f - (float)pow(1.0f - (float)openFrames / 60.0f, 2.0)) *
                                                         145.0f + 316.0f),
                                               0x35, 0.00390625f, 0.7109375f, rightSlide, 0.71484375f, 0.7f, 0.7f, 0.0f,
                                               grey);
             opening = DAT_104c0108 - 10;
             openFrames = opening < 1 ? 0 : opening;
-            float leftSlide = ((1.0f - (float)pow((double)(1.0f - (float)openFrames / 60.0f), 2.0)) * 256.0f) / 256.0f;
-            HUD_TEXTURE(texWaku03).DrawTinted((int)(316.0f - (1.0f - (float)pow((double)(1.0f - (float)openFrames / 60.0f), 2.0)) *
+            float leftSlide = ((1.0f - (float)pow(1.0f - (float)openFrames / 60.0f, 2.0)) * 256.0f) / 256.0f;
+            HUD_TEXTURE(texWaku03).DrawTinted((int)(316.0f - (1.0f - (float)pow(1.0f - (float)openFrames / 60.0f, 2.0)) *
                                                                 145.0f),
                                               0x18, 0x13c, 0x35, leftSlide, 0.7109375f, 0.00390625f, 0.71484375f,
                                               0.7f, 0.7f, 0.0f, grey);
@@ -245,15 +245,16 @@ int Hud_DrawFrame(void)
         arc[12] = 0x14;
         arc[13] = 0xb;
         arc[14] = 0;
-        int step = -1;
+        int step = -30;
         int leftX = 443;
         int rightX = 203;
         do
         {
             int phase = step + 450 + DAT_1032d6a0;
+            int wrappedPhase = phase % STRIP_LENGTH;
             if (leftX < 383)
             {
-                if ((phase % STRIP_TICK_SPACING == 0 || DAT_104c0128 != 0) && leftX < 324)
+                if (phase % STRIP_TICK_SPACING == 0 || (DAT_104c0128 != 0 && leftX < 324))
                 {
                     HUD_TEXTURE(texWaku03).DrawTinted(rightX - 8, 0x26, rightX - 6, 0x28, 0.0625f, 0.1875f, 0.0625f,
                                                       0.1875f, 0.7f, 0.5f, 0.0f, 0.0f);
@@ -274,7 +275,7 @@ int Hud_DrawFrame(void)
                     {
                         if (marker > DAT_108d9758 && marker->phase == 0)
                             break;
-                        if (marker->phase == phase % STRIP_LENGTH)
+                        if (marker->phase == wrappedPhase)
                         {
                             if (leftX < 324)
                             {
@@ -601,10 +602,16 @@ int Hud_DrawFrame(void)
                                                     (float)frames * 0.125f, (float)frames / 30.0f + 0.7f, 0.0f);
                     FUN_1013f070(RENDER_BLEND_MODE, BLEND_ALPHA, 0);
                 }
+                else if (frames > 0x16)
+                {
+                    DAT_104b7200.DrawLabelledNumber(value, DAT_10253c58[slot], DAT_10256218[slot], 0.0f,
+                                                    (float)(0x1e - frames) * 0.125f, (float)frames / 30.0f + 0.7f,
+                                                    0.0f);
+                    FUN_1013f070(RENDER_BLEND_MODE, BLEND_ALPHA, 0);
+                }
                 else
                 {
-                    float fade = frames < 0x17 ? 1.0f : (float)(0x1e - frames) * 0.125f;
-                    DAT_104b7200.DrawLabelledNumber(value, DAT_10253c58[slot], DAT_10256218[slot], 0.0f, fade,
+                    DAT_104b7200.DrawLabelledNumber(value, DAT_10253c58[slot], DAT_10256218[slot], 0.0f, 1.0f,
                                                     (float)frames / 30.0f + 0.7f, 0.0f);
                     FUN_1013f070(RENDER_BLEND_MODE, BLEND_ALPHA, 0);
                 }
@@ -750,12 +757,23 @@ int Hud_DrawFrame(void)
             float pickupShake = (float)DAT_104c0119 / 10.0f;
             FUN_10012990(pickupX + 0x1b0, 4, DAT_10daaae8[0].stats[STAT_PICKUPS], 1.0f, 3, pickupShake, pickupShake);
             if (DAT_10c655f0 == 7)
+            {
                 DAT_1020e538.DrawOutlined(0x26, 6, DAT_10daaae8[0].name, 0xffffff, 0.7f, 1.0f, 0.8f);
+                HUD_TEXTURE(texMenu1).DrawTinted(4, 2, 0x24, 0x22, 0.8125f, 0.1875f, 1.0f, 0.375f, 0.0f, 1.0f, 0.0f,
+                                                 0.0f);
+            }
             else if (DAT_10c655f0 == 6)
+            {
                 DAT_1020e538.DrawOutlined(0x26, 6, "\x83|\x83|\x83\x93", 0xffffff, 0.7f, 1.0f, 0.8f);
+                HUD_TEXTURE(texMenu1).DrawTinted(4, 2, 0x24, 0x22, 0.0f, 0.6875f, 0.1875f, 0.875f, 0.0f, 1.0f, 0.0f,
+                                                 0.0f);
+            }
             else
+            {
                 DAT_1020e538.DrawOutlined(0x26, 6, DAT_10daaae8[0].name, 0xffffff, 0.7f, 1.0f, 0.8f);
-            HUD_TEXTURE(texMenu1).DrawTinted(4, 2, 0x24, 0x22, 0.0f, 0.5f, 0.1875f, 0.6875f, 0.0f, 1.0f, 0.0f, 0.0f);
+                HUD_TEXTURE(texMenu1).DrawTinted(4, 2, 0x24, 0x22, 0.0f, 0.5f, 0.1875f, 0.6875f, 0.0f, 1.0f, 0.0f,
+                                                 0.0f);
+            }
             HUD_TEXTURE(texWaku02).DrawTinted(0x86, 0x1c2, 0xb6, 0x1da, 0.25f, 0.875f, 0.5f, 1.0f, 0.0f, 1.0f, 0.0f,
                                               0.0f);
             int coins = DAT_10daaae8[0].coins;
