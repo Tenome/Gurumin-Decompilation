@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 58.0468,
+  "fuzzy_match_percent": 58.0526,
   "total_code": "1835281",
   "matched_code": "602157",
   "matched_code_percent": 32.8101,
@@ -10393,7 +10393,7 @@
   {
    "name": "app/field_update",
    "measures": {
-    "fuzzy_match_percent": 47.0843,
+    "fuzzy_match_percent": 47.0522,
     "total_code": "14253",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -10418,14 +10418,14 @@
     {
      "name": ".text",
      "size": "14253",
-     "fuzzy_match_percent": 47.0843
+     "fuzzy_match_percent": 47.0522
     }
    ],
    "functions": [
     {
      "name": "?Field_Update@@YAHXZ",
      "size": "14253",
-     "fuzzy_match_percent": 47.0843,
+     "fuzzy_match_percent": 47.0522,
      "metadata": {
       "virtual_address": "269590624"
      }
@@ -16597,7 +16597,7 @@
   {
    "name": "app/model_parse_chunks",
    "measures": {
-    "fuzzy_match_percent": 57.7118,
+    "fuzzy_match_percent": 57.8055,
     "total_code": "10788",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -16622,14 +16622,14 @@
     {
      "name": ".text",
      "size": "10788",
-     "fuzzy_match_percent": 57.7118
+     "fuzzy_match_percent": 57.8055
     }
    ],
    "functions": [
     {
      "name": "?ParseChunks@Node@@QAEHPAUGameFile@@HHHI@Z",
      "size": "10788",
-     "fuzzy_match_percent": 57.7118,
+     "fuzzy_match_percent": 57.8055,
      "metadata": {
       "virtual_address": "270162080"
      }
@@ -20921,7 +20921,7 @@
   {
    "name": "app/render_compose",
    "measures": {
-    "fuzzy_match_percent": 29.0056,
+    "fuzzy_match_percent": 30.533,
     "total_code": "6638",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -20946,14 +20946,14 @@
     {
      "name": ".text",
      "size": "6638",
-     "fuzzy_match_percent": 29.0056
+     "fuzzy_match_percent": 30.533
     }
    ],
    "functions": [
     {
      "name": "_FUN_101493f0",
      "size": "6638",
-     "fuzzy_match_percent": 29.0056,
+     "fuzzy_match_percent": 30.533,
      "metadata": {
       "virtual_address": "269784048"
      }

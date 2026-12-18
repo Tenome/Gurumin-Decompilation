@@ -1971,3 +1971,10 @@ from the compiler. Seven scratch matches applied:
 
 - TutorialBook_Open (FUN_1004ed60) matched: the left page's chain is written like the right page's (`if (book) { flag == -1 / flag > 0 && TestScriptFlag / locked } else show`), `found = 0` set after the DAT_102194c0 line, and the three tests after the loop read `book != 0` first.
 - Face change FUN_1000f360 matched: the loaded texture is named in each arm (`int texture = LoadIti(...); ...M_10161a20(texture);`) instead of the nested call.
+
+## Round BZ (batch 525)
+
+- Render_ComposeFrame: `MAX(a, b)` spelled `(a) < (b) ? (b) : (a)` (as in the other units) and called `MAX(0.0f, x)` gives the original's `fld 0; fcomp; test ah,5; jp` clamp; right/bottom assigned in the first arm (4555 -> 4457). Left: BLEND/non-BLEND arms cross-jumped in ours, stack temps for the fade quads.
+- Node::ParseChunks: the "white" texture check is `strcmp` (the original has `repe cmpsb`, ecx=6). The material-chunk region still differs in order.
+- Field_Update: PlaceStartCamera takes `const float &scale` (the second site re-reads DAT_1020344c), swing computed once. A lane reordered two global stores to get `mov byte,0` stores; reverted as steering (the original's order differs).
+- Map_SetUpTrigger: whatkey/whatslot flat; the original delays the AddChild result copy at OBJ/IWA. Texture_LoadBmp: our frame uses ebp + `and esp,-8`, the original has none.

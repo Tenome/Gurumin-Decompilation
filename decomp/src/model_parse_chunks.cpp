@@ -81,8 +81,8 @@ static __forceinline void LoadMaterialTextures(Node *node, int index)
         }
     }
     int quality = DAT_1101d840;
-    if (material->textures[0][0] == 0 || memcmp(material->textures[0], BLANK_TEXTURE, sizeof(BLANK_TEXTURE)) == 0 ||
-        memcmp(material->textures[0], "white", sizeof("white")) == 0)
+    if (material->textures[0][0] == 0 || strcmp(material->textures[0], BLANK_TEXTURE) == 0 ||
+        strcmp(material->textures[0], "white") == 0)
     {
         if (DAT_11b044e4 != 0)
         {

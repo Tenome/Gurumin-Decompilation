@@ -443,14 +443,15 @@ static __forceinline void StartHelmetEffect(const Vec4 &position, Matrix4 &attac
 // Loads one texture, `.iti` files as iti, the others as bitmaps.
 
 // The camera follows the player: it sits behind and above `target` and swings with the player's x.
-static __forceinline void PlaceStartCamera(const Vec4 &target, float scale)
+static __forceinline void PlaceStartCamera(const Vec4 &target, const float &scale)
 {
     Vec4 offset;
+    float swing = target.x / CAMERA_SWING_DIVISOR;
     DAT_11af3e28.Set(scale * 0.0f + target.x, target.y - scale * CAMERA_BACK_DISTANCE,
                      target.z + scale * CAMERA_BACK_DISTANCE, 0);
     DAT_118e6c78.Set(target.x, target.y, target.z, 0);
     offset.Copy(DAT_11af3e28 - DAT_118e6c78);
-    offset.RotateZ((target.x / CAMERA_SWING_DIVISOR) * CAMERA_SWING_ANGLE);
+    offset.RotateZ(swing * CAMERA_SWING_ANGLE);
     DAT_11af3e28.Copy(offset + DAT_118e6c78);
     DAT_118e69e8.Copy(DAT_11af3e28);
     DAT_118e6cb8.Copy(DAT_118e6c78);

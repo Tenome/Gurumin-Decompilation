@@ -12,7 +12,7 @@
 
 // windows.h-style min/max (each argument is evaluated twice).
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#define MAX(a, b) ((a) < (b) ? (b) : (a))
 
 // Direct3D render and texture stage states used by the 2D passes.
 #define D3DRS_COLORVERTEX 0x8d
@@ -74,6 +74,8 @@ extern "C" void FUN_101493f0(void)
         {
             if (DAT_10f65498 != FRAME_EFFECT_RIPPLE && DAT_10f65498 != FRAME_EFFECT_RIPPLE_WARM)
             {
+                float right;
+                float bottom;
                 FUN_1013f070(RENDER_TEXTURE_ADDRESS, TEXTURE_ADDRESS_WRAP, 0);
                 FUN_1013f070(RENDER_ALPHA_TEST, 0, 0);
                 if (DAT_10f65498 == FRAME_EFFECT_AFTERIMAGE || DAT_10f65498 == FRAME_EFFECT_BLEND)
@@ -81,8 +83,11 @@ extern "C" void FUN_101493f0(void)
                     quad[0].y = quad[0].x = 0;
                     quad[1].y = 0;
                     quad[2].x = 0;
-                    quad[3].x = quad[1].x = (float)clampedWidth;
-                    quad[3].y = quad[2].y = (float)clampedHeight;
+                    // The quad corners in pixels; right and bottom are reused below as texture coordinates.
+                    right = (float)clampedWidth;
+                    bottom = (float)clampedHeight;
+                    quad[3].x = quad[1].x = right;
+                    quad[3].y = quad[2].y = bottom;
                 }
                 if (DAT_10f65498 == FRAME_EFFECT_SHAKE)
                 {
@@ -97,8 +102,6 @@ extern "C" void FUN_101493f0(void)
                 FUN_10143b80();
                 DAT_10f1fcf0->SetTexture(2, 0);
                 DAT_10f1fcf0->SetTexture(3, 0);
-                float right;
-                float bottom;
                 if (DAT_10f65498 == FRAME_EFFECT_BLEND)
                 {
                     float low = HALF_TEXEL / DAT_10202b18;
@@ -378,18 +381,18 @@ extern "C" void FUN_101493f0(void)
         quad[2].tex[3].v = quad[2].tex[1].v = quad[2].tex[0].v + BLUR_STEP;
         quad[3].tex[2].u = quad[3].tex[1].u = quad[3].tex[0].u + BLUR_STEP;
         quad[3].tex[3].v = quad[3].tex[1].v = quad[3].tex[0].v + BLUR_STEP;
-        int red = (int)MIN(CHANNEL_SCALE, MAX(DAT_10f66978[0].x * CHANNEL_SCALE, 0.0f));
-        int green = (int)MIN(CHANNEL_SCALE, MAX(DAT_10f66978[0].y * CHANNEL_SCALE, 0.0f)) << 8;
-        int blue = (int)MIN(CHANNEL_SCALE, MAX(DAT_10f66978[0].z * CHANNEL_SCALE, 0.0f)) << 16;
+        int red = (int)MIN(CHANNEL_SCALE, MAX(0.0f, DAT_10f66978[0].x * CHANNEL_SCALE));
+        int green = (int)MIN(CHANNEL_SCALE, MAX(0.0f, DAT_10f66978[0].y * CHANNEL_SCALE)) << 8;
+        int blue = (int)MIN(CHANNEL_SCALE, MAX(0.0f, DAT_10f66978[0].z * CHANNEL_SCALE)) << 16;
         unsigned int tint;
         if (DAT_10f654c0 == 0 || DAT_10203344 == 0)
             tint = blue | green | red | 0xff000000;
         else
             tint = ((DAT_10f654c4 - DAT_10f654c0) * 0xff) / DAT_10f654c4 << 24 | blue | green | red;
         quad[0].diffuse = quad[1].diffuse = quad[2].diffuse = quad[3].diffuse = tint;
-        int red2 = (int)MIN(CHANNEL_SCALE, MAX(DAT_10f66978[1].x * CHANNEL_SCALE, 0.0f));
-        int green2 = (int)MIN(CHANNEL_SCALE, MAX(DAT_10f66978[1].y * CHANNEL_SCALE, 0.0f)) << 8;
-        int blue2 = (int)MIN(CHANNEL_SCALE, MAX(DAT_10f66978[1].z * CHANNEL_SCALE, 0.0f));
+        int red2 = (int)MIN(CHANNEL_SCALE, MAX(0.0f, DAT_10f66978[1].x * CHANNEL_SCALE));
+        int green2 = (int)MIN(CHANNEL_SCALE, MAX(0.0f, DAT_10f66978[1].y * CHANNEL_SCALE)) << 8;
+        int blue2 = (int)MIN(CHANNEL_SCALE, MAX(0.0f, DAT_10f66978[1].z * CHANNEL_SCALE));
         unsigned int tint2 = (0xffffff00 | blue2) << 16 | green2 | red2;
         quad[0].specular = quad[1].specular = quad[2].specular = quad[3].specular = tint2;
         quad[0].z = quad[1].z = quad[2].z = quad[3].z = QUAD_DEPTH_FINAL;
