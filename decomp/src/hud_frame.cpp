@@ -110,6 +110,7 @@ int Hud_DrawFrame(void)
         {
             int rows = (DAT_10c64ad0 != 0) + 2;
             int stamina = DAT_10c64ad8;
+            int level = DAT_10c64ad4;
             if (rows == 2)
             {
                 if (stamina > GAUGE_SMALL_CAPACITY - 1)
@@ -117,14 +118,18 @@ int Hud_DrawFrame(void)
             }
             else if (rows == 3 && stamina > GAUGE_LARGE_CAPACITY - 1)
                 stamina = GAUGE_LARGE_CAPACITY;
-            int frameX = (rows == 3) ? -349 : -329;
+            int frameX = -329;
+            if (rows == 3)
+                frameX = -349;
             HUD_TEXTURE(texWaku03).DrawTinted(frameX + 0x1fe, 1, frameX + 0x216, 0x17, 0.625f, 0.0625f, 0.75f,
                                               0.15625f, 0.7f, 0.7f, 0.0f, 0.0f);
             HUD_TEXTURE(texWaku03).DrawTinted(frameX + 0x202, 3, frameX + 0x212, 0x13,
-                                              (float)((DAT_10c64ad4 + 10) * 16) / 256.0f, 0.1875f,
-                                              (float)((DAT_10c64ad4 + 11) * 16) / 256.0f, 0.25f, 0.7f, 0.9f, 0.0f,
+                                              (float)((level + 10) * 16) / 256.0f, 0.1875f,
+                                              (float)((level + 11) * 16) / 256.0f, 0.25f, 0.7f, 0.9f, 0.0f,
                                               0.0f);
-            int barX = (rows == 3) ? -343 : -319;
+            int barX = -319;
+            if (rows == 3)
+                barX = -343;
             int barLeft = barX + 0x21c;
             HUD_TEXTURE(texWaku03).DrawTinted(barX + 0x1fc, 5, barLeft, 0x14, 0.125f, 0.12890625f, 0.25f, 0.1875f,
                                               0.7f, 0.7f, 0.0f, 0.0f);
@@ -149,20 +154,20 @@ int Hud_DrawFrame(void)
             if (rows == 2 && stamina >= GAUGE_SMALL_CAPACITY)
             {
                 HUD_TEXTURE(texWaku03).DrawTinted(
-                    barLeft, 7, (int)((float)((DAT_10c64ad4 + 1) * 5000) / 100.0f + (float)barLeft), 0xf,
+                    barLeft, 7, (int)((float)((level + 1) * 5000) / 100.0f + (float)barLeft), 0xf,
                     0.00390625f, 0.6328125f, 0.00390625f, 0.63671875f, 0.71f, 0.7f, 0.0f,
                     (float)DAT_104bf88c * 0.049999997f);
             }
             else if (rows == 3 && stamina >= GAUGE_LARGE_CAPACITY)
             {
                 HUD_TEXTURE(texWaku03).DrawTinted(
-                    barLeft, 7, (int)((float)((DAT_10c64ad4 + 1) * 5000) / 100.0f + (float)barLeft), 0xf,
+                    barLeft, 7, (int)((float)((level + 1) * 5000) / 100.0f + (float)barLeft), 0xf,
                     0.00390625f, 0.6328125f, 0.00390625f, 0.63671875f, 0.71f, 0.7f, 0.0f,
                     (float)DAT_104bf88c * 0.049999997f);
             }
             else
             {
-                int filledRight = (int)((float)((DAT_10c64ad4 + 1) * 5000) / 100.0f + (float)barLeft);
+                int filledRight = (int)((float)((level + 1) * 5000) / 100.0f + (float)barLeft);
                 HUD_TEXTURE(texWaku03).DrawTinted(barLeft, 7, filledRight, 0xf, 0.00390625f, 0.6328125f,
                                                   0.00390625f, 0.63671875f, 0.71f, 0.7f, 0.0f,
                                                   (float)DAT_104bf88c * 0.049999997f);
@@ -308,8 +313,20 @@ int Hud_DrawFrame(void)
         screen.Copy(Project(screen, DAT_108392d8));
         screen.x = (screen.x + 1.0f) * 320.0f;
         screen.y = (2.0f - (screen.y + 1.0f)) * 240.0f;
-        int ringX = (int)screen.x;
-        int ringY = (int)screen.y;
+        // The ring stays on the screen: its centre is clamped to a band around the screen, then nudged to the
+        // sprite's own centre (4 right, 32 down).
+        int ringOffsetX = (int)screen.x - 320;
+        int ringOffsetY = (int)screen.y - 16;
+        if (ringOffsetX < -320)
+            ringOffsetX = -320;
+        else if (ringOffsetX > 320)
+            ringOffsetX = 320;
+        if (ringOffsetY < 0)
+            ringOffsetY = 0;
+        else if (ringOffsetY > 480)
+            ringOffsetY = 480;
+        int ringX = ringOffsetX + 324;
+        int ringY = ringOffsetY + 32;
         if (DAT_102024ac > 0)
         {
             if (DAT_104c0124 == 0 || DAT_104c0131 > 1 || DAT_104c0154 == 0 || DAT_10db712a < 4)
@@ -323,8 +340,7 @@ int Hud_DrawFrame(void)
                 int aimedX = (int)aimed.x;
                 int aimedY = (int)aimed.y;
                 float fade = (float)DAT_104c0124 / 15.0f;
-                if (1.0f <= fade)
-                    fade = 1.0f;
+                fade = fade < 1.0f ? fade : 1.0f;
                 HUD_TEXTURE(texWaku04).DrawTinted(aimedX - 0x40, aimedY - 0x40, aimedX + 0x40, aimedY + 0x40, 0.0f,
                                                   0.0f, 1.0f, 1.0f, 0.7f,
                                                   ((float)(0x26 - arc[(DAT_1032d6a0 + STRIP_LENGTH) % STRIP_ARC_COUNT]) *
@@ -334,8 +350,7 @@ int Hud_DrawFrame(void)
             else
             {
                 float fade = (float)DAT_104c0124 / 15.0f;
-                if (1.0f <= fade)
-                    fade = 1.0f;
+                fade = fade < 1.0f ? fade : 1.0f;
                 for (int index = 0; index < markerCount; index++)
                 {
                     int offset = markerOffsets[index];
@@ -396,27 +411,24 @@ int Hud_DrawFrame(void)
                     numberWidth = FUN_10012990(0x11c, rise + 0x20, DAT_102196f0[slot],
                                                (float)(0x1e - DAT_1020d5c8[slot]) / 30.0f, DAT_10255040[slot], 0.0f,
                                                0.0f);
-                float alpha = (float)(0x1e - DAT_1020d5c8[slot]);
-                int top = rise + 0x20;
-                int bottom = rise + 0x30;
                 if (DAT_10255040[slot] == 1)
-                    HUD_TEXTURE(texWaku01).DrawTinted(numberWidth + 0x11c, top, numberWidth + 0x17c, bottom, 0.0f,
-                                                      0.0625f, 0.375f, 0.125f, 0.0f, alpha, 0.0f, 0.0f);
+                    HUD_TEXTURE(texWaku01).DrawTinted(numberWidth + 0x11c, rise + 0x20, numberWidth + 0x17c, rise + 0x30, 0.0f,
+                                                      0.0625f, 0.375f, 0.125f, 0.0f, (float)(0x1e - DAT_1020d5c8[slot]), 0.0f, 0.0f);
                 if (DAT_10255040[slot] == 2)
-                    HUD_TEXTURE(texWaku01).DrawTinted(numberWidth + 0x11c, top, numberWidth + 0x15c, bottom, 0.0f,
-                                                      0.125f, 0.25f, 0.1875f, 0.0f, alpha, 0.0f, 0.0f);
+                    HUD_TEXTURE(texWaku01).DrawTinted(numberWidth + 0x11c, rise + 0x20, numberWidth + 0x15c, rise + 0x30, 0.0f,
+                                                      0.125f, 0.25f, 0.1875f, 0.0f, (float)(0x1e - DAT_1020d5c8[slot]), 0.0f, 0.0f);
                 if (DAT_10255040[slot] == 3)
-                    HUD_TEXTURE(texWaku01).DrawTinted(numberWidth + 0x11c, top, numberWidth + 0x1cc, bottom, 0.0f,
-                                                      0.1875f, 0.6875f, 0.25f, 0.0f, alpha, 0.0f, 0.0f);
+                    HUD_TEXTURE(texWaku01).DrawTinted(numberWidth + 0x11c, rise + 0x20, numberWidth + 0x1cc, rise + 0x30, 0.0f,
+                                                      0.1875f, 0.6875f, 0.25f, 0.0f, (float)(0x1e - DAT_1020d5c8[slot]), 0.0f, 0.0f);
                 if (DAT_10255040[slot] == 4)
-                    HUD_TEXTURE(texWaku01).DrawTinted(numberWidth + 0x11c, top, numberWidth + 0x16c, bottom, 0.5f,
-                                                      0.0625f, 0.8125f, 0.125f, 0.0f, alpha, 0.0f, 0.0f);
+                    HUD_TEXTURE(texWaku01).DrawTinted(numberWidth + 0x11c, rise + 0x20, numberWidth + 0x16c, rise + 0x30, 0.5f,
+                                                      0.0625f, 0.8125f, 0.125f, 0.0f, (float)(0x1e - DAT_1020d5c8[slot]), 0.0f, 0.0f);
                 if (DAT_10255040[slot] == 5)
-                    HUD_TEXTURE(texWaku01).DrawTinted(numberWidth + 0x11c, top, numberWidth + 0x16c, bottom, 0.625f,
-                                                      0.0f, 0.9375f, 0.0625f, 0.0f, alpha, 0.0f, 0.0f);
+                    HUD_TEXTURE(texWaku01).DrawTinted(numberWidth + 0x11c, rise + 0x20, numberWidth + 0x16c, rise + 0x30, 0.625f,
+                                                      0.0f, 0.9375f, 0.0625f, 0.0f, (float)(0x1e - DAT_1020d5c8[slot]), 0.0f, 0.0f);
                 if (DAT_10255040[slot] == 6)
-                    HUD_TEXTURE(texWaku01).DrawTinted(numberWidth + 0x11c, top, numberWidth + 0x1ac, bottom, 0.4375f,
-                                                      0.125f, 1.0f, 0.1875f, 0.0f, alpha, 0.0f, 0.0f);
+                    HUD_TEXTURE(texWaku01).DrawTinted(numberWidth + 0x11c, rise + 0x20, numberWidth + 0x1ac, rise + 0x30, 0.4375f,
+                                                      0.125f, 1.0f, 0.1875f, 0.0f, (float)(0x1e - DAT_1020d5c8[slot]), 0.0f, 0.0f);
             }
         }
     }
@@ -599,51 +611,36 @@ int Hud_DrawFrame(void)
             }
             else if (DAT_1021f640[slot] == 2)
             {
-                float fade;
-                float scale = (float)frames / 30.0f + 0.7f;
-                float alpha;
                 if (frames < 8)
-                {
-                    fade = (float)frames * 0.125f;
-                    alpha = (float)(8 - frames) * 0.4f;
-                }
+                    DAT_104b7200.DrawNumber(value, DAT_10253c58[slot], DAT_10256218[slot], 0.0f, (float)frames * 0.125f,
+                                      (float)frames / 30.0f + 0.7f, (float)(8 - frames) * 0.4f);
                 else if (frames > 0x16)
-                {
-                    fade = (float)(0x1e - frames) * 0.125f;
-                    alpha = (float)(frames - 0x16) * 0.4f;
-                }
+                    DAT_104b7200.DrawNumber(value, DAT_10253c58[slot], DAT_10256218[slot], 0.0f,
+                                      (float)(0x1e - frames) * 0.125f, (float)frames / 30.0f + 0.7f, (float)(frames - 0x16) * 0.4f);
                 else
-                {
-                    fade = 1.0f;
-                    alpha = 0.0f;
-                }
-                DAT_104b7200.DrawNumber(value, DAT_10253c58[slot], DAT_10256218[slot], 0.0f, fade, scale, alpha);
+                    DAT_104b7200.DrawNumber(value, DAT_10253c58[slot], DAT_10256218[slot], 0.0f, 1.0f, (float)frames / 30.0f + 0.7f, 0.0f);
+            }
+            else if (DAT_1021f640[slot] == 1)
+            {
+                if (frames < 8)
+                    DAT_104b7200.DrawNumberAlt(value, DAT_10253c58[slot], DAT_10256218[slot], 0.0f, (float)frames * 0.125f,
+                                      (float)frames / 20.0f + 1.2f, (float)(8 - frames) * 0.4f);
+                else if (frames > 0x16)
+                    DAT_104b7200.DrawNumberAlt(value, DAT_10253c58[slot], DAT_10256218[slot], 0.0f,
+                                      (float)(0x1e - frames) * 0.125f, (float)frames / 20.0f + 1.2f, (float)(frames - 0x16) * 0.4f);
+                else
+                    DAT_104b7200.DrawNumberAlt(value, DAT_10253c58[slot], DAT_10256218[slot], 0.0f, 1.0f, (float)frames / 20.0f + 1.2f, 0.0f);
             }
             else
             {
-                float fade;
-                float scale;
-                float alpha;
-                if (DAT_1021f640[slot] == 1)
-                    scale = (float)frames / 20.0f + 1.2f;
-                else
-                    scale = (float)frames / 30.0f + 0.7f;
                 if (frames < 8)
-                {
-                    fade = (float)frames * 0.125f;
-                    alpha = (float)(8 - frames) * 0.4f;
-                }
+                    DAT_104b7200.DrawNumberAlt(value, DAT_10253c58[slot], DAT_10256218[slot], 0.0f, (float)frames * 0.125f,
+                                      (float)frames / 30.0f + 0.7f, (float)(8 - frames) * 0.4f);
                 else if (frames > 0x16)
-                {
-                    fade = (float)(0x1e - frames) * 0.125f;
-                    alpha = (float)(frames - 0x16) * 0.4f;
-                }
+                    DAT_104b7200.DrawNumberAlt(value, DAT_10253c58[slot], DAT_10256218[slot], 0.0f,
+                                      (float)(0x1e - frames) * 0.125f, (float)frames / 30.0f + 0.7f, (float)(frames - 0x16) * 0.4f);
                 else
-                {
-                    fade = 1.0f;
-                    alpha = 0.0f;
-                }
-                DAT_104b7200.DrawNumberAlt(value, DAT_10253c58[slot], DAT_10256218[slot], 0.0f, fade, scale, alpha);
+                    DAT_104b7200.DrawNumberAlt(value, DAT_10253c58[slot], DAT_10256218[slot], 0.0f, 1.0f, (float)frames / 30.0f + 0.7f, 0.0f);
             }
         }
     }

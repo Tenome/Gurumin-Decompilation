@@ -1978,3 +1978,10 @@ from the compiler. Seven scratch matches applied:
 - Node::ParseChunks: the "white" texture check is `strcmp` (the original has `repe cmpsb`, ecx=6). The material-chunk region still differs in order.
 - Field_Update: PlaceStartCamera takes `const float &scale` (the second site re-reads DAT_1020344c), swing computed once. A lane reordered two global stores to get `mov byte,0` stores; reverted as steering (the original's order differs).
 - Map_SetUpTrigger: whatkey/whatslot flat; the original delays the AddChild result copy at OBJ/IWA. Texture_LoadBmp: our frame uses ebp + `and esp,-8`, the original has none.
+
+## Round CA (batch 526): shaping large drafts
+
+- Hud_DrawFrame: the target ring position is clamped like the original (0x1008dcd0..dd1c: x - 320 to -320..320, y - 16 to 0..480; the ring is drawn 64 either side of x + 324, y + 32). Number arms call once per fade case, the stamina gauge positions branch on `rows == 3`, the fade clamps are `fade < 1 ? fade : 1`. Length 12720 -> 13248 (original 14341), struct 1066 -> 833.
+- Script_ValueCommand: the original's early `return 0` exits (state-code ladder, costume count, window picture branch, nearest zone) jump past the common state reset; result-stage clamp evaluated at each use. 13264 -> 13344 of 13452. Header-blocked: 0x4e2c stores (char)value to DAT_104c00be; 0x4e65 stores through a flat int index into the map record.
+- Effect hit hook: fade arm first, `away` normalised in place then scaled, one `return hit` after the player-hit chain, spark position by Copy. 20240 -> 20208 of 20188.
+- Fuzzy of Hud_DrawFrame and Script_ValueCommand fell slightly (26.85 -> 26.59, 34.18 -> 33.84) because the longer code shifts the byte alignment; kept for the length and struct gains and the ring clamp.

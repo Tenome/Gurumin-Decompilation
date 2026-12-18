@@ -67,6 +67,8 @@
 #define DEGREES_HALF_TURN 180.0f
 
 // The text window the registers address (register 0 = its number).
+#define MIN(a, b) ((a) > (b) ? (b) : (a))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define CURRENT_WINDOW DAT_10255960[DAT_10c6356c]
 
 // Window fade step: the opening code of VALUE_WINDOW_SET_FADE (and -1) stores the frame count in the window.
@@ -116,6 +118,12 @@
     case item: \
         costumes &= ~(bit); \
         break;
+
+// The stage (0 to 0x3f) of the finished run: the start flag counted from flag 0x8d4, clamped.
+static __forceinline int ResultStageIndex()
+{
+    return MIN(MAX(DAT_10c64028 - 0x8d4, 0), 0x3f);
+}
 
 // The price after the helmet discounts (half, 0.9 or 0.95 of it) of `price`.
 static __forceinline int DiscountedPrice(int price)
@@ -245,6 +253,7 @@ int Script_ValueCommand(int id, int value)
             record.bottom = DAT_10c63594;
             DAT_10c63578 = 0;
             DAT_10c63574 = 1;
+            return 0;
         }
         else
         {
@@ -406,6 +415,7 @@ int Script_ValueCommand(int id, int value)
                 total += DAT_10c6356c;
             }
             DAT_10c6356c = total;
+            return 0;
         }
         else
         {
@@ -449,14 +459,9 @@ int Script_ValueCommand(int id, int value)
     {
         DAT_1020247c[DAT_104bfe88] = 0x41b;
         DAT_104bfe88 = DAT_104bfe88 + 1 & 7;
-        int stage = DAT_10c64028 - 0x8d4;
-        if (stage < 1)
-            stage = 0;
-        else if (stage > 0x3f)
-            stage = 0x3f;
-        FUN_10016580(DAT_10875e48[stage]);
+        FUN_10016580(DAT_10875e48[ResultStageIndex()]);
         DAT_104bfe70 = 0;
-        strcpy(DAT_1020da50[0], DAT_10874e48[stage]);
+        strcpy(DAT_1020da50[0], DAT_10874e48[ResultStageIndex()]);
         // The original stages the two labels through a function-wide 256-byte scratch buffer.
         strcpy(labelBuffer, "\x93|\x82\xb5\x82\xbd\x93G\x82\xcc\x90\x94");
         strcpy(DAT_1020da50[1], labelBuffer);
@@ -662,19 +667,37 @@ int Script_ValueCommand(int id, int value)
     else if (id == VALUE_GET_STATE_CODE)
     {
         if (DAT_10c64764 != 0)
+        {
             DAT_10c6356c = 6;
-        else if (DAT_10c64680 != 0)
+            return 0;
+        }
+        if (DAT_10c64680 != 0)
+        {
             DAT_10c6356c = 5;
-        else if (DAT_10c65240 != 0)
+            return 0;
+        }
+        if (DAT_10c65240 != 0)
+        {
             DAT_10c6356c = 4;
-        else if (DAT_10c65238 != 0)
+            return 0;
+        }
+        if (DAT_10c65238 != 0)
+        {
             DAT_10c6356c = 3;
-        else if (DAT_10c65230 != 0)
+            return 0;
+        }
+        if (DAT_10c65230 != 0)
+        {
             DAT_10c6356c = 2;
-        else if (DAT_10c65294 != 0)
+            return 0;
+        }
+        if (DAT_10c65294 != 0)
+        {
             DAT_10c6356c = 1;
-        else
-            DAT_10c6356c = 0;
+            return 0;
+        }
+        DAT_10c6356c = 0;
+        return 0;
     }
     else if (id == VALUE_CHAR_RESET_KIND)
     {
@@ -930,14 +953,18 @@ int Script_ValueCommand(int id, int value)
     else if (id == VALUE_NEAREST_ZONE)
     {
         int zoneFlag;
-        if (value == 13)
-            zoneFlag = 0xf96;
-        else if (value == 15)
-            zoneFlag = 0xf93;
-        else if (value == 58)
-            zoneFlag = 0xf90;
-        else
+        switch (value)
         {
+        case 13:
+            zoneFlag = 0xf96;
+            break;
+        case 15:
+            zoneFlag = 0xf93;
+            break;
+        case 58:
+            zoneFlag = 0xf90;
+            break;
+        default:
             DAT_10c63594 = 0;
             return 0;
         }
@@ -963,8 +990,7 @@ int Script_ValueCommand(int id, int value)
             pointB.y = (float)DAT_10216dc0[DAT_101d6310[DAT_10874848.TestScriptFlag(nextFlag)]].y;
             Matrix4 &roamer = DAT_10db6ee8[value].matrix;
             float distanceA = (pointA - roamer.GetTranslation()).Length();
-            float distanceB = (pointB - roamer.GetTranslation()).Length();
-            if (distanceB < distanceA)
+            if ((pointB - roamer.GetTranslation()).Length() < distanceA)
             {
                 DAT_10c63594 = DAT_10874848.TestScriptFlag(nextFlag);
                 return 0;
@@ -975,10 +1001,15 @@ int Script_ValueCommand(int id, int value)
     }
     else if (id == VALUE_SET_SPEAKER_NODE_ID)
     {
-        if (value == 0)
+        switch (value)
+        {
+        case 0:
             DAT_10c63580 = 0x3a;
-        else if (value == 1)
+            break;
+        case 1:
             DAT_10c63580 = 0x5c;
+            break;
+        }
     }
     else if (id == VALUE_FACE_CAMERA_AXIS)
     {

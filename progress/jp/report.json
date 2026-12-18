@@ -1,6 +1,6 @@
 {
  "measures": {
-  "fuzzy_match_percent": 58.0526,
+  "fuzzy_match_percent": 58.0505,
   "total_code": "1835281",
   "matched_code": "602157",
   "matched_code_percent": 32.8101,
@@ -7251,7 +7251,7 @@
   {
    "name": "app/effect_hit_hook",
    "measures": {
-    "fuzzy_match_percent": 26.7144,
+    "fuzzy_match_percent": 26.9349,
     "total_code": "20243",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -7276,14 +7276,14 @@
     {
      "name": ".text",
      "size": "20243",
-     "fuzzy_match_percent": 26.7144
+     "fuzzy_match_percent": 26.9349
     }
    ],
    "functions": [
     {
      "name": "?FUN_10093cc0@@YAHMMMMPAUEffectOptions@@@Z",
      "size": "20243",
-     "fuzzy_match_percent": 26.7144,
+     "fuzzy_match_percent": 26.9349,
      "metadata": {
       "virtual_address": "269040832"
      }
@@ -12107,7 +12107,7 @@
   {
    "name": "app/hud_frame",
    "measures": {
-    "fuzzy_match_percent": 26.8475,
+    "fuzzy_match_percent": 26.5927,
     "total_code": "14358",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -12132,14 +12132,14 @@
     {
      "name": ".text",
      "size": "14358",
-     "fuzzy_match_percent": 26.8475
+     "fuzzy_match_percent": 26.5927
     }
    ],
    "functions": [
     {
      "name": "?Hud_DrawFrame@@YAHXZ",
      "size": "14358",
-     "fuzzy_match_percent": 26.8475,
+     "fuzzy_match_percent": 26.5927,
      "metadata": {
       "virtual_address": "269010560"
      }
@@ -26649,7 +26649,7 @@
   {
    "name": "app/value_command",
    "measures": {
-    "fuzzy_match_percent": 34.1752,
+    "fuzzy_match_percent": 33.8354,
     "total_code": "13452",
     "matched_code": "0",
     "matched_code_percent": 0.0,
@@ -26674,14 +26674,14 @@
     {
      "name": ".text",
      "size": "13452",
-     "fuzzy_match_percent": 34.1752
+     "fuzzy_match_percent": 33.8354
     }
    ],
    "functions": [
     {
      "name": "?Script_ValueCommand@@YAHHH@Z",
      "size": "13452",
-     "fuzzy_match_percent": 34.1752,
+     "fuzzy_match_percent": 33.8354,
      "metadata": {
       "virtual_address": "269488560"
      }

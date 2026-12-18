@@ -988,7 +988,16 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                                         DAT_102550e0[slot] = 0x1e;
                                                         if (DAT_10c635f8 == 2 && DAT_10c66cc0 == 2)
                                                             DAT_102550e0[slot] = 4;
-                                                        if (DAT_102239d0[slot] != 0)
+                                                        if (DAT_102239d0[slot] == 0)
+                                                        {
+                                                            // The enemy starts to fade out where it stands.
+                                                            DAT_108377c8[slot].x = DAT_10db6ee8[slot].matrix._41;
+                                                            DAT_108377c8[slot].y = DAT_10db6ee8[slot].matrix._42;
+                                                            DAT_108377c8[slot].z = DAT_10db6ee8[slot].matrix._43;
+                                                            DAT_10467f28[slot] = 0;
+                                                            DAT_10467ba0[slot] = (char)0x9b;
+                                                        }
+                                                        else
                                                         {
                                                             Vec4 coinOrigin;
                                                             coinOrigin.Copy(DAT_10db6ee8[slot].matrix.GetTranslation());
@@ -1010,15 +1019,6 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                                                     DAT_10864ce8.Copy(coinOrigin);
                                                                 }
                                                             }
-                                                        }
-                                                        else
-                                                        {
-                                                            // The enemy starts to fade out where it stands.
-                                                            DAT_108377c8[slot].x = DAT_10db6ee8[slot].matrix._41;
-                                                            DAT_108377c8[slot].y = DAT_10db6ee8[slot].matrix._42;
-                                                            DAT_108377c8[slot].z = DAT_10db6ee8[slot].matrix._43;
-                                                            DAT_10467f28[slot] = 0;
-                                                            DAT_10467ba0[slot] = (char)0x9b;
                                                         }
                                                         DAT_102239d0[slot] = 0x1e;
                                                         if (DAT_10467f28[slot] >= FADE_STEP_LIMIT)
@@ -1085,7 +1085,8 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                                             away.Copy(away - strikeOrigin);
                                                             if (away.x != 0.0f || away.y != 0.0f || away.z != 0.0f)
                                                             {
-                                                                away.Copy(away.Normalized3() * 15.0f);
+                                                                away.Normalized3();
+                                                                away.Copy(away * 15.0f);
                                                                 DAT_10db6ee8[slot].SetPendingPush(away.x, away.y, 0, 4);
                                                             }
                                                         }
@@ -1353,7 +1354,7 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                                     frames = 1;
                                 DAT_10467718[prop] = (short)frames;
                             }
-                            sparkPosition = DAT_1020af20[prop]->matrix.GetTranslation();
+                            sparkPosition.Copy(DAT_1020af20[prop]->matrix.GetTranslation());
                             sparkPosition.z += 10.0f;
                             DAT_10daaa80.Start(DAT_10253e58[prop] == 1 ? 0x2d4 : 0x2e4, sparkPosition, -1, 0, 0, 0, 0, 0, 0,
                                                0);
@@ -1450,44 +1451,38 @@ int FUN_10093cc0(float x, float y, float z, float size, EffectOptions *options)
                 {
                     float scaled = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008 / 2.0f;
                     HurtPlayer((int)AtLeastOneDamage(scaled), 0x18, 5, center);
-                    return hit;
                 }
                 else if (DAT_10c655f0 == 0xb)
                 {
                     float scaled = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008 / 4.0f;
                     HurtPlayer((int)AtLeastOneDamage(scaled), 0x18, 5, center);
-                    return hit;
                 }
                 else if ((equipFlags & 0x40) != 0)
                 {
                     float scaled = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008 / 4.0f;
                     HurtPlayer((int)AtLeastOneDamage(scaled), 0x18, 5, center);
-                    return hit;
                 }
                 else if ((equipFlags & 0x30) == 0x30)
                 {
                     float damage = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008 / 3.0f;
                     HurtPlayer((int)AtLeastOneDamage(damage), 0x18, 5, center);
-                    return hit;
                 }
                 else if ((equipFlags & 0x20) != 0)
                 {
                     float scaled = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008 / 2.0f;
                     HurtPlayer((int)AtLeastOneDamage(scaled), 0x18, 5, center);
-                    return hit;
                 }
                 else if ((equipFlags & 0x10) != 0)
                 {
                     float damage = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008 * 3.0f / 4.0f;
                     HurtPlayer((int)AtLeastOneDamage(damage), 0x18, 5, center);
-                    return hit;
                 }
                 else
                 {
                     float scaled = (float)(options->m_0004 - DAT_10daaae8[0].stats[STAT_DEFENCE]) * options->m_0008;
                     HurtPlayer((int)AtLeastOneDamage(scaled), 0x18, 5, center);
-                    return hit;
                 }
+                return hit;
             }
         }
     }
